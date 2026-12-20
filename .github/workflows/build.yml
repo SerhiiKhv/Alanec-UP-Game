@@ -1,4 +1,4 @@
-name: APK
+APK
 on: [push, workflow_dispatch]
 jobs:
   build:
@@ -11,4 +11,4 @@ jobs:
         with: { gradle-version: '8.7' }
       - run: unzip -o project.zip && gradle assembleDebug
       - uses: actions/upload-artifact@v4
-        with: { name: alanec life up, path: app/build/outputs/apk/debug/alanec-life-up.apk } 
+        with: { name: wallet-apk, path: app/build/outputs/apk/debug/app-debug.apk } 
