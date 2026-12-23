@@ -1,0 +1,47 @@
+
+name: Generate Signing Key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Generate Keystore
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p signing
+
+          keytool -genkeypair \
+            -keystore signing/alanec-release.p12 \
+            -storetype PKCS12 \
+            -alias alanec \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass:env KEYSTORE_PASSWORD \
+            -keypass:env KEYSTORE_PASSWORD \
+            -dname "CN=Alanec Life UP, O=Alanec, C=UA" \
+            -noprompt
+
+          base64 -w 0 signing/alanec-release.p12 > signing/keystore-base64.txt
+
+      - name: Download Signing Key
+        uses: actions/upload-artifact@v4
+        with:
+          name: Alanec_Signing_Key
+          path: signing/
+          retention-days: 1
+          if-no-files-found: error
