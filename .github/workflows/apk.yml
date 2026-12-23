@@ -12,7 +12,7 @@ permissions:
 jobs:
   build:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
@@ -35,8 +35,12 @@ jobs:
             unzip -o project.zip
           fi
 
-      - name: Install Android SDK
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" "build-tools;35.0.0"
+      - name: Check Android SDK
+        run: |
+          test -f "$ANDROID_HOME/platforms/android-34/android.jar"
+          test -d "$ANDROID_HOME/build-tools/34.0.0"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/zipalign"
 
       - name: Build Release APK
         run: |
