@@ -35,8 +35,8 @@ jobs:
             unzip -o project.zip
           fi
 
-      - name: Install Android Build Tools
-        run: sdkmanager "build-tools;35.0.0"
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" "build-tools;35.0.0"
 
       - name: Build Release APK
         run: |
