@@ -1,0 +1,599 @@
+package com.example.sololeveling
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+val Bg1 = Color(0xFF07030F)
+val Bg2 = Color(0xFF1A0833)
+val Neon = Color(0xFFB44DFF)
+val NeonSoft = Color(0xFFDDB0FF)
+val PanelBg = Color(0xCC12061F)
+val Gold = Color(0xFFFFD166)
+val Danger = Color(0xFFFF4D6D)
+val Dim = Color(0xFF9884B3)
+
+class MainActivity : ComponentActivity() {
+    private lateinit var game: Game
+    private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val storage=ProgressFiles(applicationContext)
+        if(!runCatching { storage.prepare() }.getOrDefault(false)){
+            setContent { MaterialTheme { RecoveryScreen(storage){recreate()} } }
+            return
+        }
+        game = Game(applicationContext)
+        storage.warning?.let { game.banner=it }
+        Reminders.schedule(this)
+        if (Build.VERSION.SDK_INT >= 33) {
+            val meta = getSharedPreferences("meta", MODE_PRIVATE)
+            if (!meta.getBoolean("permAsked", false) &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                meta.edit().putBoolean("permAsked", true).apply()
+                notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+        setContent { App(game) }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!::game.isInitialized)return
+        game.roll()
+        Reminders.schedule(this)
+    }
+}
+
+@Composable
+fun Pic(id: Int, size: Int, modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(id),
+        contentDescription = null,
+        modifier = modifier.size(size.dp),
+        contentScale = ContentScale.Fit
+    )
+}
+
+fun rankIcon(rank: String): Int = when (rank) {
+    "S" -> R.drawable.rank_s
+    "A" -> R.drawable.rank_a
+    "B" -> R.drawable.rank_b
+    "C" -> R.drawable.rank_c
+    "D" -> R.drawable.rank_d
+    else -> R.drawable.rank_e
+}
+
+fun examGateIcon(rank: String): Int = when (rank) {
+    "D" -> R.drawable.exam_gate_d
+    "C" -> R.drawable.exam_gate_c
+    "B" -> R.drawable.exam_gate_b
+    "A" -> R.drawable.exam_gate_a
+    "S" -> R.drawable.exam_gate_s
+    else -> R.drawable.ic_exam
+}
+
+val bossImages = intArrayOf(R.drawable.boss_1, R.drawable.boss_2, R.drawable.boss_3, R.drawable.boss_4)
+
+val achImages = intArrayOf(
+    R.drawable.ach_awakening, R.drawable.ach_perfect_day, R.drawable.ach_iron_will,
+    R.drawable.ach_month_discipline, R.drawable.ach_language_novice, R.drawable.ach_word_master,
+    R.drawable.ach_kettlebell, R.drawable.ach_iron_athlete, R.drawable.ach_boss_hunter,
+    R.drawable.ach_rank_d, R.drawable.ach_rank_c, R.drawable.ach_rank_b,
+    R.drawable.ach_rank_a, R.drawable.ach_rank_s
+)
+
+@Composable
+fun Glow(text: String, size: Int = 18, color: Color = NeonSoft) {
+    Text(
+        text,
+        color = color,
+        fontSize = size.sp,
+        fontWeight = FontWeight.Bold,
+        style = TextStyle(shadow = Shadow(Neon, Offset.Zero, 18f))
+    )
+}
+
+@Composable
+fun Panel(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(PanelBg)
+            .border(1.dp, Neon, RoundedCornerShape(12.dp))
+            .padding(14.dp),
+        content = content
+    )
+}
+
+@Composable
+fun Bar(p: Float) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(10.dp)
+            .clip(RoundedCornerShape(5.dp))
+            .background(Color(0xFF2A1344))
+    ) {
+        Box(
+            Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(p.coerceIn(0f, 1f))
+                .background(Brush.horizontalGradient(listOf(Color(0xFF7A1FFF), Color(0xFFE08BFF))))
+        )
+    }
+}
+
+fun tag(stat: String) = when (stat) {
+    "STR" -> "СИЛА"
+    "END" -> "ВИТРИВАЛІСТЬ"
+    "INT" -> "ІНТЕЛЕКТ"
+    else -> "ДИСЦИПЛІНА"
+}
+
+@Composable
+private fun QuestAction(icon: Int, description: String, label: String?, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(24.dp)
+    Box(Modifier.heightIn(min = 48.dp).clip(shape)
+        .semantics { contentDescription = description }
+        .clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+        Row(Modifier.heightIn(min = 40.dp).background(Color(0xFF301743), shape)
+            .border(1.dp, Color(0xFF9C64BD), shape)
+            .padding(horizontal = if (label == null) 13.dp else 11.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Pic(icon, 22)
+            if (label != null) {
+                Spacer(Modifier.width(5.dp))
+                Text(label, color = Color(0xFFEEDAFF), fontWeight = FontWeight.Medium, fontSize = 13.sp)
+            }
+        }
+    }
+}
+
+@Composable
+fun QuestCard(q: Quest, done: Boolean, info: String, onDone: () -> Unit, onUndo: () -> Unit, battleLook: Boolean = false, onReplace: (() -> Unit)? = null, icon: Int = questIcon(q), practice: String?=null, openPractice: (() -> Unit)?=null) {
+    var showTimer by rememberSaveable(q.id, q.title) { mutableStateOf(false) }
+    val secs = parseSeconds(q.title)
+    val head=if(practice!=null && openPractice!=null)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(role=Role.Button,onClick=openPractice)
+        else Modifier.fillMaxWidth()
+    Panel {
+        Row(head,verticalAlignment = Alignment.CenterVertically) {
+            Pic(icon, 56, Modifier.alpha(if (done) 0.45f else 1f))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(q.title, color = if (done) Dim else Color.White, fontSize = 16.sp)
+                Spacer(Modifier.height(4.dp))
+                Text("${tag(q.stat)}  $info", color = Dim, fontSize = 13.sp)
+                if(practice!=null && openPractice!=null) Text(practice+"  ›",Modifier.padding(top=4.dp),
+                    color=MintLife,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        if (done) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.weight(1f))
+                Pic(R.drawable.ic_check, 22)
+                Spacer(Modifier.width(6.dp))
+                Text("ВИКОНАНО", color = Gold, fontWeight = FontWeight.Bold)
+                TextButton(onClick = onUndo) {
+                    Pic(R.drawable.ic_undo, 16)
+                    Spacer(Modifier.width(4.dp))
+                    Text("СКАСУВАТИ", color = if (battleLook) NeonSoft else Dim, fontSize = 12.sp)
+                }
+            }
+        } else {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                // Keep the touch targets in one row, even on timed tasks or with a larger font.
+                val width = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+                val showReplaceLabel = width >= (if (secs == null) 260f else 348f)
+                val showTimerLabel = width >= (if (onReplace == null) 224f else 290f)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    if (secs != null) {
+                        if (showTimerLabel) {
+                            if (battleLook) {
+                                Button(onClick = { showTimer = true }, modifier = Modifier.width(80.dp),
+                                    contentPadding = PaddingValues(4.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF345E98), contentColor = Color.White)
+                                ) { Text("Таймер", fontSize = 12.sp) }
+                            } else {
+                                SmallBtn("Таймер", Modifier.width(76.dp)) { showTimer = true }
+                            }
+                        } else {
+                            QuestAction(R.drawable.ic_quest_timer, "Таймер", null) { showTimer = true }
+                        }
+                    }
+                    if (onReplace != null) {
+                        QuestAction(R.drawable.ic_replace_quest, "Замінити квест",
+                            if (showReplaceLabel) "Замінити" else null, onReplace)
+                    }
+                    Button(onClick = onDone,
+                        contentPadding = if (width < 260f) PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+                            else ButtonDefaults.ContentPadding,
+                        colors = if (battleLook) ButtonDefaults.buttonColors(containerColor = Color(0xFF6931A9), contentColor = Color.White)
+                            else ButtonDefaults.buttonColors(containerColor = Neon, contentColor = Color(0xFF160523))
+                    ) {
+                        Text("ВИКОНАНО", fontWeight = FontWeight.SemiBold,
+                            fontSize = if (width < 210f) 12.sp else 14.sp)
+                    }
+                }
+            }
+        }
+        if (showTimer && secs != null) {
+            TimerDialog(q.title, secs) { showTimer = false }
+        }
+    }
+}
+
+@Composable
+fun StatRow(name: String, count: Int, icon: Int) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Pic(icon, 30)
+        Spacer(Modifier.width(10.dp))
+        Text(name, color = NeonSoft, modifier = Modifier.weight(1f))
+        Text("${10 + count / 5}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+    }
+    Spacer(Modifier.height(4.dp))
+    Bar((count % 5) / 5f)
+    Text("${count % 5} / 5 до наступного пункту", color = Dim, fontSize = 11.sp)
+}
+
+@Composable
+fun QuestScreen(g: Game) {
+    var weekly by rememberSaveable { mutableStateOf(false) }
+    var showTimer by rememberSaveable { mutableStateOf(false) }
+    val dailyScroll = rememberScrollState()
+    val weeklyScroll = rememberScrollState()
+    var mode by rememberSaveable(g.day) { mutableStateOf("") }
+    if(mode=="will"){WillPage(g,{mode=""});return}
+    if(mode=="goals"){PersonalPage(g){mode=""};return}
+    if(mode.isNotEmpty()){
+        androidx.compose.runtime.key(g.day,mode) {
+            if(mode=="train" || allEx[mode]?.physical==true) TrainingPage(g,mode){mode=""}
+            else StudyPage(g,mode){mode=""}
+        }
+        return
+    }
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(Modifier.weight(1f).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                listOf("Щоденні", "Тижневі").forEachIndexed { index, label ->
+                    val selected = weekly == (index == 1)
+                    val shape = RoundedCornerShape(10.dp)
+                    Box(
+                        Modifier.weight(1f).heightIn(min = 46.dp).clip(shape)
+                            .background(if (selected) Color(0xFF643399) else Color(0xFF21152F))
+                            .border(1.dp, if (selected) NeonSoft else Color(0xFF624C79), shape)
+                            .selectable(selected = selected, role = Role.Tab) { weekly = index == 1 }
+                            .padding(4.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(label, color = Color.White, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, fontSize = 13.sp)
+                    }
+                }
+            }
+            SmallBtn("Таймер", Modifier.width(76.dp).heightIn(min = 46.dp)) { showTimer = true }
+        }
+        Box(Modifier.fillMaxWidth().weight(1f)) {
+            if (weekly) BossScreen(g, weeklyScroll) else DailyQuests(g, dailyScroll){mode=it}
+        }
+    }
+    if (showTimer) TimerDialog("Відпочинок або власна вправа", 60) { showTimer = false }
+}
+
+@Composable
+private fun DailyQuests(g: Game, scroll: ScrollState, open:(String)->Unit) {
+    val qs = g.quests()
+    var replaceId by rememberSaveable { mutableStateOf<String?>(null) }
+    Column(
+        Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        val completed = qs.count { it.id in g.done }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Виконано $completed із ${qs.size}", Modifier.weight(1f), color = NeonSoft, fontWeight = FontWeight.Bold)
+            Pic(R.drawable.ic_streak, 22)
+            Text(" Серія ${g.streak} дн.", color = Gold, fontSize = 13.sp)
+        }
+        Bar(completed.toFloat() / qs.size.coerceAtLeast(1))
+        LifeShortcuts(g,open)
+        Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){
+            LifeOption("Цілі й майстерність ›",false,Modifier.weight(1f)){open("goals")}
+            WillCounter(g){open("will")}
+        }
+        if(g.resting) Text("День відпочинку · серія збережена. Англійська за бажанням.",color=MintLife,fontSize=13.sp)
+        if (g.penalty && !g.resting) {
+            Panel {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Pic(R.drawable.ic_warning, 32)
+                    Spacer(Modifier.width(10.dp))
+                    Column {
+                        Glow("ШТРАФНА ЗОНА", 16, Danger)
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "Попередній день не виконано повністю. Додано штрафний квест.",
+                            color = Color.White
+                        )
+                    }
+                }
+            }
+        }
+        ExamSection(g)
+        qs.forEach { q ->
+            androidx.compose.runtime.key(q.id) {
+                QuestCard(
+                    q, q.id in g.done,
+                    "+${g.previewXp(q)} XP  •  +${g.previewGold(q)} золота"+(if(q.id in allEx)"  •  +5 волі" else ""),
+                    { g.complete(q) }, { g.undo(q) },
+                    onReplace = if (q.id in allEx && q.id !in g.done) ({ replaceId = q.id }) else null,
+                    practice = if(q.id in g.done)null else practiceLabel(g,q.id),
+                    openPractice = { open(q.id) }
+                )
+            }
+        }
+        // Optional tasks have separate rewards and never enter the perfect-day counter.
+        g.customQuests().forEach { q ->
+            val xp = g.previewCustomXp(q)
+            QuestCard(q, q.id in g.done, if (xp > 0) "Додатковий · +$xp XP" else "Додатковий · Без нагороди",
+                { g.completeCustom(q) }, { g.undoCustom(q) })
+        }
+    }
+    val requested = replaceId?.let { id -> qs.firstOrNull { it.id == id } }
+    if (requested != null) {
+        val alternatives = g.questAlternatives(requested.id)
+        AlertDialog(
+            onDismissRequest = { replaceId = null },
+            containerColor = Bg2,
+            title = { Glow("ЗАМІНИТИ КВЕСТ", 18) },
+            text = {
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(tag(requested.stat) + " · ${g.previewXp(requested)} XP", color = NeonSoft, fontWeight = FontWeight.Bold)
+                    Text("Оберіть доступну альтернативу. Нагорода та характеристика залишаються такими самими.", color = Dim, fontSize = 12.sp)
+                    if (alternatives.isEmpty()) Text("Немає доступних альтернатив цієї категорії.", color = Color.White)
+                    alternatives.forEach { alt ->
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp))
+                            .background(Color(0xFF2B1C3E)).border(1.dp, Color(0xFF675084), RoundedCornerShape(9.dp))
+                            .clickable {
+                                if (g.replaceQuest(requested.id, alt.id)) replaceId = null
+                                else { replaceId = null; g.banner = "Квест уже змінився. Перевірте список завдань." }
+                            }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Pic(questIcon(alt), 38)
+                            Spacer(Modifier.width(8.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(alt.title, color = Color.White, fontSize = 14.sp)
+                                if (alt.stat != "INT") Text(
+                                    allEx.getValue(alt.id).equipment.label,
+                                    color = if (alt.id in equipmentExercises) Dim else Color(0xFF81DDB0), fontSize = 11.sp
+                                )
+                            }
+                            Text("›", color = NeonSoft, fontSize = 24.sp)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { replaceId = null }) { Text("Скасувати", color = Gold) } }
+        )
+    }
+}
+
+@Composable
+private fun BossScreen(g: Game, scroll: ScrollState) {
+    val b = g.boss()
+    val tasks = g.bossTasks()
+    Column(
+        Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { Glow("ТИЖНЕВИЙ БОС", 19) }
+            Text("${tasks.count { it.id in g.bossDone }} / ${tasks.size}", color = Gold, fontWeight = FontWeight.Bold)
+        }
+        Panel {
+            Image(
+                painter = painterResource(bossImages[g.bossIndex() % bossImages.size]),
+                contentDescription = null,
+                modifier = Modifier.fillMaxWidth().height(220.dp),
+                contentScale = ContentScale.Fit
+            )
+            Spacer(Modifier.height(8.dp))
+            Glow(b.name, 20, Gold)
+            Text(b.desc, color = Dim)
+            Spacer(Modifier.height(8.dp))
+            Bar(tasks.count { it.id in g.bossDone }.toFloat() / tasks.size)
+            Spacer(Modifier.height(4.dp))
+            Text("Кожне завдання дає 1 із 5 балів до наступного пункту характеристики.", color = Dim, fontSize = 12.sp)
+            Spacer(Modifier.height(4.dp))
+            Text("За все випробування · +150 XP розвитку, +150 золота й +15 волі", color = NeonSoft, fontSize = 13.sp)
+        }
+        tasks.forEachIndexed { index, q ->
+            QuestCard(
+                q, q.id in g.bossDone,
+                "+${g.previewXp(q, true)} XP  •  +${g.previewGold(q, true)} золота",
+                { g.completeBoss(q) }, { g.undoBoss(q) }, battleLook = true,
+                icon = weeklyQuestIcon(q, g.bossIndex(), index)
+            )
+        }
+    }
+}
+
+@Composable
+fun AchScreen(g: Game) {
+    Column(
+        Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Glow("ДОСЯГНЕННЯ", 22)
+        g.achievements().forEachIndexed { i, (name, desc, ok) ->
+            Panel {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val icon = if (ok && i < achImages.size) achImages[i] else R.drawable.ach_locked
+                    Pic(icon, 60, Modifier.alpha(if (ok) 1f else 0.7f))
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text(name, color = if (ok) Gold else Dim, fontWeight = FontWeight.Bold)
+                        Text(desc, color = Dim, fontSize = 13.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun App(g: Game) {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val items = listOf(
+        "Герой" to R.drawable.nav_hero,
+        "Квести" to R.drawable.nav_quests,
+        "Локації" to R.drawable.ic_atlas,
+        "Місто" to R.drawable.ic_shop,
+        "Ачівки" to R.drawable.nav_achievements
+    )
+    MaterialTheme(colorScheme = darkColorScheme(primary = Neon, background = Bg1, surface = Bg1)) {
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Bg2, Bg1)))) {
+            Scaffold(
+                containerColor = Color.Transparent,
+                bottomBar = {
+                    NavigationBar(containerColor = Color(0xFF0D0518)) {
+                        items.forEachIndexed { i, (name, icon) ->
+                            NavigationBarItem(
+                                selected = tab == i,
+                                onClick = { tab = i },
+                                icon = { Pic(icon, 30, Modifier.alpha(if (tab == i) 1f else 0.6f)) },
+                                label = { Text(name) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedTextColor = NeonSoft,
+                                    unselectedTextColor = Dim,
+                                    indicatorColor = Color(0x55B44DFF)
+                                )
+                            )
+                        }
+                    }
+                }
+            ) { pad ->
+                Box(Modifier.padding(pad).fillMaxSize()) {
+                    WorldClock { when (tab) {
+                        0 -> HeroScreen(g) { tab = 1 }
+                        1 -> QuestScreen(g)
+                        2 -> LocationsHub(g)
+                        3 -> CityScreen(g)
+                        else -> AchScreen(g)
+                    } }
+                }
+            }
+        }
+        if (g.reportPending && g.lastReport != null) {
+            ReportDialog(g) {
+                g.reportPending = false
+                g.save()
+            }
+        }
+        val b = g.banner
+        if (b != null) {
+            AlertDialog(
+                onDismissRequest = { g.dismissBanner() },
+                containerColor = Bg2,
+                title = { Glow("[ СИСТЕМА ]", 20) },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState()),horizontalAlignment = Alignment.CenterHorizontally) {
+                        Image(
+                            painter = painterResource(
+                                when (g.examBannerResult) {
+                                    ExamResult.PASSED -> R.drawable.exam_pass
+                                    ExamResult.FAILED -> R.drawable.exam_fail
+                                    null -> R.drawable.fx_levelup
+                                }
+                            ),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxWidth().height(110.dp),
+                            contentScale = ContentScale.Fit
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(b, color = Color.White)
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { g.dismissBanner() }) { Text("ОК", color = Gold) }
+                }
+            )
+        }
+    }
+}

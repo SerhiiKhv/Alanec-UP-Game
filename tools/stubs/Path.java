@@ -1,0 +1,1 @@
+package android.graphics; public class Path{java.awt.geom.Path2D.Float f=new java.awt.geom.Path2D.Float();public void rewind(){f.reset();}public void moveTo(float x,float y){f.moveTo(x,y);}public void lineTo(float x,float y){f.lineTo(x,y);}public void close(){f.closePath();}public void quadTo(float x,float y,float a,float b){f.quadTo(x,y,a,b);}}

@@ -29,12 +29,6 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Extract project
-        run: |
-          if [ -f project.zip ]; then
-            unzip -o project.zip
-          fi
-
       - name: Check Android SDK
         run: |
           test -f "$ANDROID_HOME/platforms/android-34/android.jar"
@@ -42,14 +36,11 @@ jobs:
           test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
           test -x "$ANDROID_HOME/build-tools/35.0.0/zipalign"
 
-      - name: Build Release APK
-        run: |
-          if [ -f gradlew ]; then
-            chmod +x gradlew
-            ./gradlew clean :app:assembleRelease --stacktrace
-          else
-            gradle clean :app:assembleRelease --stacktrace
-          fi
+      - name: Check game rules, artwork and combat
+        run: python3 tools/check.py
+
+      - name: Test and build release
+        run: gradle :app:testDebugUnitTest :app:assembleRelease --stacktrace
 
       - name: Sign Release APK
         env:

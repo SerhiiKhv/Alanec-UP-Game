@@ -1,0 +1,37 @@
+# Карта коду
+
+Один модуль Android `app`, Kotlin і Jetpack Compose. Візуалізацію арени й ринку виконують також Java View. Стан сесії координує `Game.kt`. Зміни екранів не потребують перепакування ілюстрацій.
+
+**[Код застосунку](app/src/main/java/com/example/sololeveling)** · **[Модульні тести](app/src/test/java/com/example/sololeveling)** · **[Ресурси](app/src/main/res)**
+
+У таблиці імена файлів усередині пакета `com.example.sololeveling` подано без розширення. Усі тести мають суфікс `Test.kt`.
+
+| Задача | Де читати й змінювати | З чого почати перевірку |
+|---|---|---|
+| Навігація, щоденні та тижневі завдання | MainActivity, Game, QuestAlternatives, QuestIcons, ExerciseGroups | ExercisePickerTest, QuestGearUpdateTest |
+| Рівень, іспити, реальний і бойовий XP | RealLifeProgress, CombatProgress, Extras, Game | ProgressionTest |
+| Підходи, програми, дні відпочинку | TrainingUi, ProgramsUi, Life, WorkoutPlan, WorkoutCodec | LifeTest, WorkoutPlanTest |
+| Англійська та словник | StudyUi, WordTopicsUi, Language, WordTopics, Life | WordTopicsTest, LifeTest |
+| Особисті цілі, рекорди й трофеї | PersonalUi, PersonalPath, PathCodec, EstateUi | PersonalPathTest |
+| Есенція, вівтарі, експедиція духа | WillUi, Will, Game, BattleStorage | WillTest |
+| Герой, спорядження, збройна палата | HeroUi, HeroFrame, GearUi, Gear, GearCatalog, BagTools, Armory, ArmoryUi | HeroFrameTest, ArmoryTest, WearPlanTest |
+| Пози, комплекти та анімації | WearPlan, SetTalents, OutfitArt, OutfitCatalog, ArenaArt, ArenaMotion | TailoringTest, VisualCombatTest |
+| Мапи, події, розломи й нашестя | AtlasUi, FrontierUi, IllustratedMap, WorldSky, LivingWorld, BattleWorld, Locations, HuntRules | IllustratedMapTest, LivingWorldTest, LocationTest |
+| Бій, черга ходів і шкода | BattleUi, BattleEngine, BattleTactics, BattleDamage, BattleDifficulty, CombatMath, EncounterHealth | BattleEngineTest, BattleTacticsTest, DamagePreviewTest, EnemyHealthTest |
+| Арена та ефекти | BattleArenaView, ArenaEffects, ArenaHudLayout, ArenaMesh, BattlePresentation | VisualCombatTest, tools/check.py |
+| Навички, ремесло, пробудження | SkillTree, BattleSkills, SkillIcons, Mastery, MasteryUi, Loot, Locations | MasteryTest, LocationTest |
+| Столиця, магазини, бібліотека, Колізей | CapitalUi, CapitalMap, CapitalPlan, DistrictUi, District, DistrictCodec, Bestiary, MarketUi, MarketStock | CapitalPlanTest, DistrictTest |
+| Маєток, супутники, далекі землі | EstateUi, Expeditions, HomeTier, FrontierUi | EstateTest, HomeTierTest |
+| Гільдія, загрози та патрулі | Guild, GuildUi, Game | GuildTest |
+| Експорт та відновлення | BackupUi, ProgressFiles, ProgressArchive, Game, LifeCodec, BattleStorage | ArmoryTest, ProgressionTest |
+
+## Потоки даних
+
+- Реальна дія проходить через `Game.complete`, `completeBoss` або відповідний метод тренування. Зіставляй запис із методом скасування та переходом доби в `roll`. Збережені суми нагород дозволяють скасувати дію після зміни спорядження.
+- Бій проходить через `startBattle`, дії героя й ворога та `acceptFight`. Це місце розподілу нагород. Для особливих режимів перевіряй також їхні власні методи завершення. Відображення результату саме собою не має повторювати виплату.
+- `Game.save` передає дані в `ProgressFiles`. Поточні значення лежать у SharedPreferences `sl`, історія — у каталозі `history` всередині noBackupFilesDir. `ProgressCodec` у ProgressArchive перевіряє ключі, типи та вкладені записи.
+- `lifeV1` містить тренування, словник та особистий шлях. `battleWorldV1` містить незавершену битву, райони, маєток, гільдію та волю. Для нових полів перевір обидва напрями серіалізації й старе збереження без поля. Формат `gear` позиційний, ідентифікатори вже виданих предметів мають залишатися стабільними.
+
+## Збирання та пошук
+
+[Gradle модуля](app/build.gradle.kts) додає ресурси з [art](art/README.md) під час preBuild. [Інструкції до збірки](README.md) містять команди для окремого тесту й усіх перевірок. Для швидкого пошуку в Git можна виконати `git grep -n 'fun syncWill' -- app/src/main`. Згенеровані класи, кеші й картинки в app/build не редагуються.

@@ -1,0 +1,225 @@
+package com.example.sololeveling
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.*
+import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
+
+private val cameraSaver=listSaver<CityCamera,Float>(
+    save={listOf(it.scale,it.dx,it.dy)},restore={CityCamera(it[0],it[1],it[2])})
+private val ink=Color(0xf7110d20)
+private val brass=Color(0xffefca8a)
+private val leaf=Color(0xff9df783)
+private val nightFilter=ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(
+    .74f,0f,0f,0f,1f, 0f,.71f,0f,0f,2f, 0f,0f,.95f,0f,9f, 0f,0f,0f,1f,0f
+)))
+
+@Composable
+private fun CapitalScene(plan:CapitalPlan,cam:CityCamera,day:Boolean,home:HomeTier){
+    val art=ImageBitmap.imageResource(if(day)R.drawable.capital_day else R.drawable.capital)
+    val plot=when(home) {
+        HomeTier.HUT -> if(day)R.drawable.plot_1 else R.drawable.plot_0
+        HomeTier.COTTAGE -> if(day)R.drawable.plot_3 else R.drawable.plot_2
+        HomeTier.HOUSE -> if(day)R.drawable.plot_5 else R.drawable.plot_4
+        HomeTier.MANOR -> null
+    }?.let { ImageBitmap.imageResource(it) }
+    val landmarks=mapOf(
+        "stable" to ImageBitmap.imageResource(R.drawable.plaza_stable),
+        "guild" to ImageBitmap.imageResource(R.drawable.plaza_guild),
+        "tavern" to ImageBitmap.imageResource(R.drawable.plaza_tavern),
+        "bank" to ImageBitmap.imageResource(R.drawable.plaza_bank))
+    val sky=if(day)Color(0xff3967a6) else Color(0xff180f36)
+    Canvas(Modifier.fillMaxSize().background(sky)) {
+        val top=plan.point(cam,0f,0f)
+        val start=top.y*density
+        val width=plan.width*cam.scale*density
+        val height=plan.height*cam.scale*density
+        fun paint(b:ImageBitmap,x:Float,y:Float,w:Float,h:Float,tint:ColorFilter?=null) {
+            drawImage(b,dstOffset=IntOffset((top.x*density+width*x).roundToInt(),(start+height*y).roundToInt()),
+                dstSize=IntSize((width*w).roundToInt(),(height*h).roundToInt()),
+                colorFilter=tint,filterQuality=FilterQuality.Low)
+        }
+        if(start>0){
+            // Continue the sky above the spires, in the same camera space as the painting.
+            drawImage(art,srcSize=IntSize(art.width,12),
+                dstOffset=IntOffset((top.x*density).roundToInt(),0),
+                dstSize=IntSize(width.roundToInt(),start.roundToInt()+1))
+        }
+        paint(art,0f,0f,1f,1f)
+        if(plot!=null)paint(plot,592f/1122,636f/1402,490f/1122,412f/1402)
+        cityBuildings.forEach { b->
+            paint(landmarks.getValue(b.id),b.x-b.width/2,b.bottom-b.height,b.width,b.height,if(day)null else nightFilter)
+        }
+        val end=start+height*.035f
+        if(end>0)drawRect(Brush.verticalGradient(listOf(sky.copy(alpha=.82f),sky.copy(alpha=0f)),startY=start-plan.sky*cam.scale*density,endY=end))
+    }
+}
+
+private fun pinArt(id:String,ripe:Boolean)=when(id){
+    "library"->R.drawable.pin_library
+    "stable"->R.drawable.pin_stable
+    "dark"->R.drawable.pin_dark
+    "bank"->R.drawable.pin_bank
+    "tavern"->R.drawable.pin_tavern
+    "garden"->if(ripe)R.drawable.pin_harvest else R.drawable.pin_garden
+    "stall0"->R.drawable.pin_smith
+    "stall1"->R.drawable.pin_magic
+    "stall2"->R.drawable.pin_armor
+    "stall3"->R.drawable.pin_jewel
+    else->error("Unknown capital pin $id")
+}
+
+@Composable
+private fun Cartouche(title:String,color:Color,compact:Boolean=false){
+    val shape=RoundedCornerShape(if(compact)6.dp else 9.dp)
+    Text(title,Modifier.background(ink,shape).border(1.dp,color,shape)
+        .padding(horizontal=if(compact)6.dp else 8.dp,vertical=if(compact)3.dp else 5.dp),
+        fontSize=if(compact)11.sp else 12.sp,fontWeight=FontWeight.SemiBold,
+        lineHeight=15.sp,color=Color.White,softWrap=false,maxLines=1)
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun CityPin(site:TownSite,at:CityPoint,plan:CapitalPlan,ripe:Boolean,ready:Boolean,
+                    enabled:Boolean,showName:Boolean,hold:()->Unit,go:()->Unit){
+    val stall=site.id.startsWith("stall")
+    val harvest=site.id=="garden" && ripe
+    val action=if(harvest)"Сад алхіміка · зібрати врожай" else site.title
+    val rim=when {
+        harvest->leaf
+        ready || stall || site.id in listOf("market","coliseum","temple","bank")->brass
+        site.id=="dark" || site.id=="palace"->Color(0xffc5bdcf)
+        else->NeonSoft
+    }
+    val centerY=at.y-if(site.label)16f else 0f
+    val width=when{
+        site.id=="palace"->184f
+        site.id=="market"->134f
+        site.label->100f
+        stall->104f
+        else->48f
+    }
+    if(at.x< -width/2 || at.x>plan.w+width/2 || centerY< -44 || centerY>plan.h+44)return
+    // Reserve enough room for the title near the left edge, but never park a distant pin at the edge during a pan.
+    val x=if(site.id=="coliseum")at.x+(42f-plan.point(CityCamera(),site.x,site.y).x).coerceAtLeast(0f) else at.x
+    val touchHeight=if(stall)70.dp else 48.dp
+    Box(Modifier.offset((x-width/2).dp,(centerY-24).dp).size(width.dp,touchHeight),contentAlignment=Alignment.TopCenter){
+        Box(Modifier.height(48.dp).widthIn(min=48.dp).combinedClickable(enabled=enabled,
+            role=Role.Button,onLongClick=if(site.label || stall)null else hold,onClick=go)
+            .semantics {contentDescription=action},contentAlignment=Alignment.Center){
+            if(site.label)Cartouche(site.title,rim)
+            else {
+                val diameter=if(stall)44.dp else if(harvest)39.dp else 33.dp
+                Box(Modifier.size(diameter).background(Brush.radialGradient(listOf(Color(0xff513466),ink)),CircleShape)
+                    .border(if(harvest)2.dp else 1.dp,rim,CircleShape).padding(5.dp)){
+                    Image(painterResource(pinArt(site.id,harvest)),null,Modifier.fillMaxSize())
+                }
+            }
+            if(ready || harvest)Box(Modifier.align(Alignment.TopEnd).offset((-2).dp,4.dp)
+                .size(10.dp).background(if(harvest)leaf else Gold,CircleShape).border(1.dp,ink,CircleShape))
+        }
+        if(stall)Box(Modifier.align(Alignment.BottomCenter).clickable(enabled=enabled,onClick=go)){
+            Cartouche(site.title,brass,true)
+        }
+    }
+    if(showName){
+        val w=minOf(154f,plan.w)
+        Box(Modifier.offset((x-w/2).coerceIn(0f,plan.w-w).dp,(centerY-49).coerceAtLeast(0f).dp)
+            .size(w.dp,27.dp),contentAlignment=Alignment.Center){Cartouche(site.title,rim,true)}
+    }
+}
+
+@Composable
+internal fun Capital(g:Game,open:(String)->Unit){
+    val now=LocalWorldTime.current
+    val air=climate(now)
+    val world=g.battleWorld
+    val e=world.estate
+    val district=world.district
+    val ripe=district.beds.any { it!=null && it.ready<=now }
+    var camera by rememberSaveable(stateSaver=cameraSaver){mutableStateOf(CityCamera())}
+    var market by rememberSaveable { mutableStateOf(false) }
+    var hint by remember { mutableStateOf("") }
+    LaunchedEffect(hint){ if(hint.isNotEmpty()){delay(1800);hint=""} }
+    val mix by animateFloatAsState(if(market)1f else 0f,tween(500,easing=FastOutSlowInEasing),label="Ринкова площа")
+    val transitioning=mix>0f && mix<1f
+    val density=LocalDensity.current.density
+    fun close(){if(market)market=false else camera=CityCamera();hint=""}
+    BackHandler(market || camera!=CityCamera()){close()}
+    BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()){
+        val plan=remember(maxWidth,maxHeight){CapitalPlan(maxWidth.value,maxHeight.value)}
+        if(plan.w<=0 || plan.h<=0)return@BoxWithConstraints
+        val normal=plan.clamp(camera)
+        val cam=normal.towards(plan.market(normal),mix)
+        Box(Modifier.fillMaxSize().pointerInput(plan,market,transitioning,density){
+            if(!market && !transitioning)detectTransformGestures {focus,pan,factor,_->
+                hint=""
+                camera=plan.gesture(plan.clamp(camera),focus.x/density,focus.y/density,pan.x/density,pan.y/density,factor)
+            }
+        }){
+            CapitalScene(plan,cam,air.daylight,e.home)
+            WorldSky(air,Modifier.matchParentSize())
+            fun visit(id:String){
+                if(transitioning)return
+                hint=""
+                when{
+                    id=="market"->market=true
+                    id=="garden" && ripe && world.battle==null && world.result==null->
+                        g.cityAction(district,CityOrder(Service.HARVEST_READY))
+                    else->open(id)
+                }
+            }
+            if(mix==0f && !market){
+                // The architecture itself is tappable as well as its title or pin.
+                for(b in cityBuildings+marketFountain){
+                    val corner=plan.point(cam,b.x-b.width/2,b.bottom-b.height)
+                    Box(Modifier.offset(corner.x.dp,corner.y.dp)
+                        .size((plan.width*cam.scale*b.width).dp,(plan.height*cam.scale*b.height).dp)
+                        .clickable {visit(b.id)}.clearAndSetSemantics{})
+                }
+            }
+            val sites=if(market)stallSites else capitalSites
+            val fade=if(market)((mix-.6f)*2.5f).coerceIn(0f,1f) else (1f-mix*3f).coerceIn(0f,1f)
+            if(fade>0f)Box(Modifier.matchParentSize().graphicsLayer { alpha=fade }){
+                for(s in sites){
+                    val ready=when(s.id){
+                        "home"->e.trip?.let{it.end<=now}==true
+                        "guild"->world.guild.pending.isNotEmpty()
+                        "tavern"->district.done && district.jobDay==g.cityDay
+                        else->false
+                    }
+                    CityPin(s,plan.point(cam,s.x,s.y),plan,ripe,ready,!transitioning,hint==s.id,
+                        {hint=s.id},{visit(s.id)})
+                }
+            }
+        }
+        if(market){
+            FightButton("‹ Столиця",modifier=Modifier.align(Alignment.TopStart).padding(8.dp),tone=ink){close()}
+            FightButton("Весь ринок",!transitioning,Modifier.align(Alignment.BottomCenter).padding(10.dp),
+                tone=ink,icon=R.drawable.pin_bag){open("market")}
+        }else if(!transitioning && camera!=CityCamera()){
+            FightButton("До центру",modifier=Modifier.align(Alignment.TopEnd).padding(8.dp),tone=ink){close()}
+        }
+    }
+}
