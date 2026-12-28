@@ -87,7 +87,7 @@ internal fun LocationsHub(g: Game) {
     }
     val world=g.battleWorld
     if(world.battle!=null && !world.inCity) {
-        FightScreen(g,world.battle)
+        if (world.battle.inChamber) DepthRooms(g,world.battle) else FightScreen(g,world.battle)
         return
     }
     if(world.result!=null && !world.inCity) {
@@ -95,15 +95,17 @@ internal fun LocationsHub(g: Game) {
         return
     }
     val trail=Trail.values().find { page=="path_"+it.name }
-    val back: () -> Unit = { page = if(trail==null)"" else "far" }
+    val back: () -> Unit = { page = when { page.startsWith("depth:") -> Region.RUINS.name; trail != null -> "far"; else -> "" } }
     androidx.activity.compose.BackHandler(enabled=page.isNotEmpty(), onBack=back)
     val events = world.events.filter { it.born <= now && it.ends > now && it.attempts > 0 }
-    val place = Region.values().firstOrNull { it.name == page }
+    val dungeon = events.firstOrNull { it.isDepths && page == "depth:" + it.id }
+    val place = if(page.startsWith("depth:")) Region.RUINS else Region.values().firstOrNull { it.name == page }
     when {
         page=="will" -> WillPage(g,back){page=Region.RUINS.name}
         page=="far" -> FrontierMap(world.estate,g.combatLevel,back) { page="path_"+it.name }
         trail!=null -> TrailPage(g,trail,now,back)
-        place != null -> RegionView(g,place,events.filter { it.region == place },now,back)
+        dungeon != null -> DepthEntrance(g,dungeon,now,back) { page = Region.RUINS.name }
+        place != null -> RegionView(g,place,events.filter { it.region == place },now,back) { page="depth:"+it.id }
         else -> AtlasMap(g,events) { page=it }
     }
 }
@@ -182,8 +184,8 @@ internal fun FightScreen(g: Game,f: Fight) {
     Column(Modifier.fillMaxSize().padding(horizontal=8.dp,vertical=5.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Glow(if(f.rift.onBridge)"Перший міст" else if(f.rift.vault)VAULT else if(f.rift.colRound>0)"Колізей · ${f.rift.colRound}/3" else f.rift.incident?.title ?: f.rift.trial?.title ?: f.rift.type.label,18)
-                Text("Хід героя ${f.heroTurns} · Хвиля ${f.wave}/${f.rift.waves}",color=Dim,fontSize=11.sp)
+                Glow(f.depths?.let { if(f.wave==1) it.path.title else it.path.gate } ?: if(f.rift.onBridge)"Перший міст" else if(f.rift.vault)VAULT else if(f.rift.colRound>0)"Колізей · ${f.rift.colRound}/3" else f.rift.incident?.title ?: f.rift.trial?.title ?: f.rift.type.label,18)
+                Text(if(f.depths!=null) "Хід героя ${f.heroTurns} · Кімната ${f.depths.step(f.wave)}/4" else "Хід героя ${f.heroTurns} · Хвиля ${f.wave}/${f.rift.waves}",color=Dim,fontSize=11.sp)
             }
             FightButton("Відступ",!busy,tone=Color(0xFF8D3450)) { askRetreat=true }
         }

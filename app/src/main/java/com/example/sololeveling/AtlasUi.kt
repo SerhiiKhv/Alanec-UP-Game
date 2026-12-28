@@ -100,6 +100,11 @@ internal fun AtlasMap(g:Game, events:List<Rift>, open:(String)->Unit) {
 @Composable
 internal fun WorldNotes(world:BattleWorld,now:Long) {
     val hunt=world.invasion?.takeIf { it.born<=now && now<it.ends && it.attempts>0 }
+    val dungeon = world.rifts.firstOrNull { it.isDepths && now in it.born until it.ends }
+    WorldEntry(R.drawable.rift_crypt,Gold,"Глибини підземель",
+        dungeon?.let { "До закриття · " + duration(it.ends-now) } ?: "Новий прохід щопонеділка о 00:00 UTC",
+        "Руїни світанку · обери один із трьох шляхів. Між боями розгадай загадку й відвідай одну кімнату. Відступ або поразка коштує однієї спроби.",
+        dungeon?.let { "Залишилося спроб · ${it.attempts}/3" })
     WorldEntry(R.drawable.guild_crest,Gold,"Патрулі гільдії",
         "Зміна варти через "+duration((world.guild.day+1)*GUILD_DAY-now),
         "Щодня загін вирушає в одну з п’яти локацій. Небезпека зростає на 5 пунктів за 12 годин. Патруль знижує її на 50, перемога в розломі чи нашесті — на 20. Контракти й нагороди чекають у столиці.",
@@ -143,7 +148,7 @@ private fun Beacon(icon:Int, accent:Color, pulse:State<Float>) {
 }
 
 @Composable
-internal fun RegionView(g:Game, region:Region, events:List<Rift>, now:Long, back:()->Unit) {
+internal fun RegionView(g:Game, region:Region, events:List<Rift>, now:Long, back:()->Unit, depths:(Rift)->Unit) {
     Box(Modifier.fillMaxSize().background(night)) {
         Image(painterResource(region.scenery),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
         val air=climate(now)
@@ -196,10 +201,10 @@ internal fun RegionView(g:Game, region:Region, events:List<Rift>, now:Long, back
                         verticalArrangement=Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
                             if (hunt) Pic(R.drawable.face_berserk,44)
-                            else Image(painterResource(arenaArt(r.type)),null,Modifier.size(60.dp,51.dp)
+                            else Image(painterResource(if(r.isDepths) R.drawable.rift_crypt else arenaArt(r.type)),null,Modifier.size(60.dp,51.dp)
                                 .clip(RoundedCornerShape(8.dp)),contentScale=ContentScale.Crop)
                             Column(Modifier.weight(1f).padding(start=9.dp)) {
-                                Text(if(r.vault)VAULT else if(hunt) r.type.label else "Розлом · "+r.type.label,color=accent,fontSize=17.sp,fontWeight=FontWeight.Bold)
+                                Text(if(r.isDepths)"Глибини підземель" else if(r.vault)VAULT else if(hunt) r.type.label else "Розлом · "+r.type.label,color=accent,fontSize=17.sp,fontWeight=FontWeight.Bold)
                                 Text("Рівень ${r.level} · ${r.attempts}/3 спроби · "+duration(r.ends-now),color=pale,fontSize=12.sp)
                             }
                         }
@@ -210,13 +215,13 @@ internal fun RegionView(g:Game, region:Region, events:List<Rift>, now:Long, back
                         } else {
                             if(r.vault)LifeCaption("Бонус · 3 уламки й по 2 матеріали кожного виду",MintLife)
                             val prep=riftPreparation(r,g.bonuses().combat)
-                            Text("За порталом · "+riftPlace(r.type)+if(r.waves>1)" · ${r.waves} хвилі" else "",color=Color.White,fontSize=15.sp)
+                            Text(if(r.isDepths)"3 маршрути · 2 бої · загадка й кімната" else "За порталом · "+riftPlace(r.type)+if(r.waves>1)" · ${r.waves} хвилі" else "",color=Color.White,fontSize=15.sp)
                             if(prep.target>0) Text(if(prep.ready) "Спорядження готове" else
                                 "Підготовка ${(prep.ratio*100).toInt()}% · шкода ${(prep.damageFactor*100).toInt()}%\nПотрібні атака або мана й захист +${f1(prep.target)}",
                                 color=if(prep.ready)Color(0xFF8FE8BB) else ember,fontSize=12.sp)
                         }
-                        FightButton(if(hunt) "Відбити нашестя" else "Увійти в розлом",modifier=Modifier.fillMaxWidth(),
-                            tone=if(hunt)Color(0xFF953D2D) else if(r.type.boss)Color(0xFF942F51) else Color(0xFF6931A9)) { g.startBattle(r.id) }
+                        FightButton(if(r.isDepths) "Обрати маршрут" else if(hunt) "Відбити нашестя" else "Увійти в розлом",modifier=Modifier.fillMaxWidth(),
+                            tone=if(hunt)Color(0xFF953D2D) else if(r.type.boss)Color(0xFF942F51) else Color(0xFF6931A9)) { if (r.isDepths) depths(r) else g.startBattle(r.id) }
                     }
                 }
             }

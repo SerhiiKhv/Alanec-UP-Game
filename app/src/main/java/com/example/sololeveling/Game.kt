@@ -772,7 +772,12 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         save(sync = true)
     }
 
-    internal fun startBattle(id: String, trial:Trial?=null) {
+    internal fun exploreDepths(expected: Fight, action: DepthAction) {
+        if (frozen || battleWorld.battle != expected) return
+        acceptFight(expected.explore(action))
+    }
+
+    internal fun startBattle(id: String, trial:Trial?=null, path:Descent?=null) {
         if(frozen)return
         if(battleWorld.battle!=null || battleWorld.result!=null) {
             note(if(battleWorld.battle?.rift?.onBridge == true) "Заверши бій на Першому мосту в Столиці." else if(battleWorld.inCity) "Заверши бій у Колізеї столиці." else "Заверши бій у Локаціях.")
@@ -786,10 +791,11 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         val r = if (trial!=null)trial.rift(now,estate.remaining(dayKey)) else if(id=="coliseum")battleWorld.district.challenge(dayKey,level,now)?:return
             else if (id == "training") Rift("training",RiftType.TRAINING,level.coerceIn(1,100),now,Long.MAX_VALUE,now)
             else battleWorld.events.firstOrNull { it.id == id && it.born <= now && it.ends > now && it.attempts > 0 } ?: return
+        if (r.isDepths != (path != null)) return
         val kit=battleWorld.artisan.loadout(r.type,gear.items.any { it.slot==0 && it.eq && !it.broken },battleWorld.build,battleWorld.records).withPet(estate)
             .copy(outfit=gear.items.worn(),cosmetic=armory.skin)
         val active=will.shrine.takeIf{r.type!=RiftType.TRAINING}
-        val fight=BattleEngine.start(r,battleHero(r.type),battleWorld.build,worldCycle(now).event,battleWorld.bestiary,kit).withCityRules(battleWorld.district).withShrine(active)
+        val fight=BattleEngine.start(r,battleHero(r.type),battleWorld.build,worldCycle(now).event,battleWorld.bestiary,kit,path).withCityRules(battleWorld.district).withShrine(active)
         battleWorld = battleWorld.copy(battle=fight,will=if(active==null)will else will.copy(shrine=null),district=battleWorld.district.spend(r),estate=next,artisan=battleWorld.artisan.consume(kit.potion),bestiary=battleWorld.bestiary.observe(fight))
         save(sync = true)
     }
@@ -853,7 +859,9 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         var world = battleWorld.copy(battle=null)
         if (!training && rift != null) {
             world=world.copy(bestiary=world.bestiary.observe(f))
-            result=result.copy(eventName=if(rift.vault)VAULT else trial?.title ?: f.omen?.title.orEmpty())
+            result=result.copy(eventName=f.depths?.let { run ->
+                listOfNotNull(run.path.title,run.room?.title,f.omen?.title).joinToString(" · ")
+            } ?: if(rift.vault)VAULT else trial?.title ?: f.omen?.title.orEmpty())
             if (won) {
                 val reward = rewardFor(f,world.records)
                 val before = combatXp
@@ -861,7 +869,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
                 combatProgress = combatProgress.earnBattleXp(reward.baseXp,Bonuses(combatXpGlobal=f.xpBonus),false)
                 gear = gear.copy(gold=(gear.gold.toLong()+reward.gold).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
                 val loot=if(trial!=null)f.pathLoot(gear,level,gearFocus,availableGearFamilies())
-                    else f.victoryLoot(gear,level,gearFocus,availableGearFamilies(),reward.artifact).withVaultBonus(rift)
+                    else f.victoryLoot(gear,level,gearFocus,availableGearFamilies(),reward.artifact).withVaultBonus(rift).withDepthsBonus(f)
                 gear=loot.applyTo(gear)
                 world=world.copy(materials=world.materials.mergeLoot(loot.materials))
                 if(trial!=null){

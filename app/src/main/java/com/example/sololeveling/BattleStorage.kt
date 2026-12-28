@@ -30,7 +30,7 @@ internal object BattleStorage {
         DamageType.values().firstOrNull { it.name==o.optString("mark") },o.optInt("markTurns").coerceIn(0,3),o.optInt("fury"),
         o.optInt("charge",-1).also { require(it in -1..2) },o.optInt("nextCast",1).coerceAtLeast(0))
     private fun encodeFight(f: Fight): JSONObject = obj("rift" to encodeRift(f.rift),"units" to arr(f.units, ::encodeFighter),"skills" to JSONObject(f.skills),
-        "wave" to f.wave,"status" to f.status.name,"current" to f.current,"seq" to f.sequence,"ht" to f.heroTurns,
+        "depthsV1" to f.depths?.encode(),"wave" to f.wave,"status" to f.status.name,"current" to f.current,"seq" to f.sequence,"ht" to f.heroTurns,
         "energy" to f.energy,"pots" to f.potions,"manaPots" to f.manaPotions,"cd" to JSONObject(f.cooldowns),
         "log" to arr(f.log){it},"defends" to f.defends,"dodges" to f.dodges,"dealt" to f.dealt,"taken" to f.taken,
         "survived" to f.survived,"xpBonus" to f.xpBonus,"loot" to f.lootLuck,"goldBonus" to f.goldBonus,"ult" to f.ultimateUsedAt,
@@ -55,7 +55,7 @@ internal object BattleStorage {
                 Familiar.values().find{it.name==o.optString("pet")},o.optInt("petRank").coerceIn(0,3),
                 o.optJSONArray("outfit")?.let { a ->
                     (0 until minOf(GearInfo.slotNames.size,a.length())).mapNotNull { Item.dec(a.optString(it)) }.worn()
-                },SetLook.values().firstOrNull { it.name==o.optString("wardrobe") && it!=SetLook.PLAIN }))
+                },SetLook.values().firstOrNull { it.name==o.optString("wardrobe") && it!=SetLook.PLAIN }), Depths.read(o)).also { it.checkDepths() }
     }
     private fun encodeRecords(r: CombatRecords): JSONObject = obj("wins" to r.wins,"bosses" to r.bosses,"lowHp" to r.lowHpElite,"defended" to r.defendedBosses,
         "dodges" to r.dodges,"anomaly" to r.anomalyWins,"world" to r.worldWins,"misses" to r.misses,"hints" to arr(r.hints){it})

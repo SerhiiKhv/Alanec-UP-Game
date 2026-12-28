@@ -17,6 +17,7 @@
 | Герой, спорядження, збройна палата | HeroUi, HeroFrame, GearUi, Gear, GearCatalog, BagTools, Armory, ArmoryUi | HeroFrameTest, ArmoryTest, WearPlanTest |
 | Пози, комплекти та анімації | WearPlan, SetTalents, OutfitArt, OutfitCatalog, ArenaArt, ArenaMotion | TailoringTest, VisualCombatTest |
 | Мапи, події, розломи й нашестя | AtlasUi, FrontierUi, IllustratedMap, WorldSky, LivingWorld, BattleWorld, Locations, HuntRules | IllustratedMapTest, LivingWorldTest, LocationTest |
+| Глибини підземель, печатки й кімнати | Depths, DepthsUi, AtlasUi, BattleUi, BattleEngine, BattleStorage, Game | DepthsTest |
 | Бій, черга ходів і шкода | BattleUi, BattleEngine, BattleTactics, BattleDamage, BattleDifficulty, CombatMath, EncounterHealth | BattleEngineTest, BattleTacticsTest, DamagePreviewTest, EnemyHealthTest |
 | Арена та ефекти | BattleArenaView, ArenaEffects, ArenaHudLayout, ArenaMesh, BattlePresentation | VisualCombatTest, tools/check.py |
 | Навички, ремесло, пробудження | SkillTree, BattleSkills, SkillIcons, Mastery, MasteryUi, Loot, Locations | MasteryTest, LocationTest |
@@ -30,6 +31,7 @@
 
 - Реальна дія проходить через `Game.complete`, `completeBoss` або відповідний метод тренування. Зіставляй запис із методом скасування та переходом доби в `roll`. Збережені суми нагород дозволяють скасувати дію після зміни спорядження.
 - Бій проходить через `startBattle`, дії героя й ворога та `acceptFight`. Це місце розподілу нагород. Для особливих режимів перевіряй також їхні власні методи завершення. Відображення результату саме собою не має повторювати виплату.
+- `fight.depthsV1` зберігає шлях, натиснуті символи, стан печатки та кімнату. Без поля триває звичайний двохвильовий бій. На другій хвилі з незаповненою кімнатою `inChamber` зупиняє чергу до `explore(Enter)`. Варіант задачі залежить від seed, спроби й маршруту. Зміна генератора потребує сумісності з розпочатими загадками.
 - `Game.save` передає дані в `ProgressFiles`. Поточні значення лежать у SharedPreferences `sl`, історія — у каталозі `history` всередині noBackupFilesDir. `ProgressCodec` у ProgressArchive перевіряє ключі, типи та вкладені записи.
 - `BattleWorld.story` вибирає активну спробу, `writeStory` записує її. Окреме поле `twoShoresTestV1` у бойовому світі зберігає тест. Перед публічним релізом вимкни `ENABLE_STORY_TESTS` у Chronicle.kt. Вихід з уже розпочатого тесту залишається доступним. `StoryArt` прив’язує кадр до початкового номера репліки, включно з переглядом з журналу. Ресурси лежать в art/graphics-09.zip.
 - `lifeV1` містить тренування, словник та особистий шлях. `battleWorldV1` містить незавершену битву, райони, маєток, гільдію та волю. Поле twoShoresV1 у цьому ж об’єкті зберігає сцену й репліку, порядок розмови, вузол та повтор бою. Зберігай порядок реплік під час редагування або додай міграцію. Бій chronicle:bridge використовує звичайний запис fight та окреме завершення resolveBridge. Для нових полів перевір обидва напрями серіалізації й старе збереження без поля. Формат `gear` позиційний, ідентифікатори вже виданих предметів мають залишатися стабільними.

@@ -29,7 +29,8 @@ internal data class Fight(
     val defends: Int=0, val dodges: Int=0, val dealt: Int=0, val taken: Int=0,
     val survived: Boolean=false, val xpBonus: Double=0.0, val lootLuck: Double=0.0, val goldBonus: Double=0.0,
     val ultimateUsedAt: Int=-1,
-    val omen:Omen?=null, val mastered:Set<String> = emptySet(), val previousSpecies:Set<String> = emptySet(),val kit:Loadout=Loadout()
+    val omen:Omen?=null, val mastered:Set<String> = emptySet(), val previousSpecies:Set<String> = emptySet(),val kit:Loadout=Loadout(),
+    val depths: Depths? = null
 ) {
     val hero get() = units.first()
     val foes get() = units.drop(1)
@@ -42,7 +43,7 @@ internal data class Fight(
     fun remaining(s: Skill) = ((cooldowns[s.id] ?: 0)-heroTurns).coerceAtLeast(0)
     fun canSkill(s: Skill) = heroTurn && s.id in skills && s.kind==SkillKind.ACTIVE &&
         !hero.has(Effect.SILENCE) && hero.mp>=s.mp(skills.getValue(s.id)) && remaining(s)==0
-    fun canUltimate() = status==FightStatus.ACTIVE && hero.alive && energy>=100 && !hero.has(Effect.SILENCE) &&
+    fun canUltimate() = !inChamber && status==FightStatus.ACTIVE && hero.alive && energy>=100 && !hero.has(Effect.SILENCE) &&
         !hero.immobile && ultimateUsedAt!=heroTurns
 }
 internal object BattleEngine {
@@ -69,10 +70,11 @@ internal object BattleEngine {
             (.95+.002*source.per).coerceAtMost(1.0),
             (.002*source.disc+p(Passive.RESIST)).coerceIn(.0,.75))
     }
-    internal fun enemies(r: Rift, wave: Int, omen:Omen?=null): List<Fighter> {
+    internal fun enemies(r: Rift, wave: Int, omen:Omen?=null, path:Descent?=null): List<Fighter> {
         val rng=Random(r.seed+wave*73)
         val l=r.level
         val initial=r.incident?.enemies ?: r.trial?.lineup() ?: when {
+            path != null && r.isDepths -> if (wave == 1) path.guard else path.keepers
             r.onBridge -> listOf(EnemyRole.ASSASSIN)
             r.colRound==1 -> listOf(EnemyRole.BERSERK)
             r.colRound==2 -> listOf(EnemyRole.TANK,EnemyRole.MAGE)
@@ -121,14 +123,15 @@ internal object BattleEngine {
                 dodge=if(role==EnemyRole.ASSASSIN) .07 else .02, shield=if(r.incident==Incident.RUINS)hp/5 else 0, resistance=if(role==EnemyRole.BOSS) .65 else if(r.type==RiftType.ELITE) .20 else .08)
         }
     }
-    fun start(rift: Rift, hero: HeroSource, build: CombatBuild, event:Omen?=null, book:Map<String,Int> = emptyMap(),kit:Loadout=Loadout()): Fight {
+    fun start(rift: Rift, hero: HeroSource, build: CombatBuild, event:Omen?=null, book:Map<String,Int> = emptyMap(),kit:Loadout=Loadout(), path:Descent?=null): Fight {
+        require(path == null || rift.isDepths)
         val omen=event.takeUnless { rift.type==RiftType.TRAINING || rift.trial!=null || rift.incident!=null }
         val mastery=if(rift.type==RiftType.TRAINING) emptySet() else book.filterValues { it>=25 }.keys.toSet()
         val sk=build.equipped.mapNotNull { id -> build.learned[id]?.let { id to it } }.toMap()
         val prep=riftPreparation(rift,hero.gear)
         val lines=if(prep.ready) listOf("Битва розпочалась.") else listOf("Битва розпочалась.","Спорядження недостатнє, атака та магія ${(prep.damageFactor*100).toInt()}%.")
         val active=if(rift.type==RiftType.TRAINING)kit.copy(potion=null) else kit
-        return prepare(Fight(rift,listOf(active.petBonus(active.apply(newHero(hero,sk,rift))))+enemies(rift,1,omen),sk,omen=omen,mastered=mastery,
+        return prepare(Fight(rift,listOf(active.petBonus(active.apply(newHero(hero,sk,rift))))+enemies(rift,1,omen,path),sk,depths=path?.let { Depths(it) },omen=omen,mastered=mastery,
             kit=active,energy=active.startingEnergy,
             log=lines+listOfNotNull(omen?.title,active.title,active.potion?.title,active.pet?.let { "Супутник · "+it.title }),xpBonus=hero.xpBonus,lootLuck=hero.lootLuck,goldBonus=hero.goldBonus))
     }
@@ -143,7 +146,7 @@ internal object BattleEngine {
         if(f.foes.none { it.alive }) {
             if(f.wave < f.rift.waves) {
                 val next=f.wave+1
-                return log(f.copy(wave=next,units=listOf(f.hero.copy(gauge=0.0))+enemies(f.rift,next,f.omen),current="",previousSpecies=f.species()),"Хвиля $next. Ресурси збережено.")
+                return log(f.copy(wave=next,units=listOf(f.hero.copy(gauge=0.0))+enemies(f.rift,next,f.omen,f.depths?.path),current="",previousSpecies=f.species()),"Хвиля $next. Ресурси збережено.")
             }
             return log(f.copy(status=FightStatus.WON,current=""),"Перемога!")
         }
@@ -160,7 +163,7 @@ internal object BattleEngine {
         return pick.id to updated
     }
     fun queue(f: Fight,n: Int=7): List<Fighter> {
-        if(f.status!=FightStatus.ACTIVE) return emptyList()
+        if(f.status!=FightStatus.ACTIVE || f.inChamber) return emptyList()
         var u=f.units
         fun predict(all:List<Fighter>,id:String)=all.map { u ->
             if(u.id!=id) {
@@ -279,11 +282,15 @@ internal object BattleEngine {
         return replace(f,u.copy(gauge=0.0,mark=if(u.markTurns<=1)null else u.mark,
             markTurns=(u.markTurns-1).coerceAtLeast(0),statuses=u.statuses.map { it.copy(turns=it.turns-1) }.filter { it.turns>0 },turns=u.turns+1)).copy(current="")
     }
+    internal fun resumeDepths(f: Fight): Fight {
+        require(f.depths?.room != null && f.wave == 2 && f.current.isEmpty())
+        return prepare(f)
+    }
     private fun prepare(input: Fight): Fight {
         var f=status(input)
         // Resolve forced skips without needing a user action; ordinary enemy turns still advance separately.
         repeat(80) {
-            if(f.status!=FightStatus.ACTIVE || f.current.isNotEmpty()) return f
+            if(f.status!=FightStatus.ACTIVE || f.inChamber || f.current.isNotEmpty()) return f
             val (id,us)=select(f.units)
             f=f.copy(units=us,current=id,sequence=f.sequence+1)
             var u=unit(f,id)!!
@@ -320,6 +327,7 @@ internal object BattleEngine {
         if(f.status!=FightStatus.ACTIVE) return f
         hits.clear()
         if(action=="retreat") return log(f.copy(status=FightStatus.RETREATED,current=""),"Відступ.")
+        if (f.inChamber) return f
         val ult=action=="ultimate"
         if(ult && !f.canUltimate() || !ult && !f.heroTurn) return f
         val target=f.foes.firstOrNull { it.id==targetId && it.alive } ?: f.foes.firstOrNull { it.alive } ?: return f
@@ -402,7 +410,7 @@ internal object BattleEngine {
         else -> "Атака"
     }
     fun enemy(f: Fight,hits:MutableMap<String,Strike>?=null): Fight {
-        if(f.status!=FightStatus.ACTIVE || f.heroTurn) return f
+        if(f.status!=FightStatus.ACTIVE || f.inChamber || f.heroTurn) return f
         val u=unit(f,f.current) ?: return prepare(f.copy(current=""))
         val random=rng(f)
         var out=f.copy(sequence=f.sequence+1)
