@@ -47,11 +47,13 @@ assert "RealChallengeGrant.newGrant" in method("completeBoss")
 
 # Equipment and battle paths cannot write the main progression.
 for name in ["buy", "sell", "dismantle", "equip", "unequip", "repair",
-             "upgrade", "grantLoot", "acceptFight", "startBattle", "combatAction", "enemyAction", "applyRes", "useRecipe", "makeFormula", "toggleFormula", "chooseForm",
+             "upgrade", "grantLoot", "acceptFight", "startBattle", "combatAction", "playTurn", "finishPlayback", "applyRes", "useRecipe", "makeFormula", "toggleFormula", "chooseForm",
              "upgradeHome", "changeHome", "selectPet", "exhibit", "dispatch", "collectTrip"]:
     body = method(name)
     assert not re.search(r"earnReal\(|reverseReal\(|realLife\s*=|passRankExam\(", body), name
 
+assert "acceptFight(result)" in method("playTurn")
+assert "acceptFight(" not in method("finishPlayback")
 assert "combatProgress.earnBattleXp" in method("acceptFight")
 assert "private var realLife by mutableStateOf" in game
 assert "private var combatProgress by mutableStateOf" in game
