@@ -740,15 +740,23 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
     internal fun sendEcho(r:Route)=updateWill { w,now->w.will.send(r,now)?.let{w.copy(will=it)} }
     internal fun returnEcho()=updateWill { w,now->w.collectEcho(now) }
 
+    internal fun storyTest(start: Boolean) {
+        if (frozen) return
+        val next = battleWorld.switchStoryTest(start)
+        if (next == battleWorld) return
+        battleWorld = next
+        save(sync = true)
+    }
+
     internal fun turnPage(expected: Chronicle, witness: Witness? = null, knot: Knot? = null) {
-        if (frozen || expected != battleWorld.chronicle || battleWorld.battle?.rift?.onBridge == true) return
+        if (frozen || expected != battleWorld.story || battleWorld.battle?.rift?.onBridge == true) return
         val next = when {
             witness != null -> expected.ask(witness)
             knot != null -> expected.confirm(knot)
             else -> expected.advance()
         }
         if (next == expected) return
-        battleWorld = battleWorld.copy(chronicle = next)
+        battleWorld = battleWorld.writeStory(next)
         save(sync = true)
     }
 

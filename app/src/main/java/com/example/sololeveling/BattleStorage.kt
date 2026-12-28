@@ -120,7 +120,8 @@ internal object BattleStorage {
             it.incident!=null && it.attempts>0 && it.born==g.day*GUILD_DAY && it.ends==it.born+GUILD_DAY) }
         return g
     }
-    fun encode(w: BattleWorld): String=obj("v" to 1,"twoShoresV1" to w.chronicle.encode(),"will" to WillCodec.write(w.will),"district" to DistrictCodec.write(w.district),"guild" to board(w.guild),"estate" to home(w.estate),"next" to w.next,"interval" to w.interval,"weekly" to w.weekly,
+    fun encode(w: BattleWorld): String=obj("v" to 1,"twoShoresV1" to w.chronicle.encode(),
+        "twoShoresTestV1" to w.storyTest?.encode().orEmpty(),"will" to WillCodec.write(w.will),"district" to DistrictCodec.write(w.district),"guild" to board(w.guild),"estate" to home(w.estate),"next" to w.next,"interval" to w.interval,"weekly" to w.weekly,
         "nextInvasion" to w.nextInvasion,"invasion" to w.invasion?.let(::encodeRift),"materials" to JSONObject(w.materials),"bestiary" to JSONObject(w.bestiary),
         "alchemy" to JSONObject(w.artisan.stock),"prepared" to w.artisan.prepared?.name,"sockets" to arr(w.artisan.sockets){it.name},"path" to w.artisan.form?.name,"rifts" to arr(w.rifts, ::encodeRift),
         "build" to encodeBuild(w.build),"records" to encodeRecords(w.records),"fight" to w.battle?.let(::encodeFight),"result" to w.result?.let(::encodeResult)).toString()
@@ -130,8 +131,9 @@ internal object BattleStorage {
             return BattleWorld(o.getLong("next"),o.getLong("weekly"),objects(o,"rifts").map(::rift),
                 build(o.getJSONObject("build")),records(o.getJSONObject("records")),o.optJSONObject("fight")?.let(::fight),o.optJSONObject("result")?.let(::result),o.optLong("interval",8*HOUR),
                 o.optLong("nextInvasion",0L),o.optJSONObject("invasion")?.let(::rift)?.takeIf { it.type==RiftType.INVASION },pouch(o),intMap(o,"bestiary"),readArtisan(o),readEstate(o),guild(o),DistrictCodec.read(o),WillCodec.read(o),
-                Chronicle.decode(o.optString("twoShoresV1",""))).also { w ->
-                    if(w.battle?.rift?.onBridge == true) require(w.chronicle.atGhost && w.battle.status == FightStatus.ACTIVE)
+                Chronicle.decode(o.optString("twoShoresV1","")),
+                o.optString("twoShoresTestV1","").takeIf { it.isNotEmpty() }?.let { Chronicle.decode(it) }).also { w ->
+                    if(w.battle?.rift?.onBridge == true) require(w.story.atGhost && w.battle.status == FightStatus.ACTIVE)
                     if(w.battle?.rift?.incident!=null)require(w.battle.rift==w.guild.patrol)
                 }
     }

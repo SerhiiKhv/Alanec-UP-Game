@@ -85,7 +85,7 @@ internal fun DistrictView(g:Game,id:String,place:Pair<String,Int>,back:()->Unit,
             }
         }
         if(library){
-            ChronicleEntry(w.chronicle, chronicles)
+            ChronicleEntry(w.story, w.storyTest != null, chronicles)
             Text("Кодекс світу",Modifier.padding(start=12.dp,bottom=6.dp),color=Gold,fontWeight=FontWeight.Bold)
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal=10.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)){
                 listOf("Події","Історія","Заклинання","Бестіарій","Бій","Фрагменти").forEachIndexed{ i,t->

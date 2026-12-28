@@ -34,16 +34,18 @@ internal data class Chronicle(
         copy(knot = value, scene = 4, line = 0) else this
 
     // Reading old pages never calls advance, settlement or reward logic.
-    fun journal(index: Int): List<Beat> {
+    fun journal(index: Int) = journalPages(index).map { it.second }
+
+    fun journalPages(index: Int): List<Pair<Int,Beat>> {
         if (index !in episodes.indices || index > scene) return emptyList()
         val pages = episodes[index].beats
-        return (if (index == scene) pages.take(line) else pages).mapNotNull {
-            when (it.prompt) {
-                Prompt.NEXT -> it
+        return (if (index == scene) pages.take(line) else pages).mapIndexedNotNull { i, beat ->
+            when (beat.prompt) {
+                Prompt.NEXT -> beat
                 Prompt.GHOST -> Beat("", "Привида переможено.")
                 Prompt.KNOT -> knot?.let { k -> Beat("Герой", k.choice) }
                 Prompt.QUESTION -> null
-            }
+            }?.let { i to it }
         }
     }
 
@@ -68,21 +70,33 @@ internal data class Chronicle(
     }
 }
 
+// Turn off for the public release. Saved tests can still be exited safely.
+internal const val ENABLE_STORY_TESTS = true
+internal val BattleWorld.story get() = storyTest ?: chronicle
+
+internal fun BattleWorld.writeStory(next: Chronicle): BattleWorld =
+    if (storyTest == null) copy(chronicle = next) else copy(storyTest = next)
+
+internal fun BattleWorld.switchStoryTest(start: Boolean): BattleWorld {
+    if (battle?.rift?.onBridge == true || (start && !ENABLE_STORY_TESTS)) return this
+    return copy(storyTest = if (start) Chronicle() else null)
+}
+
 internal const val BRIDGE_FIGHT = "chronicle:bridge"
 internal val Rift.onBridge get() = type == RiftType.TRAINING && id == BRIDGE_FIGHT
 
 // Use the city's non-consuming rules. A single early-game ghost stays accessible to every build.
 internal fun BattleWorld.beginBridge(hero: HeroSource, kit: Loadout, now: Long): BattleWorld {
-    if (battle != null || result != null || !chronicle.atGhost) return this
+    if (battle != null || result != null || !story.atGhost) return this
     val encounter = Rift(BRIDGE_FIGHT, RiftType.TRAINING, hero.level.coerceIn(1, 4), now, Long.MAX_VALUE, now)
-    return copy(battle = BattleEngine.start(encounter, hero, build, kit = kit), chronicle = chronicle.copy(retry = false))
+    return writeStory(story.copy(retry = false)).copy(battle = BattleEngine.start(encounter, hero, build, kit = kit))
 }
 
 internal fun BattleWorld.resolveBridge(f: Fight): BattleWorld {
-    if (!f.rift.onBridge || battle?.rift != f.rift || !chronicle.atGhost) return this
+    if (!f.rift.onBridge || battle?.rift != f.rift || !story.atGhost) return this
     return when (f.status) {
         FightStatus.ACTIVE -> copy(battle = f)
-        FightStatus.WON -> copy(battle = null, chronicle = chronicle.copy(line = chronicle.line+1, retry = false))
-        FightStatus.LOST, FightStatus.RETREATED -> copy(battle = null, chronicle = chronicle.copy(retry = true))
+        FightStatus.WON -> writeStory(story.copy(line = story.line+1, retry = false)).copy(battle = null)
+        FightStatus.LOST, FightStatus.RETREATED -> writeStory(story.copy(retry = true)).copy(battle = null)
     }
 }

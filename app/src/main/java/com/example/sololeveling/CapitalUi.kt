@@ -24,8 +24,8 @@ private val dusk=Color(0xFF110C1F)
 private val plum=Color(0xFF483264)
 
 @Composable
-internal fun CityScreen(g:Game) {
-    var page by rememberSaveable { mutableStateOf("") }
+internal fun CityScreen(g:Game, cityPage:MutableState<String>) {
+    var page by cityPage
     val home=g.battleWorld.estate.home
     val mapState=androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     var quote by rememberSaveable { mutableStateOf<HomeTier?>(null) }

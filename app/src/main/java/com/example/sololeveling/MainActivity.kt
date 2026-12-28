@@ -520,6 +520,7 @@ fun AchScreen(g: Game) {
 @Composable
 fun App(g: Game) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    val cityPage = rememberSaveable(tab) { mutableStateOf("") }
     val items = listOf(
         "Герой" to R.drawable.nav_hero,
         "Квести" to R.drawable.nav_quests,
@@ -532,7 +533,7 @@ fun App(g: Game) {
             Scaffold(
                 containerColor = Color.Transparent,
                 bottomBar = {
-                    NavigationBar(containerColor = Color(0xFF0D0518)) {
+                    if (tab != 3 || cityPage.value != "chronicle" || g.battleWorld.inCity) NavigationBar(containerColor = Color(0xFF0D0518)) {
                         items.forEachIndexed { i, (name, icon) ->
                             NavigationBarItem(
                                 selected = tab == i,
@@ -554,7 +555,7 @@ fun App(g: Game) {
                         0 -> HeroScreen(g) { tab = 1 }
                         1 -> QuestScreen(g)
                         2 -> LocationsHub(g)
-                        3 -> CityScreen(g)
+                        3 -> CityScreen(g,cityPage)
                         else -> AchScreen(g)
                     } }
                 }
