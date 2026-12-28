@@ -73,6 +73,7 @@ internal object BattleEngine {
         val rng=Random(r.seed+wave*73)
         val l=r.level
         val initial=r.incident?.enemies ?: r.trial?.lineup() ?: when {
+            r.onBridge -> listOf(EnemyRole.ASSASSIN)
             r.colRound==1 -> listOf(EnemyRole.BERSERK)
             r.colRound==2 -> listOf(EnemyRole.TANK,EnemyRole.MAGE)
             r.colRound==3 -> listOf(EnemyRole.EMBER,EnemyRole.FROST)

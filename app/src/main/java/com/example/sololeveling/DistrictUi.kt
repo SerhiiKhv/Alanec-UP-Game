@@ -50,7 +50,7 @@ internal fun CityDirectory(close:()->Unit,open:(String)->Unit){
                 Row(Modifier.fillMaxWidth().clickable {open(id)}.heightIn(min=46.dp),
                     verticalAlignment=Alignment.CenterVertically){
                     Text(name,Modifier.weight(1f),color=if(closed)NeonSoft else Color.White)
-                    Text(when(id){"library"->"Кодекс";"coliseum"->"Арена";"dark","palace"->"Зачинено";else->"›"},color=Gold,fontSize=13.sp)
+                    Text(when(id){"library"->"Хроніки";"coliseum"->"Арена";"dark","palace"->"Зачинено";else->"›"},color=Gold,fontSize=13.sp)
                 }
                 HorizontalDivider(color=NeonSoft.copy(alpha=.14f))
             }
@@ -67,7 +67,7 @@ private fun DistrictCard(title:String,body:@Composable ColumnScope.()->Unit){
 }
 
 @Composable
-internal fun DistrictView(g:Game,id:String,place:Pair<String,Int>,back:()->Unit) {
+internal fun DistrictView(g:Game,id:String,place:Pair<String,Int>,back:()->Unit,chronicles:()->Unit) {
     val now=LocalWorldTime.current
     val w=g.battleWorld
     val s=w.district
@@ -85,6 +85,7 @@ internal fun DistrictView(g:Game,id:String,place:Pair<String,Int>,back:()->Unit)
             }
         }
         if(library){
+            ChronicleEntry(w.chronicle, chronicles)
             Text("Кодекс світу",Modifier.padding(start=12.dp,bottom=6.dp),color=Gold,fontWeight=FontWeight.Bold)
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal=10.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)){
                 listOf("Події","Історія","Заклинання","Бестіарій","Бій","Фрагменти").forEachIndexed{ i,t->

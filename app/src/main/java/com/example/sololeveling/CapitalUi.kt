@@ -38,20 +38,22 @@ internal fun CityScreen(g:Game) {
         }
     }
     val up:()->Unit={ page=when(page) {
+        "chronicle" -> "library"
         "pets","journeys","hall","armory" -> "home"
         else -> ""
     } }
     BackHandler(page.isNotEmpty(),up)
     val world=g.battleWorld
     if(world.inCity){
-        LaunchedEffect(Unit){ page="coliseum" }
+        LaunchedEffect(world.battle?.rift?.id){ page=if(world.battle?.rift?.onBridge == true)"chronicle" else "coliseum" }
         world.battle?.let { FightScreen(g,it) }
         world.result?.let { ResultScreen(g,it) }
         return
     }
     var listOpen by rememberSaveable { mutableStateOf(false) }
     if(listOpen)CityDirectory({listOpen=false}){listOpen=false;page=it}
-    districts[page]?.let { DistrictView(g,page,it,up); return }
+    if(page=="chronicle") { ChronicleScreen(g,up); return }
+    districts[page]?.let { DistrictView(g,page,it,up){ page="chronicle" }; return }
     if(page=="market" || page.startsWith("stall")) {
         MarketScreen(g,up,stallSites.indexOfFirst { it.id==page })
         return

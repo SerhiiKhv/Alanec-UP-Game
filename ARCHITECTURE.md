@@ -20,6 +20,7 @@
 | Бій, черга ходів і шкода | BattleUi, BattleEngine, BattleTactics, BattleDamage, BattleDifficulty, CombatMath, EncounterHealth | BattleEngineTest, BattleTacticsTest, DamagePreviewTest, EnemyHealthTest |
 | Арена та ефекти | BattleArenaView, ArenaEffects, ArenaHudLayout, ArenaMesh, BattlePresentation | VisualCombatTest, tools/check.py |
 | Навички, ремесло, пробудження | SkillTree, BattleSkills, SkillIcons, Mastery, MasteryUi, Loot, Locations | MasteryTest, LocationTest |
+| Хроніки героя, діалоги, Перший міст і журнал | TwoShores, Chronicle, ChronicleUi, CapitalUi, DistrictUi, Game, BattleStorage | ChronicleTest |
 | Столиця, магазини, бібліотека, Колізей | CapitalUi, CapitalMap, CapitalPlan, DistrictUi, District, DistrictCodec, Bestiary, MarketUi, MarketStock | CapitalPlanTest, DistrictTest |
 | Маєток, супутники, далекі землі | EstateUi, Expeditions, HomeTier, FrontierUi | EstateTest, HomeTierTest |
 | Гільдія, загрози та патрулі | Guild, GuildUi, Game | GuildTest |
@@ -30,7 +31,7 @@
 - Реальна дія проходить через `Game.complete`, `completeBoss` або відповідний метод тренування. Зіставляй запис із методом скасування та переходом доби в `roll`. Збережені суми нагород дозволяють скасувати дію після зміни спорядження.
 - Бій проходить через `startBattle`, дії героя й ворога та `acceptFight`. Це місце розподілу нагород. Для особливих режимів перевіряй також їхні власні методи завершення. Відображення результату саме собою не має повторювати виплату.
 - `Game.save` передає дані в `ProgressFiles`. Поточні значення лежать у SharedPreferences `sl`, історія — у каталозі `history` всередині noBackupFilesDir. `ProgressCodec` у ProgressArchive перевіряє ключі, типи та вкладені записи.
-- `lifeV1` містить тренування, словник та особистий шлях. `battleWorldV1` містить незавершену битву, райони, маєток, гільдію та волю. Для нових полів перевір обидва напрями серіалізації й старе збереження без поля. Формат `gear` позиційний, ідентифікатори вже виданих предметів мають залишатися стабільними.
+- `lifeV1` містить тренування, словник та особистий шлях. `battleWorldV1` містить незавершену битву, райони, маєток, гільдію та волю. Поле twoShoresV1 у цьому ж об’єкті зберігає сцену й репліку, порядок розмови, вузол та повтор бою. Зберігай порядок реплік під час редагування або додай міграцію. Бій chronicle:bridge використовує звичайний запис fight та окреме завершення resolveBridge. Для нових полів перевір обидва напрями серіалізації й старе збереження без поля. Формат `gear` позиційний, ідентифікатори вже виданих предметів мають залишатися стабільними.
 
 ## Збирання та пошук
 

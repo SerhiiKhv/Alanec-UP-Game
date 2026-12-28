@@ -740,10 +740,34 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
     internal fun sendEcho(r:Route)=updateWill { w,now->w.will.send(r,now)?.let{w.copy(will=it)} }
     internal fun returnEcho()=updateWill { w,now->w.collectEcho(now) }
 
+    internal fun turnPage(expected: Chronicle, witness: Witness? = null, knot: Knot? = null) {
+        if (frozen || expected != battleWorld.chronicle || battleWorld.battle?.rift?.onBridge == true) return
+        val next = when {
+            witness != null -> expected.ask(witness)
+            knot != null -> expected.confirm(knot)
+            else -> expected.advance()
+        }
+        if (next == expected) return
+        battleWorld = battleWorld.copy(chronicle = next)
+        save(sync = true)
+    }
+
+    internal fun fightGhost() {
+        if (frozen) return
+        val w = battleWorld
+        val armed = gear.items.any { it.slot == 0 && it.eq && !it.broken }
+        val kit = w.artisan.loadout(RiftType.TRAINING, armed, w.build, w.records).withPet(w.estate)
+            .copy(outfit = gear.items.worn(), cosmetic = armory.skin)
+        val started = w.beginBridge(battleHero(RiftType.TRAINING), kit, System.currentTimeMillis())
+        if (started == w) return
+        battleWorld = started
+        save(sync = true)
+    }
+
     internal fun startBattle(id: String, trial:Trial?=null) {
         if(frozen)return
         if(battleWorld.battle!=null || battleWorld.result!=null) {
-            note(if(battleWorld.inCity) "Заверши бій у Колізеї столиці." else "Заверши бій у Локаціях.")
+            note(if(battleWorld.battle?.rift?.onBridge == true) "Заверши бій на Першому мосту в Столиці." else if(battleWorld.inCity) "Заверши бій у Колізеї столиці." else "Заверши бій у Локаціях.")
             return
         }
         val now = System.currentTimeMillis()
@@ -778,6 +802,11 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
     private fun acceptFight(f: Fight) {
         val current = battleWorld.battle ?: return
         if (current == f || current.rift.id != f.rift.id) return
+        if (f.rift.onBridge) {
+            battleWorld = battleWorld.resolveBridge(f)
+            save(sync = true)
+            return
+        }
         if (f.status == FightStatus.ACTIVE) { battleWorld = battleWorld.copy(battle=f,bestiary=battleWorld.bestiary.observe(f)); save(sync = true); return }
         val now=System.currentTimeMillis()
         val today=clock().toEpochDay()

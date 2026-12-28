@@ -182,7 +182,7 @@ internal fun FightScreen(g: Game,f: Fight) {
     Column(Modifier.fillMaxSize().padding(horizontal=8.dp,vertical=5.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Glow(if(f.rift.vault)VAULT else if(f.rift.colRound>0)"Колізей · ${f.rift.colRound}/3" else f.rift.incident?.title ?: f.rift.trial?.title ?: f.rift.type.label,18)
+                Glow(if(f.rift.onBridge)"Перший міст" else if(f.rift.vault)VAULT else if(f.rift.colRound>0)"Колізей · ${f.rift.colRound}/3" else f.rift.incident?.title ?: f.rift.trial?.title ?: f.rift.type.label,18)
                 Text("Хід героя ${f.heroTurns} · Хвиля ${f.wave}/${f.rift.waves}",color=Dim,fontSize=11.sp)
             }
             FightButton("Відступ",!busy,tone=Color(0xFF8D3450)) { askRetreat=true }
@@ -207,7 +207,7 @@ internal fun FightScreen(g: Game,f: Fight) {
         }
         val sceneShape=RoundedCornerShape(12.dp)
         Box(Modifier.fillMaxWidth().weight(1f).clip(sceneShape).border(1.dp,Color(0xFFAD8A60),sceneShape)) {
-            Image(painterResource(if(f.rift.type==RiftType.TRAINING)R.drawable.district_coliseum else f.rift.trial?.trail?.scene ?: if(f.rift.type==RiftType.INVASION || f.rift.incident!=null) f.rift.region.scenery else battleStage(f.rift.type,f.wave)),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
+            Image(painterResource(if(f.rift.onBridge)R.drawable.chronicle_bridge else if(f.rift.type==RiftType.TRAINING)R.drawable.district_coliseum else f.rift.trial?.trail?.scene ?: if(f.rift.type==RiftType.INVASION || f.rift.incident!=null) f.rift.region.scenery else battleStage(f.rift.type,f.wave)),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color(0x310B0718),Color(0x0C0B0718),Color(0x3D0B0718)))))
             AndroidView(factory={ BattleArenaView(it) },modifier=Modifier.matchParentSize(),update={ view ->
                 view.setAmbience(if(f.rift.type==RiftType.INVASION || f.rift.incident!=null) f.rift.region.light else stageTint(f.rift.type,f.wave))
@@ -343,6 +343,7 @@ internal fun FightScreen(g: Game,f: Fight) {
     }
     if(askRetreat) AlertDialog(onDismissRequest={askRetreat=false},title={Text("Відступити?")},
         text={Text(when {
+            f.rift.onBridge -> "Можна змінити спорядження й повернутися до бою без штрафу."
             f.rift.colRound==3 -> "Серія обнулиться. Тінь арени зменшить атаку й магію на 5% на три бої."
             f.rift.colRound>0 -> "Доведеться почати серію спочатку."
             f.rift.type==RiftType.TRAINING -> "Тренування завершиться."
