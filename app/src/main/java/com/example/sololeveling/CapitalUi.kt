@@ -43,7 +43,7 @@ internal fun CityScreen(g:Game, cityPage:MutableState<String>) {
         else -> ""
     } }
     BackHandler(page.isNotEmpty(),up)
-    val world=g.battleWorld
+    val world = g.arenaWorld
     if(world.inCity){
         LaunchedEffect(world.battle?.rift?.id){ page=if(world.battle?.rift?.onBridge == true)"chronicle" else "coliseum" }
         world.battle?.let { FightScreen(g,it) }

@@ -19,7 +19,7 @@
 | Мапи, події, розломи й нашестя | AtlasUi, FrontierUi, IllustratedMap, WorldSky, LivingWorld, BattleWorld, Locations, HuntRules | IllustratedMapTest, LivingWorldTest, LocationTest |
 | Глибини підземель, печатки й кімнати | Depths, DepthsUi, AtlasUi, BattleUi, BattleEngine, BattleStorage, Game | DepthsTest |
 | Бій, черга ходів і шкода | BattleUi, BattleEngine, BattleTactics, BattleDamage, BattleDifficulty, CombatMath, EncounterHealth | BattleEngineTest, BattleTacticsTest, DamagePreviewTest, EnemyHealthTest |
-| Арена та ефекти | BattleArenaView, ArenaEffects, ArenaHudLayout, CinemaUi, CinemaStage, CinemaArt, ArenaMesh, BattlePresentation | VisualCombatTest, tools/CinemaSmoke.java, tools/check.py |
+| Арена та ефекти | BattleArenaView, ArenaEffects, ArenaHudLayout, CinemaUi, CinemaStage, CinemaArt, ArenaMesh, BattlePresentation | VisualCombatTest, ArenaCommandTest, tools/CinemaSmoke.java, tools/check.py |
 | Навички, ремесло, пробудження | SkillTree, BattleSkills, SkillIcons, Mastery, MasteryUi, Loot, Locations | MasteryTest, LocationTest |
 | Хроніки героя, діалоги, Перший міст і журнал | TwoShores, Chronicle, StoryArt, ChronicleUi, CapitalUi, DistrictUi, Game, BattleStorage | ChronicleTest, StoryTestModeTest |
 | Столиця, магазини, бібліотека, Колізей | CapitalUi, CapitalMap, CapitalPlan, DistrictUi, District, DistrictCodec, Bestiary, MarketUi, MarketStock | CapitalPlanTest, DistrictTest |
@@ -30,7 +30,7 @@
 ## Потоки даних
 
 - Реальна дія проходить через `Game.complete`, `completeBoss` або відповідний метод тренування. Зіставляй запис із методом скасування та переходом доби в `roll`. Збережені суми нагород дозволяють скасувати дію після зміни спорядження.
-- Бій проходить через `startBattle`, дії героя й ворога та `acceptFight`. Це місце розподілу нагород. Для особливих режимів перевіряй також їхні власні методи завершення. Відображення результату саме собою не має повторювати виплату.
+- Бій проходить через `startBattle`, `playTurn` і `acceptFight`. Це місце розподілу нагород. Для особливих режимів перевіряй також їхні власні методи завершення. Відображення результату саме собою не має повторювати виплату.
 - `fight.depthsV1` зберігає шлях, натиснуті символи, стан печатки та кімнату. Без поля триває звичайний двохвильовий бій. На другій хвилі з незаповненою кімнатою `inChamber` зупиняє чергу до `explore(Enter)`. Варіант задачі залежить від seed, спроби й маршруту. Зміна генератора потребує сумісності з розпочатими загадками.
 - `Game.save` передає дані в `ProgressFiles`. Поточні значення лежать у SharedPreferences `sl`, історія — у каталозі `history` всередині noBackupFilesDir. `ProgressCodec` у ProgressArchive перевіряє ключі, типи та вкладені записи.
 - `BattleWorld.story` вибирає активну спробу, `writeStory` записує її. Окреме поле `twoShoresTestV1` у бойовому світі зберігає тест. Перед публічним релізом вимкни `ENABLE_STORY_TESTS` у Chronicle.kt. Вихід з уже розпочатого тесту залишається доступним. `StoryArt` прив’язує кадр до початкового номера репліки, включно з переглядом з журналу. Ресурси лежать в art/graphics-09.zip.
@@ -42,4 +42,6 @@
 
 ## Горизонтальна арена
 
-FightScreen зберігає одну чергу команд під час зміни розмірів вікна. FightOrientation на час бою керує орієнтацією та системними панелями. MainActivity приймає зміну розмірів без перезапуску. CinemaBattle відображає горизонтальне керування, якщо є щонайменше 490 × 232 dp. Дотики й анімації обох режимів обробляє BattleArenaView. CinemaStage задає розміщення ворогів, CinemaArt читає з drawable-nodpi героя 1200 × 800 і пару ворогів 1200 × 600. Крупний план спільний для всіх комплектів, загальний план використовує вибраний образ. При зміні геометрії атласу онови прямокутники CinemaArt.
+FightScreen зберігає одну чергу команд під час зміни розмірів вікна. FightOrientation на час бою керує орієнтацією та системними панелями. MainActivity приймає зміну розмірів без перезапуску. CinemaBattle відображає горизонтальне керування, якщо є щонайменше 490 × 232 dp. Дотики й анімації обох режимів обробляє BattleArenaView. CinemaStage задає розміщення ворогів, CinemaArt читає пару ворогів 1200 × 600. Герой завжди використовує обраний образ на повний зріст.
+
+Game.playTurn приймає дію тільки для поточного стану бою. ArenaCommand містить стани до і після одного обчислення. Game.acceptFight зберігає результат одразу, а arenaWorld на час анімації показує початковий кадр. finishPlayback лише знімає його. Призупинення чи закриття екрана не запускає повторного розрахунку. Перехід до нагороди, наступної хвилі або загадки відображається після анімації.

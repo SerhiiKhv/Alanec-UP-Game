@@ -246,6 +246,11 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
     private var combatProgress by mutableStateOf(CombatProgress(sp.getInt("combatXp", 0).coerceAtLeast(0)))
     internal var battleWorld by mutableStateOf(BattleStorage.decode(sp.getString("battleWorldV1", "") ?: ""))
         private set
+    // Animation state never enters BattleStorage. A restart resumes the committed turn.
+    internal var arenaPlayback by mutableStateOf<ArenaCommand?>(null)
+        private set
+    internal val arenaWorld: BattleWorld get() =
+        arenaPlayback?.let { battleWorld.copy(battle=it.before,result=null) } ?: battleWorld
     val combatLevel: Int get() = combatProgress.level
     val combatXpNeed: Int get() = combatProgress.xpNeed
     val combatXpInLevel: Int get() = combatProgress.xpInLevel
@@ -801,16 +806,21 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
     }
 
     internal fun combatAction(action: String, target: String = "") {
-        if (frozen) return
+        if (frozen || arenaPlayback != null) return
         val current = battleWorld.battle ?: return
         acceptFight(BattleEngine.action(current,action,target))
     }
 
-    internal fun enemyAction(expectedSequence: Int) {
-        if (frozen) return
-        val current = battleWorld.battle ?: return
-        if (current.sequence != expectedSequence) return
-        acceptFight(BattleEngine.enemy(current))
+    internal fun playTurn(expected: Fight, action: String, target: String, look: SetLook) {
+        if (frozen || arenaPlayback != null || battleWorld.battle !== expected) return
+        val command = commandFor(expected,action,target,look) ?: return
+        val result = command.resultFor(battleWorld.battle) ?: return
+        acceptFight(result)
+        if (battleWorld.battle !== expected) arenaPlayback = command
+    }
+
+    internal fun finishPlayback(command: ArenaCommand) {
+        if (arenaPlayback === command) arenaPlayback = null
     }
 
     private fun acceptFight(f: Fight) {

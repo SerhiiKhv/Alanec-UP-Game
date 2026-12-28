@@ -85,7 +85,7 @@ internal fun LocationsHub(g: Game) {
             delay(10_000)
         }
     }
-    val world=g.battleWorld
+    val world = g.arenaWorld
     if(world.battle!=null && !world.inCity) {
         if (world.battle.inChamber) DepthRooms(g,world.battle) else FightScreen(g,world.battle)
         return
@@ -155,29 +155,25 @@ internal fun FightScreen(g: Game,f: Fight) {
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
-    var pending by remember(f.rift.id) { mutableStateOf<ArenaCommand?>(null) }
+    val pending = g.arenaPlayback
     val busy=pending!=null
     androidx.activity.compose.BackHandler { if(openPanel.isNotEmpty())openPanel="" else if(!busy)askRetreat=true }
     val playing=resumed && !askRetreat && info==null
     val canAct=f.heroTurn && !busy && playing
     fun dispatch(action:String) {
-        if(pending==null && playing) pending=commandFor(f,action,target,skin)
+        if(playing) g.playTurn(f,action,target,skin)
     }
     LaunchedEffect(f.rift.id,f.sequence,f.current,playing,pending?.cue?.token) {
         if(playing && pending==null && f.status==FightStatus.ACTIVE && !f.heroTurn) {
             delay(420)
-            if(pending==null) pending=commandFor(f,"enemy",target)
+            g.playTurn(f,"enemy",target,skin)
         }
     }
     LaunchedEffect(pending?.cue?.token,playing) {
         val p=pending ?: return@LaunchedEffect
         if(playing) {
             delay(p.cue.length)
-            val current=g.battleWorld.battle
-            if(current!=null && current.rift.id==f.rift.id && current.sequence==p.sequence) {
-                if(p.action=="enemy") g.enemyAction(p.sequence) else g.combatAction(p.action,p.target)
-            }
-            pending=null
+            g.finishPlayback(p)
         }
     }
     val selectedEnemy=f.foes.firstOrNull { it.id==target && it.alive }
@@ -186,7 +182,7 @@ internal fun FightScreen(g: Game,f: Fight) {
         if(maxWidth>=490.dp && maxWidth>maxHeight && maxHeight>=232.dp) {
             CinemaBattle(f,skin,target,pending?.cue,playing,canAct,
                 choose={ selected=it },inspect={ inspected=it },panel={ openPanel=it },
-                retreat={ askRetreat=true },dispatch=::dispatch)
+                retreat={ askRetreat=true },dispatch={ action -> if(playing) g.playTurn(f,action,target,skin) })
         } else {
             Column(Modifier.fillMaxSize().padding(horizontal=8.dp,vertical=5.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
@@ -216,7 +212,7 @@ internal fun FightScreen(g: Game,f: Fight) {
                 }
                 val sceneShape=RoundedCornerShape(12.dp)
                 Box(Modifier.fillMaxWidth().weight(1f).clip(sceneShape).border(1.dp,Color(0xFFAD8A60),sceneShape)) {
-                    Image(painterResource(if(f.rift.onBridge)R.drawable.chronicle_bridge else if(f.rift.type==RiftType.TRAINING)R.drawable.district_coliseum else f.rift.trial?.trail?.scene ?: if(f.rift.type==RiftType.INVASION || f.rift.incident!=null) f.rift.region.scenery else battleStage(f.rift.type,f.wave)),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
+                    Image(painterResource(if(f.rift.onBridge)R.drawable.chronicle_bridge else if(f.rift.type==RiftType.TRAINING)R.drawable.cinema_coliseum else f.rift.trial?.trail?.scene ?: if(f.rift.type==RiftType.INVASION || f.rift.incident!=null) f.rift.region.scenery else battleStage(f.rift.type,f.wave)),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
                     Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color(0x310B0718),Color(0x0C0B0718),Color(0x3D0B0718)))))
                     AndroidView(factory={ BattleArenaView(it) },modifier=Modifier.matchParentSize(),update={ view ->
                         view.setAmbience(if(f.rift.type==RiftType.INVASION || f.rift.incident!=null) f.rift.region.light else stageTint(f.rift.type,f.wave))

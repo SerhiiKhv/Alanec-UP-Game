@@ -3,31 +3,17 @@ package com.example.sololeveling;
 import android.content.res.Resources;
 import android.graphics.*;
 
-/** Foreground and two independently animated enemy cutouts, loaded once per arena. */
+/** Two independently animated enemy cutouts, loaded once per arena. */
 final class CinemaArt {
     private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Rect crop = new Rect();
     private final RectF dst = new RectF();
     private final LightingColorFilter flash = new LightingColorFilter(0xffffff, 0x985d43);
-    private Bitmap hero, enemies;
+    private Bitmap enemies;
 
     void prepare(Resources res, boolean needEnemies) {
-        if (hero == null) hero = BitmapFactory.decodeResource(res, R.drawable.cinema_hero);
         if (needEnemies && enemies == null)
             enemies = BitmapFactory.decodeResource(res, R.drawable.cinema_foes);
-    }
-
-    void foreground(Canvas c, float width, float screen, float time, float alpha,
-                    float light, float recoil, int count) {
-        if (alpha <= 0) return;
-        float h = screen * (.918f + .006f * (float)Math.sin(time * 2.1f));
-        float w = h * 1.5f;
-        // Right shoulder stays left of the first enemy even on a tablet.
-        float left = Math.min(0, width * (count >= 3 ? .33f : .355f) - w * .63f);
-        left -= screen * (.095f * recoil + (1-alpha) * .22f);
-        crop.set(0, 0, 1200, 800);
-        dst.set(left, screen-h, left+w, screen);
-        draw(c, hero, alpha, light);
     }
 
     void enemy(Canvas c, boolean golem, float x, float feet, float h, float alpha,

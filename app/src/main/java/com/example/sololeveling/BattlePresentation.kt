@@ -1,8 +1,11 @@
 package com.example.sololeveling
 
 
-/** Presentation-only preview. BattleEngine is deterministic; only Game commits an action. */
-internal data class ArenaCommand(val sequence: Int,val action: String,val target: String,val cue: BattleArenaView.Cue)
+/** One engine roll. Render the transition from before, persist after on acceptance. */
+internal data class ArenaCommand(val before: Fight,val after: Fight,val action: String,val target: String,val cue: BattleArenaView.Cue) {
+    val sequence get() = before.sequence
+    fun resultFor(current: Fight?): Fight? = after.takeIf { current === before }
+}
 internal fun fighterLabel(u:Fighter): String = if(u.id=="hero") "Герой" else "${u.role.label} ${(u.id.substringAfterLast("_").toIntOrNull() ?: 0)+1}"
 internal fun arenaActors(f: Fight, look:SetLook=f.kit.cosmetic ?: f.kit.outfit.orEmpty().activeLook()): List<BattleArenaView.Actor> =
     f.units.map { u ->
@@ -138,6 +141,11 @@ internal fun commandFor(f: Fight,action: String,target: String,look:SetLook=f.ki
         else -> ArenaMotion.tint(actor.role.name)
     }
     val cue=BattleArenaView.Cue(f.sequence.toLong()*2+(if(fromEnemy) 1L else 0L),source,kind,reaction?.title ?: title,targets,hp,shields,mp,length,tint)
+    if(kind in listOf("MELEE","MAGIC","ULTIMATE") &&
+        (fromEnemy || action=="attack" || skill==null || skill.multiplier>0)) {
+        cue.evaded.addAll(targets.filterNot { it in hits })
+    }
+    cue.afterEnergy=after.energy
     cue.finisher=finishing
     cue.heavy=fromEnemy && actor.charge==0 && hits.isNotEmpty()
     for((id,hit) in hits) {
@@ -150,7 +158,7 @@ internal fun commandFor(f: Fight,action: String,target: String,look:SetLook=f.ki
         if(u.shield>0 && n.has(Effect.BREACH) && n.shield<u.shield)cue.broken.add(u.id)
         if(!fromEnemy && u.charging && !n.charging)cue.interrupted.add(u.id)
     }
-    return ArenaCommand(f.sequence,action,target,cue)
+    return ArenaCommand(f,after,action,target,cue)
 }
 
 private fun branchColor(b:Branch): Int = when(b){

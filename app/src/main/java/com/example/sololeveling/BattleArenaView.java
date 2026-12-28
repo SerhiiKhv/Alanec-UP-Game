@@ -30,8 +30,8 @@ public final class BattleArenaView extends View {
     public static final class Cue {
         public final long token; public final String source,kind,title;
         public final List<String> targets; public final Map<String,Integer> afterHp,afterShield,afterMp;
-        public boolean heavy,finisher;
-        public final List<String> crits=new ArrayList<>(), weak=new ArrayList<>(), broken=new ArrayList<>(),
+        public boolean heavy,finisher; public int afterEnergy;
+        public final List<String> evaded=new ArrayList<>(), crits=new ArrayList<>(), weak=new ArrayList<>(), broken=new ArrayList<>(),
             interrupted=new ArrayList<>(), thawed=new ArrayList<>();
         public final long length; public final int tint;
         public Cue(long token,String source,String kind,String title,List<String> targets,
@@ -51,9 +51,8 @@ public final class BattleArenaView extends View {
         float torso(){return feet-height*.54f;}
     }
     private final CinemaArt cinemaArt=new CinemaArt();
-    private boolean cinema,shoulder;
-    private float foreground;
-    public void setCinema(boolean wide,boolean close){cinema=wide;shoulder=close;}
+    private boolean cinema;
+    public void setCinema(boolean wide){cinema=wide;}
     private final ArenaArt art=new ArenaArt();
     private final ArenaEffects fx=new ArenaEffects();
     private final List<Rendered> renders=new ArrayList<>();
@@ -186,7 +185,7 @@ public final class BattleArenaView extends View {
         boolean melee=source && cue.kind.equals("MELEE");
         float dash=melee?ArenaMotion.advance(p):0;
         float x=hero?w*.235f:r.stage.x;
-        float ground=hero?h*.69f:r.stage.ground;
+        float ground=hero?h*.68f:r.stage.ground;
         float height=hero?h*.46f:r.stage.height;
         r.recoil=cue!=null && cue.afterHp.getOrDefault(r.actor.id,r.actor.hp)<r.actor.hp
                 ?ArenaMotion.recoil(p):0;
@@ -204,11 +203,6 @@ public final class BattleArenaView extends View {
         }
         float lift=melee?.07f*ArenaMotion.arc((p-.10f)/.31f):0;
         if(source && cue.kind.equals("ULTIMATE"))lift=.095f*ArenaMotion.arc(p);
-        if(hero){
-            x=lerp(x,w*.265f,foreground);
-            height=lerp(height,h*.69f,foreground);
-            ground=lerp(ground,h*.81f,foreground);
-        }
         r.height=height;
         r.hpX=x+height*(hero?-.105f:.105f)*r.recoil;
         r.footY=ground;
@@ -225,8 +219,6 @@ public final class BattleArenaView extends View {
         float progress=cue==null?0:clamp((now-began)/(float)Math.max(1,cue.length));
         ArenaMesh.Camera cam=new ArenaMesh.Camera(w,h,48*density);
         hitBoxes.clear();labelHitBoxes.clear();
-        foreground=cinema && shoulder?CinemaStage.closeUp(cue==null?"":cue.kind,
-                cue!=null && "hero".equals(cue.source),progress):0;
         if(cinema && (idleWidth!=w || idleHeight!=h || idleHud==null)){
             for(Rendered r:renders)if(r.lane>=0)
                 r.stage=new CinemaStage(w,h,density,r.lane,renders.size()-1,r.actor.role);
@@ -243,7 +235,7 @@ public final class BattleArenaView extends View {
             c.translate(kick*(float)Math.sin(q*16),kick*.58f*(float)Math.sin(q*25));
         }
         if(cinema && shakeEnabled && cue!=null && (cue.finisher||cue.kind.equals("ULTIMATE"))){
-            float zoom=1+.095f*ArenaMotion.advance(progress);
+            float zoom=1+.044f*ArenaMotion.advance(progress);
             c.translate(w*.52f*(1-zoom),h*.48f*(1-zoom));
             c.scale(zoom,zoom);
         }
@@ -252,7 +244,7 @@ public final class BattleArenaView extends View {
             Actor a=r.actor;
             boolean chosen=a.id.equals(selected);
             int accent=chosen?0xffffca69:(a.aura!=0?a.aura:ArenaMotion.tint(a.role));
-            fx.contact(c,r.hpX,r.footY,r.height,accent,chosen||a.id.equals(current),r.opacity*(r.lane<0?1-foreground:1),dt);
+            fx.contact(c,r.hpX,r.footY,r.height,accent,chosen||a.id.equals(current),r.opacity,dt);
             if(a.radiance!=0)fx.crown(c,r.hpX,r.feet,r.height,dt,a.radiance,r.opacity);
         }
         for(Rendered r:renders){
@@ -263,7 +255,7 @@ public final class BattleArenaView extends View {
                 cinemaArt.enemy(c,a.role.equals("TANK"),r.hpX,r.feet,r.height,r.opacity,r.light,
                         dt+r.lane,r.swing,r.recoil);
             }else{
-                float alpha=r.opacity*(r.lane<0?1-foreground:1);
+                float alpha=r.opacity;
                 if(source&&"MELEE".equals(cue.kind)&&progress>.20f&&progress<.46f){
                     float e=ArenaMotion.arc((progress-.20f)/.26f);
                     for(int j=2;j>=1;j--)art.draw(c,a.artwork,r.frame,r.hpX-j*dir*r.height*.14f*e,r.feet,
@@ -271,8 +263,6 @@ public final class BattleArenaView extends View {
                 }
                 if(r.mix<1)art.draw(c,a.artwork,r.previousFrame,r.hpX,r.feet,r.height,alpha*(1-r.mix),r.light);
                 art.draw(c,a.artwork,r.frame,r.hpX,r.feet,r.height,alpha*r.mix,r.light);
-                if(r.lane<0 && foreground>0)
-                    cinemaArt.foreground(c,w,h,dt,r.opacity*foreground,r.light,r.recoil,renders.size()-1);
             }
             if(a.warning>=0 && (cue==null || progress<ArenaMotion.IMPACT || !cue.interrupted.contains(a.id)) && !source)
                 fx.sigil(c,r.hpX,r.torso(),r.height*.155f,dt*(a.warning==1?2f:1f),a.weakTint,r.opacity*(.83f+.16f*(float)Math.sin(dt*5)));
@@ -331,7 +321,7 @@ public final class BattleArenaView extends View {
                 float damageY=cinema?r.torso()+r.height*.12f-rise:Math.max(r.hpY+12*density,r.footY-18*density-rise);
                 boolean critical=cue.crits.contains(a.id);
                 int absorbed=Math.max(0,a.shield-cue.afterShield.getOrDefault(a.id,a.shield));
-                String label=cue.interrupted.contains(a.id)?"ЗІРВАНО":cue.broken.contains(a.id)?"ПРОБИТТЯ":
+                String label=cue.evaded.contains(a.id)?"УХИЛЕННЯ":cue.interrupted.contains(a.id)?"ЗІРВАНО":cue.broken.contains(a.id)?"ПРОБИТТЯ":
                     cue.weak.contains(a.id)?"СЛАБКЕ МІСЦЕ":cue.thawed.contains(a.id)?"РОЗКОЛ":
                     cue.finisher&&cue.targets.contains(a.id)?"ФІНІШ":critical?"КРИТ":"";
                 if(!label.isEmpty()){
@@ -340,7 +330,7 @@ public final class BattleArenaView extends View {
                 }
                 if(delta!=0)text(c,(delta>0?"+":"")+delta,r.hpX,damageY,(critical?23:19)*density,delta>0?0xffa0ffc5:critical?0xffffc73e:0xffffe6b3);
                 else if(absorbed>0)text(c,"−"+absorbed,r.hpX,damageY,16*density,0xff88ddff);
-                else if(cue.targets.contains(a.id)&&("MELEE".equals(cue.kind)||"MAGIC".equals(cue.kind)||"ULTIMATE".equals(cue.kind))){
+                else if(!cue.evaded.contains(a.id)&&cue.targets.contains(a.id)&&("MELEE".equals(cue.kind)||"MAGIC".equals(cue.kind)||"ULTIMATE".equals(cue.kind))){
                     text(c,"0",r.hpX,damageY,12*density,0xffe6d8ff);
                 }
             }
@@ -353,16 +343,29 @@ public final class BattleArenaView extends View {
                 if(progress>=ArenaMotion.IMPACT&&cue.afterHp.containsKey(a.id))hp=cue.afterHp.get(a.id);
                 if(progress>.24f&&cue.afterMp.containsKey(a.id))mp=cue.afterMp.get(a.id);
             }
-            if(cinema && chosen){
-                float x=b.centerX(),y=b.top-3*density;
-                stroke(0xffffd37f,2*density);
-                c.drawLine(x-5*density,y-4*density,x,y,paint);
-                c.drawLine(x+5*density,y-4*density,x,y,paint);
+            if(cinema){
+                float cx=b.centerX(),top=b.top;
+                if(chosen){
+                    float y=top-2*density;
+                    stroke(0x99000000,4*density);
+                    for(int pass=0;pass<2;pass++){
+                        if(pass==1)stroke(0xffffda84,2*density);
+                        c.drawLine(cx-5*density,y-5*density,cx,y,paint);
+                        c.drawLine(cx+5*density,y-5*density,cx,y,paint);
+                    }
+                }
+                String name=a.warning>=0?"! "+a.label+" · "+a.warning:a.label;
+                text(c,name,cx,top+11*density,Math.min(12.5f,(b.right-b.left)/density/
+                        Math.max(1,name.length())*1.45f)*density,chosen?0xffffdf96:0xfffff5e0);
+                resourceBar(c,b.left,top+14*density,b.right,top+27*density,hp,a.maxHp,"",0xffb92743);
+                stroke(a.warning>=0?0xffff8251:chosen?0xffffd687:0xffb89466,chosen?1.2f*density:.75f*density);
+                c.drawRoundRect(b.left,top+14*density,b.right,top+27*density,5*density,5*density,paint);
+                continue;
             }
-            fill(cinema?0xb0170e1c:0xee120e1b);c.drawRoundRect(b.left,b.top,b.right,b.bottom,5*density,5*density,paint);
+            fill(0xee120e1b);c.drawRoundRect(b.left,b.top,b.right,b.bottom,5*density,5*density,paint);
             stroke(a.warning>=0?0xffff7b57:chosen?0xfff4cc85:0xff947e71,chosen?1.5f*density:.8f*density);
             c.drawRoundRect(b.left,b.top,b.right,b.bottom,5*density,5*density,paint);
-            fittedText(c,hero?"ВИ":a.warning>=0?"! "+a.label+" · "+a.warning:a.label,b.centerX(),b.top+6.8f*density,(cinema?11f:9.6f)*density,b.right-b.left-5*density,chosen?0xffffe19f:0xfff8f2ff);
+            fittedText(c,hero?"ВИ":a.warning>=0?"! "+a.label+" · "+a.warning:a.label,b.centerX(),b.top+6.8f*density,9.6f*density,b.right-b.left-5*density,chosen?0xffffe19f:0xfff8f2ff);
             float left=b.left+2*density,right=b.right-2*density;
             resourceBar(c,left,b.top+12*density,right,b.top+26*density,hp,a.maxHp,hero?"HP ":"",hero?0xff277b50:0xff9e3c55);
             if(a.maxMp>0)resourceBar(c,left,b.top+27*density,right,b.top+41*density,mp,a.maxMp,"MP ",0xff345fa9);

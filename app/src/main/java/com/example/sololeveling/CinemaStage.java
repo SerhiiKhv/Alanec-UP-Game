@@ -1,6 +1,6 @@
 package com.example.sololeveling;
 
-/** Screen-space blocking for the shoulder shot. All dimensions are in physical pixels. */
+/** Screen-space blocking for the full-body arena. All dimensions are in physical pixels. */
 final class CinemaStage {
     final float x, ground, height, nameWidth, z;
 
@@ -18,10 +18,5 @@ final class CinemaStage {
         height = Math.max(32 * dp, Math.min(available,
                 Math.min(desired, lane * (count < 3 ? .93f : 1.06f))));
         z = back ? -1 : .4f;
-    }
-
-    static float closeUp(String kind, boolean playerActing, float progress) {
-        if (!playerActing || kind.equals("SUPPORT")) return 1;
-        return 1 - ArenaMotion.ease(progress / .14f) * ArenaMotion.ease((1 - progress) / .14f);
     }
 }

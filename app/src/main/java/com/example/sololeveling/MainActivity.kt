@@ -520,7 +520,7 @@ fun AchScreen(g: Game) {
 @Composable
 fun App(g: Game) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    val world = g.battleWorld
+    val world = g.arenaWorld
     val inArena = world.battle?.let { fight ->
         (tab == 2 && !world.inCity && !fight.inChamber) || (tab == 3 && world.inCity)
     } == true

@@ -26,11 +26,6 @@ public final class CinemaSmoke {
                 cases++;
             }
         }
-        for(String kind:List.of("MELEE","MAGIC","ULTIMATE","GUARD")){
-            if(CinemaStage.closeUp(kind,true,0)!=1 || CinemaStage.closeUp(kind,true,1)!=1
-                || CinemaStage.closeUp(kind,true,ArenaMotion.IMPACT)!=0
-                || CinemaStage.closeUp(kind,false,ArenaMotion.IMPACT)!=1)throw new AssertionError(kind);
-        }
-        System.out.println("Cinema: "+cases+" formations and 4 camera sequences passed");
+        System.out.println("Cinema: "+cases+" full-body formations passed");
     }
 }
