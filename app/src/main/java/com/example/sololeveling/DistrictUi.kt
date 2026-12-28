@@ -84,6 +84,10 @@ internal fun DistrictView(g:Game,id:String,place:Pair<String,Int>,back:()->Unit,
                 Text(" ${g.gear.gold}",color=Gold,fontSize=13.sp)
             }
         }
+        Box(Modifier.fillMaxSize().padding(horizontal=9.dp)) {
+        ReadingPanes(.39f,first={
+            Image(painterResource(place.second),null,Modifier.fillMaxWidth().aspectRatio(1.85f)
+                .clip(RoundedCornerShape(14.dp)),contentScale=ContentScale.Crop,alignment=Alignment.TopCenter)
         if(library){
             ChronicleEntry(w.story, w.storyTest != null, chronicles)
             Text("Кодекс світу",Modifier.padding(start=12.dp,bottom=6.dp),color=Gold,fontWeight=FontWeight.Bold)
@@ -93,11 +97,9 @@ internal fun DistrictView(g:Game,id:String,place:Pair<String,Int>,back:()->Unit,
                 }
             }
         }
-        key(tab){
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
-                verticalArrangement=Arrangement.spacedBy(10.dp)){
-                Image(painterResource(place.second),null,Modifier.fillMaxWidth().aspectRatio(if(id=="palace")2.25f else 3.85f)
-                    .clip(RoundedCornerShape(14.dp)),contentScale=ContentScale.Crop,alignment=Alignment.TopCenter)
+        }) {
+            key(tab) {
+                Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(9.dp)){
                 if(w.battle!=null || w.result!=null)LifeCaption("Спершу заверши бій у Локаціях.",Gold)
                 when(id){
                     "library"->LibraryPages(g,tab,now)
@@ -139,6 +141,8 @@ internal fun DistrictView(g:Game,id:String,place:Pair<String,Int>,back:()->Unit,
                 }
             }
         }
+    }
+    }
     }
 }
 

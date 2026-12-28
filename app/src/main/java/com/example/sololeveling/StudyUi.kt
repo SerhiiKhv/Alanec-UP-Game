@@ -40,11 +40,10 @@ internal fun StudyPage(g:Game,start:String,close:()->Unit) {
             "home"->"Англійська";"dict"->"Мій словник";"test"->"Мінітест";"L7"->"Переклад"
             "L0"->"Нові слова";"L4"->"Повторення";else->"Картки"
         }) { if(mode=="home")close() else mode="home" }
-        if(mode!="L7")TopicBar(g){mode="dict"}
+        if(mode!="L7" && mode!="dict")TopicBar(g){mode="dict"}
         key(mode,l.selectedTopic) {
             when(mode){
-                "home" -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom=24.dp),
-                    verticalArrangement=Arrangement.spacedBy(10.dp)){
+                "home" -> ReadingPanes(.42f,first={
                     EnglishRecord(g,currentPractice(g))
                     if(deck.isNotEmpty())Panel {
                         Row(verticalAlignment=Alignment.CenterVertically){
@@ -58,6 +57,7 @@ internal fun StudyPage(g:Game,start:String,close:()->Unit) {
                         Spacer(Modifier.height(8.dp))
                         LifeCaption("Усі теми за день   +${l.count("L0",today)} нових   ·   ${l.count("L4",today)} повторено   ·   ${l.translated(today).size} реч.")
                     }
+                }) {
                     if(l.topics.isNotEmpty())StudyRow(R.drawable.eng_reading,"Мій словник",
                         if(deck.isEmpty())"Додай перші слова або встав список" else "Слів · ${deck.size}   Додати або змінити"){mode="dict"}
                     active.filter{it.id=="L7" || deck.isNotEmpty()}.forEach { q -> StudyGoal(g,q){mode=it} }
@@ -68,7 +68,7 @@ internal fun StudyPage(g:Game,start:String,close:()->Unit) {
                     StudyRow(R.drawable.eng_writing,"Переклад речень","З української на англійську · A1"){mode="L7"}
                     if(deck.isNotEmpty())LifeCaption("Повторення через 1, 3, 7, 14 і далі 30 днів. Слово засвоєне після чотирьох успішних відповідей у різні дні.")
                 }
-                "dict" -> if(l.topics.isNotEmpty())Dictionary(g,deck) else Spacer(Modifier.height(4.dp))
+                "dict" -> if(l.topics.isNotEmpty())Dictionary(g,deck) else TopicBar(g){}
                 else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom=24.dp),
                     verticalArrangement=Arrangement.spacedBy(12.dp)){
                     if(mode=="L7")SentenceDrill(g) else if(l.topics.isNotEmpty())FlashDrill(g,mode,deck,when(mode){
@@ -126,8 +126,13 @@ private fun Dictionary(g:Game,deck:List<NoteCard>) {
             else->true
         }
     }}
+    Row(Modifier.fillMaxSize(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+    Column(Modifier.weight(.47f).verticalScroll(rememberScrollState())) {
+    TopicBar(g){}
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
         OutlinedTextField(search,{search=it},Modifier.weight(1f),singleLine=true,label={Text("Пошук · ${results.size}")})
+    }
+    Row(horizontalArrangement=Arrangement.spacedBy(5.dp)) {
         LifeButton("+ Слово",enabled=l.cards.size<MAX_CARDS){editing=""}
         LifeButton("Список",enabled=l.cards.size<MAX_CARDS){editing="batch"}
     }
@@ -137,8 +142,9 @@ private fun Dictionary(g:Game,deck:List<NoteCard>) {
     if(l.cards.size>=MAX_CARDS)LifeCaption("У словнику вже $MAX_CARDS слів.",Gold)
     if(deck.isEmpty())LifeCaption("Додай слово або встав список пар із перекладом.")
     else if(results.isEmpty())LifeCaption("За цим фільтром слів немає.")
+    }
     key(filter,search) {
-        LazyColumn(verticalArrangement=Arrangement.spacedBy(6.dp),contentPadding=PaddingValues(bottom=20.dp)){
+        LazyColumn(Modifier.weight(.53f),verticalArrangement=Arrangement.spacedBy(6.dp),contentPadding=PaddingValues(bottom=20.dp)){
             items(results,key={it.cardKey}) { w->
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF241637))
                     .clickable(role=Role.Button){editing=w.cardKey}.padding(10.dp)){
@@ -153,6 +159,7 @@ private fun Dictionary(g:Game,deck:List<NoteCard>) {
                 }
             }
         }
+    }
     }
     if(editing!=null) WordEditor(g,deck.find{it.cardKey==editing},editing=="batch"){editing=null}
 }

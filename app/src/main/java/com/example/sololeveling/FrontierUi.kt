@@ -15,8 +15,8 @@ import androidx.compose.ui.unit.*
 internal fun FrontierMap(e:Estate,level:Int,back:()->Unit,open:(Trail)->Unit) {
     Column(Modifier.fillMaxSize().background(Color(0xFF100B1D))){
         AtlasHeader("Далекі землі",level)
-        IllustratedMap(painting={size->
-            Image(painterResource(R.drawable.far),null,size,contentScale=ContentScale.FillBounds)
+        IllustratedMap(panorama=true,painting={size->
+            Image(painterResource(R.drawable.wide_atlas1),null,size,contentScale=ContentScale.FillBounds)
         }){
             MapPassage(true,back)
             fun available(t:Trail)=e.floor>=t.gate
@@ -28,9 +28,9 @@ internal fun FrontierMap(e:Estate,level:Int,back:()->Unit,open:(Trail)->Unit) {
                 }
                 MapSpot(x,y,title,title,"Переглянути випробування",{open(t)},if(available(t))Gold else Dim)
             }
-            destination(Trail.TOWER,.509f,.44f)
-            destination(Trail.ICE,.237f,.578f)
-            destination(Trail.FIRE,.766f,.674f)
+            destination(Trail.TOWER,.509f,.58f)
+            destination(Trail.ICE,.175f,.517f)
+            destination(Trail.FIRE,.849f,.534f)
         }
     }
 }
@@ -42,12 +42,13 @@ internal fun TrailPage(g:Game,trail:Trail,now:Long,back:()->Unit){
     val day=java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay()
     val left=e.remaining(day)
     val prep=riftPreparation(t.rift(now,left),g.bonuses().combat)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())){
+    ReadingPanes(.45f,first={
         Row(verticalAlignment=Alignment.CenterVertically) {
             AtlasBack(back)
             Glow(trail.title,18)
         }
         Image(painterResource(trail.scene),null,Modifier.fillMaxWidth().aspectRatio(2f),contentScale=ContentScale.Crop)
+    }) {
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
             if(e.floor<trail.gate){
                 Glow("Шлях закрито",18,Gold)

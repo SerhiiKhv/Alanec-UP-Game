@@ -43,7 +43,7 @@ internal fun ArmoryHall(g:Game) {
     var slot by remember(selected) { mutableIntStateOf(-1) }
     val res=LocalContext.current.resources
     val art=remember(res,selected){ArenaArt().apply { preparePreview(res,selected.role) }}
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(9.dp)){
+    ReadingPanes(.43f,first={
         Box(Modifier.fillMaxWidth().aspectRatio(1.5f).pointerInput(index) {
             var dx=0f
             detectHorizontalDragGestures(onDragStart={dx=0f},onDragEnd={
@@ -69,6 +69,7 @@ internal fun ArmoryHall(g:Game) {
             Text("Комплекти  ${counts.values.count { it==8 }}/${wardrobe.size}",color=Gold,fontSize=13.sp)
             Text("Варіанти  ${a.catalog.size}/${modelsByLook.values.sumOf { it.size }}",color=NeonSoft,fontSize=13.sp)
         }
+    }) {
         LazyRow(state=strip,contentPadding=PaddingValues(horizontal=10.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)){
             items(wardrobe,key={it.name}){ look->
                 val count=counts.getValue(look)

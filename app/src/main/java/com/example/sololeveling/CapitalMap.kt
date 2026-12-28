@@ -31,12 +31,37 @@ private val cameraSaver=listSaver<CityCamera,Float>(
 private val ink=Color(0xf7110d20)
 private val brass=Color(0xffefca8a)
 private val leaf=Color(0xff9df783)
-private val nightFilter=ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(
+internal val nightFilter=ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(
     .74f,0f,0f,0f,1f, 0f,.71f,0f,0f,2f, 0f,0f,.95f,0f,9f, 0f,0f,0f,1f,0f
 )))
 
 @Composable
 private fun CapitalScene(plan:CapitalPlan,cam:CityCamera,day:Boolean,home:HomeTier){
+    if(plan.wide) {
+        val panorama=ImageBitmap.imageResource(R.drawable.wide_capital)
+        val house=ImageBitmap.imageResource(when(home) {
+            HomeTier.HUT -> R.drawable.wide_house0
+            HomeTier.COTTAGE -> R.drawable.wide_house1
+            HomeTier.HOUSE -> R.drawable.wide_house2
+            HomeTier.MANOR -> R.drawable.wide_house3
+        })
+        Canvas(Modifier.fillMaxSize()) {
+            val origin=plan.point(cam,0f,0f)
+            val w=plan.width*density*cam.scale
+            val h=w*.5f
+            val filter=if(day)null else nightFilter
+            drawImage(panorama,dstOffset=IntOffset((origin.x*density).roundToInt(),(origin.y*density).roundToInt()),
+                dstSize=IntSize(w.roundToInt(),h.roundToInt()),colorFilter=filter)
+            val foot=plan.point(cam,.618f,.770f)
+            val size=w*(.077f+.013f*home.ordinal)
+            val tall=size*house.height/house.width
+            drawOval(Color(0x730F0919),androidx.compose.ui.geometry.Offset(foot.x*density-size*.54f,foot.y*density-size*.14f),
+                androidx.compose.ui.geometry.Size(size*1.08f,size*.22f))
+            drawImage(house,dstOffset=IntOffset((foot.x*density-size/2).roundToInt(),(foot.y*density-tall).roundToInt()),
+                dstSize=IntSize(size.roundToInt(),tall.roundToInt()),colorFilter=filter)
+        }
+        return
+    }
     val art=ImageBitmap.imageResource(if(day)R.drawable.capital_day else R.drawable.capital)
     val plot=when(home) {
         HomeTier.HUT -> if(day)R.drawable.plot_1 else R.drawable.plot_0
@@ -122,7 +147,7 @@ private fun CityPin(site:TownSite,at:CityPoint,plan:CapitalPlan,ripe:Boolean,rea
     }
     if(at.x< -width/2 || at.x>plan.w+width/2 || centerY< -44 || centerY>plan.h+44)return
     // Reserve enough room for the title near the left edge, but never park a distant pin at the edge during a pan.
-    val x=if(site.id=="coliseum")at.x+(42f-plan.point(CityCamera(),site.x,site.y).x).coerceAtLeast(0f) else at.x
+    val x=if(!plan.wide && site.id=="coliseum")at.x+(42f-plan.point(CityCamera(),site.x,site.y).x).coerceAtLeast(0f) else at.x
     val touchHeight=if(stall)70.dp else 48.dp
     Box(Modifier.offset((x-width/2).dp,(centerY-24).dp).size(width.dp,touchHeight),contentAlignment=Alignment.TopCenter){
         Box(Modifier.height(48.dp).widthIn(min=48.dp).combinedClickable(enabled=enabled,
@@ -192,14 +217,18 @@ internal fun Capital(g:Game,open:(String)->Unit){
             }
             if(mix==0f && !market){
                 // The architecture itself is tappable as well as its title or pin.
-                for(b in cityBuildings+marketFountain){
+                val areas=if(plan.wide) plan.sites.map { site ->
+                    val cy=if(site.id=="home").69f else if(site.label)site.y-.075f else site.y
+                    Landmark(site.id,site.x,cy+.085f,if(site.id=="bank").13f else .155f,.17f)
+                } else cityBuildings+marketFountain
+                for(b in areas){
                     val corner=plan.point(cam,b.x-b.width/2,b.bottom-b.height)
                     Box(Modifier.offset(corner.x.dp,corner.y.dp)
                         .size((plan.width*cam.scale*b.width).dp,(plan.height*cam.scale*b.height).dp)
                         .clickable {visit(b.id)}.clearAndSetSemantics{})
                 }
             }
-            val sites=if(market)stallSites else capitalSites
+            val sites=if(market)plan.shops else plan.sites
             val fade=if(market)((mix-.6f)*2.5f).coerceIn(0f,1f) else (1f-mix*3f).coerceIn(0f,1f)
             if(fade>0f)Box(Modifier.matchParentSize().graphicsLayer { alpha=fade }){
                 for(s in sites){
@@ -218,6 +247,22 @@ internal fun Capital(g:Game,open:(String)->Unit){
             FightButton("‹ Столиця",modifier=Modifier.align(Alignment.TopStart).padding(8.dp),tone=ink){close()}
             FightButton("Весь ринок",!transitioning,Modifier.align(Alignment.BottomCenter).padding(10.dp),
                 tone=ink,icon=R.drawable.pin_bag){open("market")}
+        }else if(!transitioning && plan.wide){
+            Row(Modifier.align(Alignment.BottomStart).padding(7.dp).background(ink,RoundedCornerShape(10.dp))
+                .border(1.dp,brass.copy(alpha=.65f),RoundedCornerShape(10.dp)).padding(horizontal=4.dp),
+                verticalAlignment=Alignment.CenterVertically) {
+                fun scale(factor:Float) {
+                    camera=plan.gesture(normal,plan.w*.5f,plan.h*.5f,0f,0f,factor)
+                }
+                @Composable fun keycap(title:String,action:String,run:()->Unit) {
+                    Box(Modifier.height(44.dp).widthIn(min=44.dp).clickable(role=Role.Button,onClickLabel=action,onClick=run),
+                        contentAlignment=Alignment.Center) {Text(title,color=brass,fontSize=19.sp)}
+                }
+                keycap("−","Віддалити"){scale(.8f)}
+                if(camera==CityCamera())Text("Проведи пальцем",fontSize=11.sp,color=Color.White)
+                else keycap("⌖","До центру"){close()}
+                keycap("+","Наблизити"){scale(1.25f)}
+            }
         }else if(!transitioning && camera!=CityCamera()){
             FightButton("До центру",modifier=Modifier.align(Alignment.TopEnd).padding(8.dp),tone=ink){close()}
         }

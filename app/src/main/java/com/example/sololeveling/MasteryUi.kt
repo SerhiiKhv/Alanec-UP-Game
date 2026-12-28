@@ -53,6 +53,8 @@ internal fun FormsScreen(g:Game,back:()->Unit) {
             TextButton(onClick=back){Text("‹  Навички",color=Gold)}
             Glow("Пробудження",19)
         }
+        Box(Modifier.weight(1f)) {
+        ReadingPanes(.43f,first={
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){
             forms.forEachIndexed { i,form ->
                 val border=when(form){ f->tone;active->Gold;else->Color(0xff564367) }
@@ -61,14 +63,14 @@ internal fun FormsScreen(g:Game,back:()->Unit) {
                         .clickable { selected=i },contentScale=ContentScale.Crop)
             }
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
-            Box(Modifier.fillMaxWidth().height(278.dp).clip(shape).background(Brush.horizontalGradient(
+            Box(Modifier.fillMaxWidth().height(198.dp).clip(shape).background(Brush.horizontalGradient(
                 listOf(Color(0xff10091d),tone.copy(alpha=.35f),Color(0xff10091d)))),contentAlignment=Alignment.Center) {
                 Image(painterResource(f.scene(climate(LocalWorldTime.current).daylight)),f.title,
                     Modifier.fillMaxHeight(),contentScale=ContentScale.FillHeight)
                 Text(f.branch.label,Modifier.align(Alignment.TopStart).padding(9.dp)
                     .background(Color(0xdf130e20),shape).padding(9.dp),color=tone,fontWeight=FontWeight.Bold)
             }
+        }) {
             Text("${f.title}  →  ${f.finalTitle}",color=tone,fontWeight=FontWeight.Bold,fontSize=17.sp)
             Text(f.bonus,color=Color.White,fontSize=14.sp)
             val n=f.ranks(w.build)
@@ -79,6 +81,7 @@ internal fun FormsScreen(g:Game,back:()->Unit) {
                 color=if(stage==2)Gold else NeonSoft,fontSize=13.sp)
             Text("Активна форма · ${w.activeTitle ?: "Базова"}",color=Gold,fontSize=14.sp)
             Text("Форму можна змінити поза боєм. Для цього образу потрібні 4 речі з комплекту «${GearCatalog.setName(f.ordinal+2)}».",color=Dim,fontSize=12.sp)
+        }
         }
         FightButton(when { w.battle!=null->"Заверши бій"; active==f->"Повернути базову форму";stage==0->"Умови не виконано";else->"Активувати форму" },
             w.battle==null && (stage>0 || active==f),Modifier.fillMaxWidth().padding(bottom=8.dp)){

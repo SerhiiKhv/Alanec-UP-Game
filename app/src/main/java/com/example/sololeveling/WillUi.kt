@@ -62,8 +62,7 @@ private val iceFlame=Color(0xFF8EE8FF)
             }
         }
         key(tab){
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top=10.dp,bottom=22.dp),
-                verticalArrangement=Arrangement.spacedBy(10.dp)){
+            ReadingPanes(.4f,first={
                 Box(Modifier.fillMaxWidth().aspectRatio(2.12f).clip(RoundedCornerShape(18.dp))){
                     Image(painterResource(R.drawable.will_altar),null,Modifier.matchParentSize(),alignment=Alignment.TopCenter,contentScale=ContentScale.Crop)
                     Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.45f to Color.Transparent,1f to Color(0xFF0E0820))))
@@ -74,6 +73,7 @@ private val iceFlame=Color(0xFF8EE8FF)
                     }
                 }
                 if(w.net<0)LifeCaption("Після скасування завдань наступні ${-w.net} од. покриють уже витрачену есенцію.",Gold)
+            }) {
                 when(tab){
                     0->{
                         val gate=g.battleWorld.rifts.find{it.vault && it.ends>now}

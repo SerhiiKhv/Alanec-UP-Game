@@ -30,7 +30,7 @@ internal fun GuildHall(g:Game) {
     val available=Contract.values().filter { it.active(guild.week) || guild.due(it)>0 }
         .sortedBy { when { guild.due(it)>0->0; !it.unlocked(g.rank,guild.rep)->3;guild.count(it)==it.goal->2;else->1 } }
     val patrol=guild.patrol?.takeIf { now in it.born until it.ends }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(9.dp)){
+    ReadingPanes(.42f,first={
         Image(painterResource(R.drawable.guild_hall),"Лія за стійкою гільдії біля дошки контрактів",
             modifier=Modifier.fillMaxWidth().aspectRatio(2.19f),contentScale=ContentScale.Crop)
         Column(Modifier.padding(horizontal=12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
@@ -47,6 +47,9 @@ internal fun GuildHall(g:Game) {
                     FightButton(label,modifier=Modifier.weight(1f),tone=if(i==page)Color(0xFF673B96) else Color(0xFF292036)){page=i}
                 }
             }
+        }
+    }) {
+        Column(Modifier.fillMaxWidth().padding(horizontal=8.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
             if(page==0){
                 Text(when {
                     world.battle!=null -> "Лія  ·  Заверши бій, щоб отримати нагороди."

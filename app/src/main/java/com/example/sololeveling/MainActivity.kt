@@ -1,6 +1,11 @@
 package com.example.sololeveling
 
 import android.Manifest
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.text.font.FontFamily
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -40,10 +45,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
@@ -72,12 +73,12 @@ import androidx.compose.ui.unit.sp
 
 val Bg1 = Color(0xFF07030F)
 val Bg2 = Color(0xFF1A0833)
-val Neon = Color(0xFFB44DFF)
-val NeonSoft = Color(0xFFDDB0FF)
+val Neon = Color(0xFFAE78D5)
+val NeonSoft = Color(0xFFE6D2F5)
 val PanelBg = Color(0xCC12061F)
-val Gold = Color(0xFFFFD166)
+val Gold = Color(0xFFFFD68D)
 val Danger = Color(0xFFFF4D6D)
-val Dim = Color(0xFF9884B3)
+val Dim = Color(0xFFC6B8D4)
 
 class MainActivity : ComponentActivity() {
     private lateinit var game: Game
@@ -85,9 +86,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window,false)
+        immerse()
         val storage=ProgressFiles(applicationContext)
         if(!runCatching { storage.prepare() }.getOrDefault(false)){
-            setContent { MaterialTheme { RecoveryScreen(storage){recreate()} } }
+            setContent { MaterialTheme { Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)){RecoveryScreen(storage){recreate()}} } }
             return
         }
         game = Game(applicationContext)
@@ -103,6 +106,16 @@ class MainActivity : ComponentActivity() {
             }
         }
         setContent { App(game) }
+    }
+
+    private fun immerse() {
+        val bars=WindowCompat.getInsetsController(window,window.decorView)
+        bars.systemBarsBehavior=WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        bars.hide(WindowInsetsCompat.Type.systemBars())
+    }
+    override fun onWindowFocusChanged(hasFocus:Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if(hasFocus) immerse()
     }
 
     override fun onResume() {
@@ -152,13 +165,13 @@ val achImages = intArrayOf(
 )
 
 @Composable
-fun Glow(text: String, size: Int = 18, color: Color = NeonSoft) {
+fun Glow(text: String, size: Int = 18, color: Color = Gold) {
     Text(
         text,
         color = color,
         fontSize = size.sp,
         fontWeight = FontWeight.Bold,
-        style = TextStyle(shadow = Shadow(Neon, Offset.Zero, 18f))
+        fontFamily = FontFamily.Serif, style = TextStyle(shadow = Shadow(Bg1, Offset(0f,2f), 5f))
     )
 }
 
@@ -167,10 +180,8 @@ fun Panel(content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(PanelBg)
-            .border(1.dp, Neon, RoundedCornerShape(12.dp))
-            .padding(14.dp),
+            .folio()
+            .padding(horizontal=12.dp,vertical=10.dp),
         content = content
     )
 }
@@ -188,7 +199,7 @@ fun Bar(p: Float) {
             Modifier
                 .fillMaxHeight()
                 .fillMaxWidth(p.coerceIn(0f, 1f))
-                .background(Brush.horizontalGradient(listOf(Color(0xFF7A1FFF), Color(0xFFE08BFF))))
+                .background(Brush.horizontalGradient(listOf(Color(0xFF8756C6), Color(0xFFFFD390))))
         )
     }
 }
@@ -207,7 +218,7 @@ private fun QuestAction(icon: Int, description: String, label: String?, onClick:
         .semantics { contentDescription = description }
         .clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
         Row(Modifier.heightIn(min = 40.dp).background(Color(0xFF301743), shape)
-            .border(1.dp, Color(0xFF9C64BD), shape)
+            .border(1.dp, Color(0xFFB89168), shape)
             .padding(horizontal = if (label == null) 13.dp else 11.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Pic(icon, 22)
@@ -339,8 +350,8 @@ fun QuestScreen(g: Game) {
                     val shape = RoundedCornerShape(10.dp)
                     Box(
                         Modifier.weight(1f).heightIn(min = 46.dp).clip(shape)
-                            .background(if (selected) Color(0xFF643399) else Color(0xFF21152F))
-                            .border(1.dp, if (selected) NeonSoft else Color(0xFF624C79), shape)
+                            .background(if (selected) Color(0xFF54316B) else Color(0xFF21152F))
+                            .border(1.dp, if (selected) Gold else Color(0xFF786452), shape)
                             .selectable(selected = selected, role = Role.Tab) { weekly = index == 1 }
                             .padding(4.dp),
                         contentAlignment = Alignment.Center
@@ -363,9 +374,11 @@ private fun DailyQuests(g: Game, scroll: ScrollState, open:(String)->Unit) {
     val qs = g.quests()
     var replaceId by rememberSaveable { mutableStateOf<String?>(null) }
     Column(
-        Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        Modifier.fillMaxSize().padding(horizontal=9.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
+        ReadingPanes(.39f,scroll,first={
+        Glow("Сьогодні",19)
         val completed = qs.count { it.id in g.done }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Виконано $completed із ${qs.size}", Modifier.weight(1f), color = NeonSoft, fontWeight = FontWeight.Bold)
@@ -396,6 +409,7 @@ private fun DailyQuests(g: Game, scroll: ScrollState, open:(String)->Unit) {
             }
         }
         ExamSection(g)
+        }) {
         qs.forEach { q ->
             androidx.compose.runtime.key(q.id) {
                 QuestCard(
@@ -414,6 +428,7 @@ private fun DailyQuests(g: Game, scroll: ScrollState, open:(String)->Unit) {
             QuestCard(q, q.id in g.done, if (xp > 0) "Додатковий · +$xp XP" else "Додатковий · Без нагороди",
                 { g.completeCustom(q) }, { g.undoCustom(q) })
         }
+    }
     }
     val requested = replaceId?.let { id -> qs.firstOrNull { it.id == id } }
     if (requested != null) {
@@ -458,10 +473,7 @@ private fun DailyQuests(g: Game, scroll: ScrollState, open:(String)->Unit) {
 private fun BossScreen(g: Game, scroll: ScrollState) {
     val b = g.boss()
     val tasks = g.bossTasks()
-    Column(
-        Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    ReadingPanes(.39f,scroll,first={
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { Glow("ТИЖНЕВИЙ БОС", 19) }
             Text("${tasks.count { it.id in g.bossDone }} / ${tasks.size}", color = Gold, fontWeight = FontWeight.Bold)
@@ -470,7 +482,7 @@ private fun BossScreen(g: Game, scroll: ScrollState) {
             Image(
                 painter = painterResource(bossImages[g.bossIndex() % bossImages.size]),
                 contentDescription = null,
-                modifier = Modifier.fillMaxWidth().height(220.dp),
+                modifier = Modifier.fillMaxWidth().height(136.dp),
                 contentScale = ContentScale.Fit
             )
             Spacer(Modifier.height(8.dp))
@@ -483,6 +495,7 @@ private fun BossScreen(g: Game, scroll: ScrollState) {
             Spacer(Modifier.height(4.dp))
             Text("За все випробування · +150 XP розвитку, +150 золота й +15 волі", color = NeonSoft, fontSize = 13.sp)
         }
+    }) {
         tasks.forEachIndexed { index, q ->
             QuestCard(
                 q, q.id in g.bossDone,
@@ -496,20 +509,31 @@ private fun BossScreen(g: Game, scroll: ScrollState) {
 
 @Composable
 fun AchScreen(g: Game) {
-    Column(
-        Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Glow("ДОСЯГНЕННЯ", 22)
-        g.achievements().forEachIndexed { i, (name, desc, ok) ->
-            Panel {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    val icon = if (ok && i < achImages.size) achImages[i] else R.drawable.ach_locked
-                    Pic(icon, 60, Modifier.alpha(if (ok) 1f else 0.7f))
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text(name, color = if (ok) Gold else Dim, fontWeight = FontWeight.Bold)
-                        Text(desc, color = Dim, fontSize = 13.sp)
+    val entries=g.achievements()
+    val earned=entries.count { it.third }
+    Column(Modifier.fillMaxSize().padding(10.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically) {
+            Glow("Досягнення",21)
+            Spacer(Modifier.weight(1f))
+            Text("$earned / ${entries.size}",color=Gold,fontWeight=FontWeight.Bold)
+        }
+        Bar(earned.toFloat()/entries.size.coerceAtLeast(1))
+        BoxWithConstraints(Modifier.weight(1f)) {
+            val cols=if(maxWidth>=520.dp)2 else 1
+            Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                entries.chunked(cols).forEachIndexed { row,cards ->
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                        cards.forEachIndexed { column,(name,desc,ok) ->
+                            val i=row*cols+column
+                            Row(Modifier.weight(1f).folio(ok).padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
+                                Pic(if(ok && i<achImages.size)achImages[i] else R.drawable.ach_locked,48)
+                                Column(Modifier.weight(1f).padding(start=9.dp)) {
+                                    Text(name,color=if(ok)Gold else NeonSoft,fontWeight=FontWeight.Bold,fontFamily=FontFamily.Serif)
+                                    Text(desc,color=Dim,fontSize=13.sp,lineHeight=17.sp)
+                                }
+                            }
+                        }
+                        if(cards.size<cols) Spacer(Modifier.weight(1f))
                     }
                 }
             }
@@ -532,31 +556,21 @@ fun App(g: Game) {
         "Місто" to R.drawable.ic_shop,
         "Ачівки" to R.drawable.nav_achievements
     )
-    MaterialTheme(colorScheme = darkColorScheme(primary = Neon, background = Bg1, surface = Bg1)) {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Bg2, Bg1)))) {
-            Scaffold(
-                containerColor = Color.Transparent,
-                bottomBar = {
-                    if (!inArena && (tab != 3 || cityPage.value != "chronicle" || world.inCity)) NavigationBar(containerColor = Color(0xFF0D0518)) {
-                        items.forEachIndexed { i, (name, icon) ->
-                            NavigationBarItem(
-                                selected = tab == i,
-                                onClick = { tab = i },
-                                icon = { Pic(icon, 30, Modifier.alpha(if (tab == i) 1f else 0.6f)) },
-                                label = { Text(name) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedTextColor = NeonSoft,
-                                    unselectedTextColor = Dim,
-                                    indicatorColor = Color(0x55B44DFF)
-                                )
-                            )
-                        }
-                    }
-                }
-            ) { pad ->
-                Box(Modifier.padding(pad).fillMaxSize()) {
-                    WorldClock { when (tab) {
-                        0 -> HeroScreen(g) { tab = 1 }
+    MaterialTheme(colorScheme = darkColorScheme(primary = NeonSoft, background = Bg1, surface = Bg2,
+        onPrimary=Bg1,secondary=Gold,outline=Color(0xFFAE906C))) {
+        val showNav=!inArena && (tab!=3 || cityPage.value!="chronicle" || world.inCity)
+        Box(Modifier.fillMaxSize().background(Bg1)) {
+            if(showNav) {
+                Image(painterResource(R.drawable.wide_terrace1),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
+                Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(
+                    Color(0xF410091B), Color(0xD51D1229),Color(0xF40D0819)))))
+            }
+            val edges=if(inArena) Modifier else Modifier.windowInsetsPadding(WindowInsets.safeDrawing)
+            Row(Modifier.fillMaxSize().then(edges)) {
+                if(showNav) RealmRail(items,tab){tab=it}
+                Box(Modifier.weight(1f).fillMaxHeight().then(if(showNav)Modifier.padding(end=10.dp) else Modifier)) {
+                    WorldClock { when(tab) {
+                        0 -> HeroScreen(g) { tab=1 }
                         1 -> QuestScreen(g)
                         2 -> LocationsHub(g)
                         3 -> CityScreen(g,cityPage)

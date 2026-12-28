@@ -199,6 +199,8 @@ fun ShopTab(g: Game,direct:Int=-1,back:()->Unit={}) {
     }
     LaunchedEffect(visitor) { if(!visitor && vendor==4)vendor=-1 }
     if(vendor !in merchants.indices) {
+        Row(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f)) {
         IllustratedMap(painting={ size ->
             key(air.daylight) {
                 AndroidView(factory={ context -> MarketSceneView(context,square) },modifier=size)
@@ -211,14 +213,31 @@ fun ShopTab(g: Game,direct:Int=-1,back:()->Unit={}) {
                 MapSpot(site.x,site.y,shop,shop,"Відвідати крамницю",{ vendor=id },building=true)
             }
         }
+        }
+        Column(Modifier.weight(.85f).verticalScroll(rememberScrollState()).padding(10.dp),
+            verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            Glow("Ринкова площа",19)
+            if(visitor) FightButton("Караван",modifier=Modifier.fillMaxWidth()){vendor=4}
+            ShopSite.values().forEachIndexed { i,_ ->
+                Row(Modifier.fillMaxWidth().folio().clickable {vendor=i}.padding(7.dp),
+                    verticalAlignment=Alignment.CenterVertically) {
+                    Pic(listOf(R.drawable.pin_smith,R.drawable.pin_magic,R.drawable.pin_armor,R.drawable.pin_jewel)[i],35)
+                    Column(Modifier.weight(1f).padding(start=7.dp)) {
+                        Glow(merchants[i].shop,15)
+                        Text(merchants[i].person,color=parchment,fontSize=12.sp)
+                    }
+                }
+            }
+        }
+        }
         return
     }
     key(vendor,g.day) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal=12.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.fillMaxSize().padding(horizontal=10.dp)) {
             val id=vendor
             val m=merchants[id]
             val stock=offers.filter { it.vendor==id }
+            ReadingPanes(.42f,first={
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 TextButton(onClick=leave) { Text(if(direct>=0)"‹  До площі" else "‹  До ринку",color=Gold,fontSize=15.sp) }
                 Text(m.person, modifier=Modifier.weight(1f), textAlign=TextAlign.End,
@@ -226,6 +245,7 @@ fun ShopTab(g: Game,direct:Int=-1,back:()->Unit={}) {
             }
             if(air.cycle.event==Omen.FAIR)Text("Свято міста · знижка 15%",color=Gold,fontSize=14.sp)
             MerchantPortrait(m, stock.all { it.key in g.gear.shopBought })
+            }) {
             if(id==0) {
                 var smith by rememberSaveable { mutableStateOf(false) }
                 LifeButton(if(smith)"Згорнути кузню" else "Майстерне гартування",Modifier.fillMaxWidth()){smith=!smith}
@@ -238,6 +258,7 @@ fun ShopTab(g: Game,direct:Int=-1,back:()->Unit={}) {
                     Text("Оновлення  ·  ${restock(date,weekly)}",color=subtext,fontSize=12.sp)
                 }
                 for(o in group) key(o.key) { MarketOffer(g,o,m.accent) }
+            }
             }
         }
     }

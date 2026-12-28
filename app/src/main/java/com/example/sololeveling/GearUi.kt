@@ -12,6 +12,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -245,7 +246,8 @@ fun Chip(text: String, sel: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(if (sel) Color(0xFF6931A9) else Color(0xFF2A1344))
+            .background(if (sel) Color(0xFF533264) else Color(0xFF23192F))
+            .border(gameEdge(sel),RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp)
     ) {
@@ -264,6 +266,7 @@ fun SmallBtn(text: String, modifier: Modifier = Modifier, enabled: Boolean = tru
         onClick = onClick,
         enabled = enabled,
         modifier = modifier,
+        border=gameEdge(enabled),shape=RoundedCornerShape(9.dp),
         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = Color(0xFF6931A9),
@@ -388,7 +391,7 @@ private fun EquipmentSlot(g: Game,slot:Int,drag:EquipDrag,onSelect:(Int)->Unit) 
     }
     val shape=RoundedCornerShape(10.dp)
     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
-        Box(Modifier.size(65.dp).onGloballyPositioned { drag.slots[slot]=it.boundsInRoot() }
+        Box(Modifier.size(49.dp).onGloballyPositioned { drag.slots[slot]=it.boundsInRoot() }
             .clip(shape).background(if(match)Color(0xFF214833) else Color(0xFF1A1027))
             .border(if(match)3.dp else 1.5.dp,frame,shape)
             .semantics { contentDescription=GearInfo.slotNames[slot]+": "+(equipped?.name ?: "Порожній слот") }
@@ -501,7 +504,9 @@ private fun EquipmentWorkspace(g:Game,modifier:Modifier=Modifier,onSelect:(Int)-
     if(bulk)BulkDialog(g,list){bulk=false}
     val density=LocalDensity.current
     Box(modifier.onGloballyPositioned { drag.origin=it.positionInRoot() }) {
-        Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+        Row(Modifier.fillMaxSize(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth(.417f).verticalScroll(rememberScrollState()),
+                verticalArrangement=Arrangement.spacedBy(6.dp)) {
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
                 Glow("ЕКІПІРОВКА",16)
                 Text("${g.armory.display(g.gear.items).title} · ${g.gear.items.count { it.eq }}/8",
@@ -510,21 +515,27 @@ private fun EquipmentWorkspace(g:Game,modifier:Modifier=Modifier,onSelect:(Int)-
             Column(Modifier.fillMaxWidth().background(Color(0xFF160E21),RoundedCornerShape(12.dp)).border(1.dp,Color(0xFF563978),RoundedCornerShape(12.dp)).padding(6.dp),
                 verticalArrangement=Arrangement.spacedBy(4.dp)) {
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
-                    (0..3).forEach { EquipmentSlot(g,it,drag,onSelect) }
+                    (0..3).forEach { Box(Modifier.weight(1f),contentAlignment=Alignment.Center){ EquipmentSlot(g,it,drag,onSelect) } }
                 }
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
-                    listOf(7,4,5,6).forEach { EquipmentSlot(g,it,drag,onSelect) }
+                    listOf(7,4,5,6).forEach { Box(Modifier.weight(1f),contentAlignment=Alignment.Center){ EquipmentSlot(g,it,drag,onSelect) } }
                 }
             }
+            }
+            Column(Modifier.weight(1f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(5.dp)){
             val holding=drag.item
             val filtered=slotFilter!=0 || familyIndex!=0 || rarityFilter!=0 || statusFilter!=0
-            if(holding!=null)Text("Перенеси в слот «${GearInfo.slotNames[holding.slot]}»",color=Gold,fontSize=12.sp)
+            if(holding!=null) Box(Modifier.height(48.dp),contentAlignment=Alignment.CenterStart){ Text("Перенеси в слот «${GearInfo.slotNames[holding.slot]}»",color=Gold,fontSize=12.sp) }
             else Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp),verticalAlignment=Alignment.CenterVertically){
                 SmallBtn("Набори",Modifier.weight(1f)){ kits=true }
                 SmallBtn((if(filtered)"• " else "")+"Фільтри ${list.size}",Modifier.weight(1.25f)){ filters=!filters }
                 SmallBtn("Розібрати",Modifier.weight(1f),list.isNotEmpty()){bulk=true}
             }
-            if(filters){
+            if(filters) {
+            AlertDialog(onDismissRequest={filters=false},title={Glow("Фільтри")},confirmButton={
+                FightButton("Показати · ${list.size}"){filters=false}
+            },text={
+            Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(7.dp)){
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){
                 GearFilter("Сортування",BagOrder.values().map { it.label },g.armory.order.ordinal,Modifier.weight(1f)) {
                     g.updateArmory(g.armory.copy(order=BagOrder.values()[it]))
@@ -539,6 +550,8 @@ private fun EquipmentWorkspace(g:Game,modifier:Modifier=Modifier,onSelect:(Int)-
                 GearFilter("Стан",listOf("Усі","Доступні","Ремонт","Нові","Захищені"),statusFilter,Modifier.weight(1f)) { if(drag.item==null)statusFilter=it }
             }
             }
+            })
+            }
             if(list.isEmpty()) {
                 Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center) {
                     Text(if(all.isEmpty())"Інвентар порожній" else "Немає предметів за цими фільтрами",color=Dim,fontSize=13.sp)
@@ -547,6 +560,7 @@ private fun EquipmentWorkspace(g:Game,modifier:Modifier=Modifier,onSelect:(Int)-
                 contentPadding=PaddingValues(bottom=8.dp),horizontalArrangement=Arrangement.spacedBy(7.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
                 items(list,key={it.id}) { item -> InventoryIcon(g,item,drag,onSelect) }
             }
+        }
         }
         drag.item?.let { held ->
             val size=with(density){62.dp.toPx()}
@@ -615,13 +629,13 @@ internal fun InventoryScreen(g: Game, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal=12.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
             TextButton(onClick=onBack) { Text("‹  Герой",color=Gold) }
-            Box(Modifier.weight(1f).padding(start=8.dp),contentAlignment=Alignment.CenterEnd) { Wallet(g) }
-        }
-        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
             Chip("Екіпіровка",section==0){ section=0 }
             Chip("Палата",section==3){ section=3 }
             Chip("Матеріали",section==1){ section=1 }
             Chip("Ефекти",section==2){ section=2 }
+            }
+            Box(Modifier.widthIn(max=118.dp).padding(start=6.dp)){Wallet(g)}
         }
         if (section==0) EquipmentWorkspace(g,Modifier.weight(1f).fillMaxWidth()) { g.inspect(it);sel=it }
         else if(section==3)ArmoryHall(g)

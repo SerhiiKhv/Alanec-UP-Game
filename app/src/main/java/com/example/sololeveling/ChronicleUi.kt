@@ -124,6 +124,29 @@ private fun StoryButton(label: String, index: Int = 0, enabled: Boolean = true,
 private fun ShotView(shot: Shot, scene: Int, ep: Episode, beat: Beat, enlarge: () -> Unit,
                      actions: @Composable ColumnScope.() -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
+        if(maxWidth>maxHeight && maxWidth>=485.dp) {
+            Row(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(.535f).fillMaxHeight().clip(binding)
+                    .clickable(role=Role.Button,onClickLabel="Розгорнути ілюстрацію",onClick=enlarge)) {
+                    FrameImage(shot,Modifier.matchParentSize())
+                    Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(
+                        Brush.verticalGradient(listOf(Color.Transparent,night.copy(.96f)))).padding(14.dp)) {
+                        Text(ep.place,color=brass,fontSize=12.sp)
+                        Text(ep.title,color=paper,fontSize=20.sp,fontFamily=FontFamily.Serif,fontWeight=FontWeight.Bold)
+                        SceneRail(scene)
+                    }
+                }
+                key(scene,beat) {
+                    Column(Modifier.weight(.465f).fillMaxHeight().verticalScroll(rememberScrollState())
+                        .padding(horizontal=15.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                        if(beat.speaker.isNotEmpty()) Text(beat.speaker,color=brass,fontSize=16.sp,fontWeight=FontWeight.Bold)
+                        Text(beat.text,color=paper,fontFamily=FontFamily.Serif,fontSize=17.sp,lineHeight=23.sp)
+                        actions()
+                    }
+                }
+            }
+            return@BoxWithConstraints
+        }
         val compact = maxHeight < 490.dp
         val limit = maxHeight * if (compact || beat.prompt == Prompt.KNOT) .69f else .56f
         val minimum = maxHeight * .29f

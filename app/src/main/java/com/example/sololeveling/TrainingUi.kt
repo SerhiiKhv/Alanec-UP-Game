@@ -42,14 +42,14 @@ internal fun LifeShortcuts(g:Game,open:(String)->Unit) {
     val day=g.epoch
     val done=l.sets.count{it.date==day}
     val review=l.cards.count{it.due<=day && it.first>0}
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(6.dp)) {
         for(train in listOf(true,false)){
             val shape=RoundedCornerShape(14.dp)
             val tint=if(train)NeonSoft else MintLife
-            Row(Modifier.weight(1f).clip(shape).background(Brush.horizontalGradient(listOf(
+            Row(Modifier.fillMaxWidth().clip(shape).background(Brush.horizontalGradient(listOf(
                 if(train)Color(0xFF462665) else Color(0xFF153D48),Color(0xFF19122B))))
                 .border(1.dp,tint.copy(alpha=.48f),shape).clickable(role=Role.Button){open(if(train)"train" else "study")}
-                .heightIn(min=64.dp).padding(7.dp),verticalAlignment=Alignment.CenterVertically){
+                .heightIn(min=48.dp).padding(6.dp),verticalAlignment=Alignment.CenterVertically){
                 Pic(if(train)R.drawable.stat_str else R.drawable.eng_vocab,30)
                 Spacer(Modifier.width(5.dp))
                 Column(Modifier.weight(1f)){
@@ -72,8 +72,8 @@ internal fun LifeTitle(title:String,back:()->Unit){
 }
 @Composable
 internal fun LifeButton(label:String,mod:Modifier=Modifier,enabled:Boolean=true,action:()->Unit) {
-    Button(action,mod.heightIn(min=46.dp),enabled=enabled,shape=RoundedCornerShape(12.dp),
-        colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF6933A5),contentColor=Color.White),
+    Button(action,mod.heightIn(min=46.dp),enabled=enabled,border=gameEdge(enabled),shape=RoundedCornerShape(10.dp),
+        colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF583475),contentColor=Color.White),
         contentPadding=PaddingValues(9.dp,7.dp)){Text(label,fontSize=14.sp,fontWeight=FontWeight.SemiBold)}
 }
 @Composable
@@ -82,7 +82,7 @@ internal fun LifeCaption(s:String,color:Color=LilacLife)=Text(s,fontSize=13.sp,l
 internal fun LifeOption(label:String,selected:Boolean,mod:Modifier,action:()->Unit) {
     val shape=RoundedCornerShape(10.dp)
     Box(mod.heightIn(min=44.dp).clip(shape).background(if(selected)Color(0xFF563284) else Color(0xFF271B39))
-        .clickable(role=Role.Button,onClick=action).padding(6.dp),contentAlignment=Alignment.Center){
+        .border(gameEdge(selected),shape).clickable(role=Role.Button,onClick=action).padding(6.dp),contentAlignment=Alignment.Center){
         Text(label,color=if(selected)Color.White else LilacLife,fontSize=13.sp,lineHeight=16.sp)
     }
 }
@@ -134,14 +134,17 @@ internal fun TrainingPage(g:Game,start:String,close:()->Unit){
             filter<0->(todayKeys+sessionRows.map{it.key}).distinct().mapNotNull{allEx[it]}
             else->available.filter{it.equipment.ordinal==filter}
         }
-        LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp),contentPadding=PaddingValues(bottom=24.dp)){
+        Row(Modifier.fillMaxSize(),horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+        Column(Modifier.weight(.44f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(9.dp)){
             if(run==null){
-                item {TrainingHub(g,{
+                TrainingHub(g,{
                     selected=0
                     page=if(l.book.plans.isEmpty())"edit" else "plans"
-                },{selected=0;page="reports"})}
-                item { Recovery(g) }
-            }else item { SessionBar(g){selected=it;page="reports"} }
+                },{selected=0;page="reports"})
+                Recovery(g)
+            }else SessionBar(g){selected=it;page="reports"}
+        }
+        LazyColumn(Modifier.weight(.56f),verticalArrangement=Arrangement.spacedBy(10.dp),contentPadding=PaddingValues(bottom=24.dp)){
             item {
                 Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
                     if(plan!=null)LifeOption("Мій план",filter==-2,Modifier.widthIn(min=68.dp)){filter=-2}
@@ -185,6 +188,7 @@ internal fun TrainingPage(g:Game,start:String,close:()->Unit){
                     if(l.sets.any{it.date==today} || g.done.any{allEx[it]?.physical==true})LifeCaption("Змінити режим можна завтра до першої вправи.",Gold)
                 }
             }
+        }
         }
     }
 }
@@ -270,8 +274,7 @@ private fun Workout(g:Game,e:Ex){
     val oldBest=history.filter { it.date<today }.maxOfOrNull { it.count }
     val record=sets.maxOfOrNull{it.count}
     val bestLoad=history.maxOfOrNull{it.load}?:0
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom=26.dp),
-        verticalArrangement=Arrangement.spacedBy(12.dp)){
+    ReadingPanes(.4f,first={
         Panel {
             Row(verticalAlignment=Alignment.CenterVertically){
                 Pic(questIcon(g.dailyQuest(id)),58)
@@ -304,6 +307,7 @@ private fun Workout(g:Game,e:Ex){
             if(id in g.done)LifeCaption("Нагороду за квест отримано",Gold)
             else if(assigned!=null && total>=goal)LifeButton("Виконано · +${g.previewXp(assigned)} XP",Modifier.fillMaxWidth()){g.complete(assigned)}
         }
+    }) {
         if(!g.resting)Panel {
             Text("Підхід ${current.size+1}",color=NeonSoft,fontWeight=FontWeight.Bold)
             if(e.side.isNotEmpty())LifeCaption("Введи кількість ${e.side}.")

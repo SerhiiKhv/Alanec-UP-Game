@@ -54,7 +54,7 @@ internal fun SessionBar(g:Game,onReport:(Long)->Unit) {
     }
     if(confirm)AlertDialog(onDismissRequest={confirm=false},containerColor=Bg2,
         title={Text(if(rows.isEmpty())"Скасувати тренування?" else "Завершити тренування?")},
-        text={Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
+        text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
             if(rows.isEmpty())LifeCaption("Підходів ще немає. Звіт не створиться.")
             else {
                 if(reached<planned)LifeCaption("За планом виконано $reached із $planned підходів. Можна завершити раніше.",Gold)
@@ -274,7 +274,7 @@ internal fun ProgramEditor(g:Game,id:Long,back:()->Unit) {
         var amount by rememberSaveable(editing){mutableStateOf(previous?.amount?.toString().orEmpty())}
         val goal=MoveGoal(editing,sets.toIntOrNull() ?: 0,amount.toIntOrNull() ?: 0)
         AlertDialog(onDismissRequest={editing=""},containerColor=Bg2,title={Text(e.moveName,fontSize=18.sp)},
-            text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+            text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
                 LifeCaption("Ціль на один підхід ${e.side}",MintLife)
                 Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
                     OutlinedTextField(sets,{if(it.length<=2 && it.all(Char::isDigit))sets=it},Modifier.weight(1f),

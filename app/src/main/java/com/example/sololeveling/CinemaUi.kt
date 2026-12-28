@@ -1,6 +1,5 @@
 package com.example.sololeveling
 
-import android.content.pm.ActivityInfo
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -19,7 +18,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
@@ -27,35 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import kotlinx.coroutines.delay
-
-/** Only the arena owns the landscape request. Dialogs and recompositions keep the same owner. */
-@Composable
-internal fun FightOrientation() {
-    val activity = LocalView.current.context.let { context ->
-        generateSequence(context) { (it as? android.content.ContextWrapper)?.baseContext }
-            .filterIsInstance<android.app.Activity>().firstOrNull()
-    } ?: return
-    DisposableEffect(activity) {
-        val previous = activity.requestedOrientation
-        val window = activity.window
-        val controller = WindowCompat.getInsetsController(window, window.decorView)
-        val behavior = controller.systemBarsBehavior
-        val bars = WindowInsetsCompat.Type.systemBars()
-        controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        controller.hide(bars)
-        if (!activity.isInMultiWindowMode)
-            activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-        onDispose {
-            controller.show(bars)
-            controller.systemBarsBehavior = behavior
-            if (activity.requestedOrientation != previous) activity.requestedOrientation = previous
-        }
-    }
-}
 
 private val brass = Color(0xFFE7C282)
 private val ivory = Color(0xFFFFEED4)

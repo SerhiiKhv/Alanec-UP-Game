@@ -43,7 +43,7 @@ internal fun AtlasBack(back: () -> Unit) {
 
 @Composable
 internal fun AtlasHeader(title:String,level:Int,actions:@Composable RowScope.()->Unit={}) {
-    Row(Modifier.fillMaxWidth().heightIn(min=60.dp).padding(horizontal=12.dp,vertical=6.dp),
+    Row(Modifier.fillMaxWidth().heightIn(min=46.dp).padding(horizontal=12.dp,vertical=2.dp),
         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
         Column(Modifier.weight(1f)) {
             Glow(title,21)
@@ -57,7 +57,7 @@ internal fun AtlasHeader(title:String,level:Int,actions:@Composable RowScope.()-
 internal fun MapFrame.MapPassage(returning:Boolean,onTap:()->Unit) {
     val label=if(returning)"‹ Локації" else "Далекі землі ›"
     val action=if(returning)"Повернутися до локацій" else "Перейти до Далеких земель"
-    MapSpot(.23f,.102f,label,action,action,onTap,accent=Gold,compact=true)
+    MapSpot(.5f,.96f,label,action,action,onTap,accent=Gold,compact=true)
 }
 
 @Composable
@@ -68,12 +68,12 @@ internal fun AtlasMap(g:Game, events:List<Rift>, open:(String)->Unit) {
         AtlasHeader("Локації",g.combatLevel){WillCounter(g){open("will")}}
         var info by remember { mutableStateOf(false) }
         val air=climate(LocalWorldTime.current)
-        IllustratedMap(painting={ size ->
-            Image(painterResource(if(air.daylight) R.drawable.atlas_world_day else R.drawable.atlas_world),null,size,contentScale=ContentScale.FillBounds)
+        IllustratedMap(panorama=true,painting={ size ->
+            Image(painterResource(R.drawable.wide_atlas0),null,size,colorFilter=if(air.daylight)null else nightFilter,contentScale=ContentScale.FillBounds)
             WorldSky(air,Modifier.fillMaxSize())
         }) {
             air.cycle.event?.let { event ->
-                MapSpot(.50f,.776f,event.title,event.effect,"Подробиці події",{ info=true },accent=Gold,compact=true)
+                MapSpot(.50f,.698f,event.title,event.effect,"Подробиці події",{ info=true },accent=Gold,compact=true)
                 if(info)androidx.compose.material3.AlertDialog(onDismissRequest={info=false},
                     title={Text(event.title)},text={Text(event.effect)},confirmButton={TextButton(onClick={info=false}){Text("Закрити")}})
             }
@@ -83,7 +83,14 @@ internal fun AtlasMap(g:Game, events:List<Rift>, open:(String)->Unit) {
                 val dispatch=here.any { it.incident!=null }
                 val portals=here.count { it.type!=RiftType.INVASION && it.incident==null }
                 val accent=if(dispatch) Gold else if(hunts) ember else if(portals>0) portal else Color(0xFFB7B0C9)
-                MapSpot(zone.x,zone.y,zone.shortName,
+                val (x,y)=when(zone){
+                    Region.WOOD -> .18f to .44f
+                    Region.CAVE -> .852f to .45f
+                    Region.MIRE -> .17f to .90f
+                    Region.RUINS -> .847f to .895f
+                    Region.KEEP -> .51f to .335f
+                }
+                MapSpot(x,y,zone.shortName,
                     zone.title+". Розломів — $portals"+(if(hunts)". Нашестя монстрів" else "")+(if(dispatch)". Патруль" else ""),
                     "Увійти в локацію",{ open(zone.name) },accent,here.size) {
                     if(g.will.lands.any{it.key.region==zone && it.value<g.epoch}) Beacon(R.drawable.will_flame,MintLife,pulse)
@@ -155,11 +162,10 @@ internal fun RegionView(g:Game, region:Region, events:List<Rift>, now:Long, back
         WorldSky(air,Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
             0f to Color(0xAE0C0715),.19f to Color.Transparent,.49f to Color(0xAA0C0715),1f to night)))
-        Column(Modifier.fillMaxSize()) {
-            Box(Modifier.padding(horizontal=10.dp)) { AtlasBack(back) }
-            Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())
-                .padding(horizontal=12.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                Spacer(Modifier.height(112.dp))
+        Box(Modifier.fillMaxSize().padding(horizontal=10.dp)) {
+            ReadingPanes(.39f,first={
+                Box(Modifier.folio()){AtlasBack(back)}
+                Spacer(Modifier.height(32.dp))
                 Column(Modifier.fillMaxWidth().background(Color(0xD5100B1D),RoundedCornerShape(14.dp)).padding(13.dp)) {
                     Text(region.title,color=Color(region.light),fontSize=22.sp,fontWeight=FontWeight.Bold)
                     Text(region.description,color=pale,fontSize=13.sp,lineHeight=18.sp)
@@ -169,6 +175,7 @@ internal fun RegionView(g:Game, region:Region, events:List<Rift>, now:Long, back
                 air.cycle.event?.takeIf { it !in listOf(Omen.FAIR,Omen.CARAVAN) }?.let {
                     Text("${it.title} · ${it.effect}",color=Gold,fontSize=13.sp)
                 }
+                }) {
                 val lands=g.will.lands.keys.filter{it.region==region}
                 if (events.isEmpty() && lands.isEmpty()) Panel {
                     Text("Тут поки тихо",color=Gold,fontWeight=FontWeight.Bold)

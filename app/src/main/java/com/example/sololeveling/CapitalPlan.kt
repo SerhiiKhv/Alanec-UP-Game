@@ -40,9 +40,13 @@ internal data class CityCamera(val scale:Float=1f,val dx:Float=0f,val dy:Float=0
         scale+(end.scale-scale)*t,dx+(end.dx-dx)*t,dy+(end.dy-dy)*t)
 }
 internal class CapitalPlan(val w:Float,val h:Float) {
-    val sky=34f
-    val width=max(w,min((h-sky)*.8f,w*1.075f))
-    val height=max(h-sky,max(456f,min(w*1.25f,840f)))
+    val wide=w>h
+    // The same camera projects scenery, building hit boxes and labels.
+    val sites=if(wide) panoramaSites else capitalSites
+    val shops=if(wide) panoramaStalls else stallSites
+    val sky=if(wide)0f else 34f
+    val width=if(wide) maxOf(880f,w*1.38f,h*2f) else max(w,min((h-sky)*.8f,w*1.075f))
+    val height=if(wide)width/2 else max(h-sky,max(456f,min(w*1.25f,840f)))
     private fun limit(value:Float,extra:Float)=value.coerceIn(-extra/2,extra/2)
     fun clamp(c:CityCamera):CityCamera {
         val z=c.scale.coerceIn(1f,3.4f)
@@ -56,8 +60,23 @@ internal class CapitalPlan(val w:Float,val h:Float) {
             c.dy+panY+(y-h/2-c.dy)*(1-z/c.scale)))
     }
     fun market(from:CityCamera):CityCamera {
+        if(wide) {
+            val zoom=minOf(3f,w/(width*.265f),h/(height*.262f)).coerceAtLeast(1f)
+            val anchor=point(CityCamera(zoom),.307f,.469f)
+            return clamp(CityCamera(zoom,w/2-anchor.x,h*.446f-anchor.y))
+        }
         val zoom=min(max(2.58f,from.scale),min(w/(width*.315f),h/(height*.31f)))
         val target=point(CityCamera(zoom),.295f,.435f)
         return clamp(CityCamera(zoom,w/2-target.x,h/2-target.y))
     }
 }
+
+// Anchors in wide_capital (1774 × 887), independent of the original vertical canvas.
+private fun atSite(id:String,x:Float,y:Float)=capitalSites.first {it.id==id}.copy(x=x,y=y)
+private val panoramaSites=listOf(
+    atSite("palace",.517f,.242f),atSite("coliseum",.201f,.269f),atSite("temple",.853f,.269f),
+    atSite("library",.100f,.438f),atSite("market",.306f,.563f),atSite("guild",.54f,.537f),
+    atSite("bank",.716f,.459f),atSite("garden",.912f,.477f),atSite("tavern",.122f,.718f),
+    atSite("dark",.372f,.714f),atSite("home",.619f,.846f),atSite("stable",.881f,.720f))
+private val panoramaStalls=listOf(stallSites[0].copy(x=.245f,y=.412f),stallSites[1].copy(x=.363f,y=.412f),
+    stallSites[2].copy(x=.245f,y=.530f),stallSites[3].copy(x=.369f,y=.530f))

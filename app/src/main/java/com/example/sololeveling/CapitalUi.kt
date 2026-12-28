@@ -102,16 +102,16 @@ internal fun CityScreen(g:Game, cityPage:MutableState<String>) {
 private fun GreatHall(e:Estate,open:(String)->Unit) {
     val trip=e.trip
     val now=LocalWorldTime.current
-    BoxWithConstraints(Modifier.fillMaxSize()){
+    Row(Modifier.fillMaxSize().padding(horizontal=10.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),
+        verticalAlignment=Alignment.CenterVertically) {
+        val home=e.home
+        Box(Modifier.weight(1f).fillMaxHeight().folio(true),contentAlignment=Alignment.Center) {
+            Image(painterResource(home.interior),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop,alpha=.38f)
+            BoxWithConstraints(Modifier.fillMaxHeight().aspectRatio(.56f,matchHeightConstraintsFirst=true)) {
         val w=maxWidth
         val h=maxHeight
-        val home=e.home
         Image(painterResource(home.interior),home.title,Modifier.matchParentSize(),contentScale=ContentScale.FillBounds)
         Hearth(Modifier.matchParentSize(),home)
-        Text(home.title+if(home.next==null)"  ·  Макс." else "",
-            color=Gold,fontWeight=FontWeight.SemiBold,fontSize=14.sp,
-            modifier=Modifier.align(Alignment.TopCenter).padding(top=9.dp)
-                .background(dusk.copy(alpha=.86f),RoundedCornerShape(10.dp)).padding(horizontal=12.dp,vertical=5.dp))
         e.display?.let { i ->
             val size=minOf(w*.194f,h*.111f)
             Image(painterResource(keepsakes[i]),keepsakeNames[i],
@@ -124,21 +124,21 @@ private fun GreatHall(e:Estate,open:(String)->Unit) {
             Image(painterResource(pet.art),pet.title,Modifier.align(Alignment.TopCenter)
                 .offset(y=h*.775f-size).size(size).clickable{open("pets")})
         }
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(
-            Brush.verticalGradient(listOf(Color.Transparent,dusk)))
-            .padding(10.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){
+            }
+        }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical=8.dp),
+            verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            Glow(home.title+if(home.next==null)"  ·  Макс." else "",18)
+            e.companion?.let { LifeCaption(it.title,Gold) }
             FightButton("Збройна палата",modifier=Modifier.fillMaxWidth(),tone=plum){open("armory")}
             if(trip!=null) {
                 Text(trip.pet.title+" · "+if(now>=trip.end)"Повернення з експедиції!" else duration(trip.end-now),
                     color=Gold,fontSize=13.sp,modifier=Modifier.align(Alignment.CenterHorizontally)
                         .background(dusk.copy(alpha=.87f),RoundedCornerShape(9.dp)).padding(6.dp))
             }
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){
-                
-                FightButton("Фамільяри",modifier=Modifier.weight(1f),tone=plum){ open("pets") }
-                FightButton(if(trip!=null && now>=trip.end)"Забрати" else "Експедиції",modifier=Modifier.weight(1f)){ open("journeys") }
-                FightButton("Трофеї",modifier=Modifier.weight(1f),tone=plum){ open("hall") }
-            }
+            FightButton("Фамільяри",modifier=Modifier.fillMaxWidth(),tone=plum){ open("pets") }
+            FightButton(if(trip!=null && now>=trip.end)"Забрати" else "Експедиції",modifier=Modifier.fillMaxWidth()){ open("journeys") }
+            FightButton("Трофеї",modifier=Modifier.fillMaxWidth(),tone=plum){ open("hall") }
         }
     }
 }

@@ -130,6 +130,47 @@ private fun HeroHome(
     val world=g.battleWorld
     val title=world.activeTitle
     BoxWithConstraints(Modifier.fillMaxSize().background(midnight)) {
+        if(maxWidth>maxHeight && maxWidth>=436.dp) {
+            Image(painterResource(if(air.daylight)R.drawable.wide_terrace0 else R.drawable.wide_terrace1),
+                null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
+            WorldSky(air,Modifier.matchParentSize())
+            Box(Modifier.matchParentSize().background(Brush.horizontalGradient(
+                0f to Color(0xBD10091E),.4f to Color.Transparent,.68f to Color.Transparent,1f to Color(0xB310091E))))
+            val pane=(maxWidth*.342f).coerceIn(192.dp,360.dp)
+            val actions=(maxWidth*.222f).coerceIn(112.dp,200.dp)
+            Box(Modifier.align(Alignment.Center).offset(x=(pane-actions)*.14f)
+                .width(maxWidth-pane-actions+34.dp).fillMaxHeight().padding(top=maxHeight*.055f,bottom=maxHeight*.125f)) {
+                HeroFigure(look,world.artisan.form)
+            }
+            Column(Modifier.align(Alignment.CenterStart).width(pane).padding(7.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                Column(Modifier.fillMaxWidth().folio(true)) {
+                    HeroIdentity(g,look,true,onSettings)
+                    HeroStats(g,onDaily,true){open(HeroPage.PROGRESS)}
+                    if(title!=null)Text(title,Modifier.padding(horizontal=11.dp,vertical=4.dp),color=gilded,fontSize=13.sp)
+                }
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                    HeroLink("Звіт",R.drawable.ic_streak,Modifier.weight(1f).folio(),onReport)
+                    HeroLink("Журнал тіла",R.drawable.eng_writing,Modifier.weight(1.4f).folio()){open(HeroPage.JOURNAL)}
+                }
+            }
+            Column(Modifier.align(Alignment.CenterEnd).width(actions).padding(6.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                @Composable fun entry(label:String,icon:Int,page:HeroPage) {
+                    Row(Modifier.fillMaxWidth().folio(page==HeroPage.INVENTORY).clickable(role=Role.Button){open(page)}
+                        .heightIn(min=49.dp).padding(horizontal=6.dp,vertical=5.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Pic(icon,if(actions<135.dp)24 else 34)
+                        Text(label,Modifier.weight(1f).padding(start=4.dp),color=gilded,fontWeight=FontWeight.Bold,
+                            fontFamily=androidx.compose.ui.text.font.FontFamily.Serif,fontSize=if(actions<135.dp)11.sp else 14.sp,lineHeight=16.sp)
+                    }
+                }
+                entry("Показники",R.drawable.stat_str,HeroPage.ATTRIBUTES)
+                entry("Інвентар",R.drawable.ic_bag,HeroPage.INVENTORY)
+                entry("Навички",R.drawable.skill_awakening,HeroPage.SKILLS)
+                entry("Прогрес",R.drawable.ic_upgrade,HeroPage.PROGRESS)
+            }
+            return@BoxWithConstraints
+        }
         val small=maxWidth.value / LocalDensity.current.fontScale < 315f
         val viewport=maxHeight
         // Measure text first. Only the figure shrinks on short displays, and once it
@@ -256,7 +297,7 @@ private fun HeroStats(g:Game,onDaily:()->Unit,small:Boolean,onProgress:()->Unit)
 @Composable
 private fun HeroFigure(look:SetLook,form:PathForm?) {
     val res=LocalContext.current.resources
-    Box(Modifier.drawWithCache {
+    Box(Modifier.fillMaxSize().drawWithCache {
         val mid=Offset(size.width*.5f,size.height*.52f)
         val halo=form?.let { Brush.radialGradient(listOf(Color(it.color).copy(alpha=.21f),
             Color.Transparent),mid,size.minDimension*.52f) }

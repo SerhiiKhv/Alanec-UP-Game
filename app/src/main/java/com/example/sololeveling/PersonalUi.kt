@@ -39,11 +39,13 @@ private val movesList=strPool+endPool
     }
     val log=currentPractice(g)
     Column(Modifier.fillMaxSize().padding(horizontal=12.dp).imePadding()){
-        LifeTitle("Особистий шлях",back)
-        Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){
+        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+        Box(Modifier.weight(.4f)){ LifeTitle("Особистий шлях",back) }
+        Row(Modifier.weight(.6f),horizontalArrangement=Arrangement.spacedBy(5.dp)){
             listOf("Цілі","Майстерність","Трофеї").forEachIndexed{i,label->
                 LifeOption(label,i==tab,Modifier.weight(if(i==1)1.5f else 1f)){tab=i}
             }
+        }
         }
         key(tab){
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top=10.dp,bottom=24.dp),

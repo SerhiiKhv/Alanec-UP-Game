@@ -528,10 +528,7 @@ fun JournalScreen(g: Game, onBack: () -> Unit) {
     }
 
     val numOpts = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-    Column(
-        Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    ReadingPanes(.48f,first={
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) { Text("← Назад", color = Gold) }
             Spacer(Modifier.width(8.dp))
@@ -584,6 +581,7 @@ fun JournalScreen(g: Game, onBack: () -> Unit) {
             }
             Text("Фото зберігаються лише на цьому телефоні й не входять у файл прогресу.", color = Dim, fontSize = 11.sp)
         }
+    }) {
         Panel {
             Glow("ГРАФІК", 14)
             Spacer(Modifier.height(6.dp))

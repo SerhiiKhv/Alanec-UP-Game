@@ -8,6 +8,7 @@
 
 | Задача | Де читати й змінювати | З чого почати перевірку |
 |---|---|---|
+| Горизонтальний режим, бічна навігація, панорами | AndroidManifest.xml, MainActivity, RealmUi, CapitalMap, CapitalPlan, IllustratedMap | WideWorldTest, CapitalPlanTest |
 | Навігація, щоденні та тижневі завдання | MainActivity, Game, QuestAlternatives, QuestIcons, ExerciseGroups | ExercisePickerTest, QuestGearUpdateTest |
 | Рівень, іспити, реальний і бойовий XP | RealLifeProgress, CombatProgress, Extras, Game | ProgressionTest |
 | Підходи, програми, дні відпочинку | TrainingUi, ProgramsUi, Life, WorkoutPlan, WorkoutCodec | LifeTest, WorkoutPlanTest |

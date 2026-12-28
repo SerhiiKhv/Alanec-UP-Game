@@ -148,8 +148,8 @@ internal fun Gallery(g:Game){
         val i=detail
         val shown=e.display==i
         AlertDialog(onDismissRequest={detail=-1},title={Text(keepsakeNames[i])},
-            text={Column(horizontalAlignment=Alignment.CenterHorizontally,modifier=Modifier.fillMaxWidth()){
-                Pic(keepsakes[i],128)
+            text={Column(horizontalAlignment=Alignment.CenterHorizontally,modifier=Modifier.fillMaxWidth().verticalScroll(rememberScrollState())){
+                Pic(keepsakes[i],96)
                 Text(if(i in owned)if(shown)"Над каміном" else "У колекції"
                     else if(i==GUILD_CREST)"Виконай контракт гільдії рангу S" else trophyRules.getOrNull(i) ?: "Експедиція «"+Route.values().first{ i in it.pieces }.title+"»")
             }},

@@ -65,7 +65,7 @@ private fun Meter(value:Int,max:Int,color:Color) {
 @Composable
 internal fun FightButton(label:String, enabled:Boolean=true, modifier:Modifier=Modifier, tone:Color=Color(0xFF6931A9), icon:Int?=null, click:()->Unit) {
     Button(onClick=click,enabled=enabled,modifier=modifier.heightIn(min=44.dp),
-        shape=RoundedCornerShape(10.dp), contentPadding=PaddingValues(horizontal=9.dp,vertical=8.dp),
+        border=gameEdge(enabled), shape=RoundedCornerShape(10.dp), contentPadding=PaddingValues(horizontal=9.dp,vertical=8.dp),
         colors=ButtonDefaults.buttonColors(containerColor=tone, contentColor=Color.White,
             disabledContainerColor=Color(0xFF30283F),disabledContentColor=Color(0xFFBDB3CA))) {
         if(icon!=null) { Pic(icon,26);Spacer(Modifier.width(5.dp)) }
@@ -138,7 +138,6 @@ internal fun CombatLevelPanel(g: Game) {
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun FightScreen(g: Game,f: Fight) {
-    FightOrientation()
     val skin=f.kit.cosmetic ?: (f.kit.outfit ?: g.gear.items).activeLook()
     var selected by remember(f.rift.id) { mutableStateOf("") }
     var inspected by remember(f.rift.id) { mutableStateOf("") }
@@ -392,7 +391,8 @@ private fun CombatSheet(title:String,subtitle:String,onClose:()->Unit,content:@C
 @Composable
 internal fun ResultScreen(g: Game,r: BattleResult) {
     androidx.activity.compose.BackHandler { g.dismissBattleResult() }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+    Box(Modifier.fillMaxSize().padding(10.dp)) {
+    ReadingPanes(.53f,first={
         Panel {
             Glow(if(r.won)"ПЕРЕМОГА" else "БИТВУ ЗАВЕРШЕНО",26,if(r.won)Gold else Danger)
             if(r.eventName.isNotBlank()) Text(r.eventName,color=Gold)
@@ -424,7 +424,9 @@ internal fun ResultScreen(g: Game,r: BattleResult) {
             } else Text("Залишилось спроб: ${r.attempts}. Реальний прогрес збережено.",color=Dim)
             FightButton("Повернутися",modifier=Modifier.fillMaxWidth()) { g.dismissBattleResult() }
         }
+    }) {
         CombatLevelPanel(g)
+    }
     }
 }
 @Composable
@@ -441,8 +443,8 @@ internal fun SkillsScreen(g: Game, back: () -> Unit) {
             TextButton(onClick=back) { Text("‹  Герой",color=Gold) }
             Box(Modifier.weight(1f)) { Glow("Навички",18) }
             Text("${b.points(g.combatLevel)} SP",color=Gold,fontSize=15.sp,fontWeight=FontWeight.Bold)
+            FightButton(g.battleWorld.activeTitle?.let{"Пробудження · $it"} ?: "Пробудження",modifier=Modifier.padding(start=7.dp).widthIn(max=195.dp),tone=Color(0xff49336e),icon=R.drawable.skill_awakening){forms=true}
         }
-        FightButton(g.battleWorld.activeTitle?.let{"Пробудження · $it"} ?: "Пробудження",modifier=Modifier.fillMaxWidth(),tone=Color(0xff49336e),icon=R.drawable.skill_awakening){forms=true}
         SkillTree(graph,selectedSkill,Modifier.fillMaxWidth().weight(1f)) { id ->
             selectedSkill=id
             showDetails=true

@@ -92,19 +92,21 @@ internal fun DepthEntrance(g: Game,r: Rift,now: Long,back: () -> Unit,started: (
     Column(Modifier.fillMaxSize().background(ink).padding(horizontal=14.dp),
         verticalArrangement=Arrangement.spacedBy(7.dp)) {
         TextButton(onClick=back) { Text("‹  Руїни світанку",color=Gold) }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
-            verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.weight(1f)) {
+        ReadingPanes(.4f,first={
             Text("Глибини підземель",color=Color.White,fontSize=25.sp,fontWeight=FontWeight.Bold)
             Inscription("Рівень ${r.level} · Спроби ${r.attempts}/3 · ${duration(r.ends-now)}",Gold)
             RouteStrip(1)
             Inscription("Обери шлях. Після першого бою відкриються зала загадок і три бічні кімнати.")
+            Inscription("${path.gate} · ${path.keepers.names()}",path.accent)
+        }) {
             Descent.values().forEach { item ->
                 Passage(item.scene,item.title,item.guard.names()+"  ·  "+item.mechanism,
                     item.accent,item==path,"За перемогу +2 · "+item.material.title) { choice=item.name }
             }
-            Inscription("${path.gate} · ${path.keepers.names()}",path.accent)
             Inscription("Здоров’я, мана й ходи спільні для обох боїв. Відступ або поразка забирає спробу.")
             Spacer(Modifier.height(3.dp))
+        }
         }
         FightButton("Почати · ${path.title}",modifier=Modifier.fillMaxWidth().padding(bottom=8.dp)) {
             g.startBattle(r.id,path=path)
