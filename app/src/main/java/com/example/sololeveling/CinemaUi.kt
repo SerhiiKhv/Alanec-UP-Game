@@ -216,14 +216,7 @@ internal fun CinemaBattle(f:Fight, skin:SetLook, target:String, cue:BattleArenaV
                           panel:(String)->Unit, retreat:()->Unit, dispatch:(String)->Unit) {
     val enemy=f.foes.firstOrNull { it.alive && it.id==target }
     val threat=f.urgent
-    val forge=f.depths?.path==Descent.FORGE
-    val stage=when {
-        forge -> R.drawable.cinema_forge
-        f.rift.onBridge -> R.drawable.chronicle_bridge
-        f.rift.type==RiftType.TRAINING -> R.drawable.cinema_coliseum
-        f.rift.type==RiftType.INVASION || f.rift.incident!=null -> f.rift.region.scenery
-        else -> f.rift.trial?.trail?.scene ?: battleStage(f.rift.type,f.wave)
-    }
+    val scene=f.arenaScene
     val title=f.depths?.let { if(f.wave==1) it.path.title else it.path.gate } ?:
         when {
             f.rift.onBridge -> "Перший міст"
@@ -246,20 +239,23 @@ internal fun CinemaBattle(f:Fight, skin:SetLook, target:String, cue:BattleArenaV
     BoxWithConstraints(Modifier.fillMaxSize().background(ink)) {
         val compact=maxWidth<650.dp || maxHeight<315.dp
         val dock=(maxHeight*.225f).coerceIn(55.dp,94.dp)
-        Image(painterResource(stage),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
+        Image(painterResource(scene.image),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
             0f to Color(0xAD0D0815),.27f to Color.Transparent,.68f to Color.Transparent,1f to Color(0xE50B0614))))
         AndroidView(factory={ BattleArenaView(it) },modifier=Modifier.matchParentSize(),update={ view ->
             view.setCinema(true)
-            view.setAmbience(if(forge || f.rift.type==RiftType.TRAINING)0xffffb771.toInt() else if(f.rift.type==RiftType.INVASION ||
-                f.rift.incident!=null) f.rift.region.light else stageTint(f.rift.type,f.wave))
+            view.setAmbience(scene.light)
             view.shakeEnabled=android.animation.ValueAnimator.areAnimatorsEnabled()
             view.setTargetListener { if(cue==null) choose(it) }
             view.setInspectListener { if(cue==null) inspect(it) }
             view.setScene(actors,target,f.current,cue,playing)
         })
-        val plaque=RoundedCornerShape(topEnd=19.dp,bottomEnd=19.dp)
-        Column(Modifier.align(Alignment.TopStart).padding(top=3.dp).widthIn(max=maxWidth*.31f)
+        // Rounded display corners can clip the plaque even with no reported cutout.
+        val plaque=RoundedCornerShape(12.dp,19.dp,19.dp,12.dp)
+        val safe=WindowInsets.displayCutout.asPaddingValues()
+        val left=maxOf(18.dp,safe.calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr))
+        val right=maxOf(12.dp,safe.calculateRightPadding(androidx.compose.ui.unit.LayoutDirection.Ltr))
+        Column(Modifier.align(Alignment.TopStart).padding(start=left,top=5.dp).widthIn(max=maxWidth*.31f-left)
             .background(Brush.horizontalGradient(listOf(ink,Color(0xA9191024))),plaque)
             .border(.8.dp,gilding,plaque).padding(start=10.dp,end=16.dp,top=3.dp,bottom=3.dp)) {
             Inscription(title,if(compact)13 else 16)
@@ -278,11 +274,11 @@ internal fun CinemaBattle(f:Fight, skin:SetLook, target:String, cue:BattleArenaV
                 }
             }
         }
-        Row(Modifier.align(Alignment.TopEnd).padding(end=6.dp)) {
+        Row(Modifier.align(Alignment.TopEnd).padding(end=right)) {
             Tool("Журнал") { panel("log") }
             Tool("Відступ") { if(cue==null)retreat() }
         }
-        Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal=8.dp,vertical=5.dp),
+        Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start=left,end=right,bottom=6.dp),
             verticalAlignment=Alignment.Bottom,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
             Column(Modifier.weight(.37f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
                 if(threat!=null && cue==null) {

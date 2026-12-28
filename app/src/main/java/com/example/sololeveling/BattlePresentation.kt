@@ -35,21 +35,6 @@ internal fun arenaArt(type:RiftType): Int = when(type) {
     RiftType.BOSS,RiftType.WORLD,RiftType.ELITE,RiftType.ANOMALY -> R.drawable.rift_crypt
     else -> R.drawable.rift_forest
 }
-// Keep the original portal art on the rift cards. Combat needs clear ground for the formation.
-internal fun battleStage(type: RiftType, wave: Int): Int = when(type) {
-    RiftType.ELITE, RiftType.ANOMALY -> R.drawable.arena_vault
-    RiftType.BOSS, RiftType.WORLD -> R.drawable.arena_throne
-    RiftType.RARE -> R.drawable.arena_stars
-    RiftType.DUNGEON -> if (wave == 1) R.drawable.arena_stars else R.drawable.arena_vault
-    RiftType.NORMAL, RiftType.TRAINING, RiftType.INVASION -> R.drawable.arena_grove
-}
-internal fun stageTint(type: RiftType, wave: Int): Int = when(battleStage(type,wave)) {
-    R.drawable.arena_throne -> 0xffffb562.toInt()
-    R.drawable.arena_vault -> 0xffff7838.toInt()
-    R.drawable.arena_stars -> 0xff7ee5ff.toInt()
-    else -> 0xffd09cff.toInt()
-}
-
 internal fun riftPlace(t:RiftType): String = when(t) {
     RiftType.NORMAL -> "Ліс забутих душ"
     RiftType.ELITE -> "Проклята крипта"

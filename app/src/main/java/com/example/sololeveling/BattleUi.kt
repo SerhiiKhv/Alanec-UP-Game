@@ -37,7 +37,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import kotlinx.coroutines.delay
 
-private val Health=Color(0xFF70D99D)
 private val Mana=Color(0xFF77A9FF)
 internal fun duration(ms: Long): String {
     val minutes=((ms.coerceAtLeast(0)+59_999)/60_000)
@@ -212,10 +211,10 @@ internal fun FightScreen(g: Game,f: Fight) {
                 }
                 val sceneShape=RoundedCornerShape(12.dp)
                 Box(Modifier.fillMaxWidth().weight(1f).clip(sceneShape).border(1.dp,Color(0xFFAD8A60),sceneShape)) {
-                    Image(painterResource(if(f.rift.onBridge)R.drawable.chronicle_bridge else if(f.rift.type==RiftType.TRAINING)R.drawable.cinema_coliseum else f.rift.trial?.trail?.scene ?: if(f.rift.type==RiftType.INVASION || f.rift.incident!=null) f.rift.region.scenery else battleStage(f.rift.type,f.wave)),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
+                    Image(painterResource(f.arenaScene.image),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
                     Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color(0x310B0718),Color(0x0C0B0718),Color(0x3D0B0718)))))
                     AndroidView(factory={ BattleArenaView(it) },modifier=Modifier.matchParentSize(),update={ view ->
-                        view.setAmbience(if(f.rift.type==RiftType.INVASION || f.rift.incident!=null) f.rift.region.light else stageTint(f.rift.type,f.wave))
+                        view.setAmbience(f.arenaScene.light)
                         view.shakeEnabled=android.animation.ValueAnimator.areAnimatorsEnabled()
                         view.setTargetListener { id -> if(!busy) selected=id }
                         view.setInspectListener { id -> if(!busy) inspected=id }
@@ -265,53 +264,15 @@ internal fun FightScreen(g: Game,f: Fight) {
                 }
             }
         }
+        if(openPanel=="skills" || openPanel=="items") {
+            BattleMenu(f,openPanel=="items",target,playing && !busy,closePanel) { action ->
+                closePanel()
+                dispatch(action)
+            }
+        }
     }
     if(info!=null) EnemyDetails(f,info) { inspected="" }
     else when(openPanel) {
-        "skills" -> CombatSheet("Навички","MP ${f.hero.mp}/${f.hero.maxMp} · Шкода до поглинання щитом",closePanel) {
-            if(selectedEnemy!=null && selectedEnemy.shield>0){
-                val reason=f.breakReason(selectedEnemy)
-                CombatChoice("Пробиття щита",R.drawable.skill_w2,
-                    "${fighterLabel(selectedEnemy)} · ${f.sunderRange(selectedEnemy).damageText()} шкоди · щит ${selectedEnemy.shield}\nБез промаху. Подвійна шкода по щиту. Злам зриває підготовку. КД $BREAK_COOLDOWN.",
-                    "$BREAK_COST MP",reason,canAct && reason==null,Gold){openPanel="";dispatch(BREAK_ACTION)}
-            }
-            if(f.activeSkills.isEmpty() && selectedEnemy?.shield==0) Text("Вивчіть і спорядіть навички поза боєм.",color=Dim,fontSize=14.sp)
-            f.activeSkills.forEach { s ->
-                val lv=f.skills.getValue(s.id)
-                val reason=when {
-                    f.remaining(s)>0 -> "Перезарядка: ${f.remaining(s)} х."
-                    f.hero.has(Effect.SILENCE) -> "Заблоковано мовчанням"
-                    f.hero.mp<s.mp(lv) -> "Недостатньо MP"
-                    !canAct -> "Очікуйте свого ходу"
-                    else -> null
-                }
-                CombatChoice(s.name,skillIconResource(s.id),f.skillText(s,target),"${s.mp(lv)} MP",reason,
-                    canAct && f.canSkill(s),colorFor(s.tier)) { openPanel="";dispatch(s.id) }
-            }
-            val ult=f.ultimate
-            val available=playing && !busy && f.canUltimate()
-            CombatChoice(ult?.name ?: "Пробудження",skillIconResource(ult?.id ?: "awakening"),
-                f.skillText(ult,target),"100 енергії",
-                when { f.energy<100 -> "Енергія ${f.energy}/100"; !available -> "Поки недоступно"; else -> null },
-                available,Gold) { openPanel="";dispatch("ultimate") }
-        }
-        "items" -> CombatSheet("Предмети","Бойові запаси й активні ефекти",closePanel) {
-            f.kit.pet?.let { pet ->
-                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
-                    Pic(pet.art,44)
-                    Text(pet.title+" · "+pet.benefit(f.kit.petRank),color=Gold,fontSize=14.sp)
-                }
-            }
-            f.kit.title?.let { Text(it,color=Gold) }
-            f.kit.potion?.let { Text("${it.title} · ${it.effect}",color=NeonSoft) }
-            if(f.kit.runes.isNotEmpty())Text("Черга рун · "+f.kit.runes.joinToString(" → "){it.short},color=Gold)
-            CombatChoice("Зілля HP",R.drawable.skill_k1,"Відновлює 35% максимального здоров’я","Залишилось: ${f.potions}",
-                when { f.potions<=0 -> "Закінчилося"; f.hero.hp>=f.hero.maxHp -> "Здоров’я повне"; !canAct -> "Очікуйте свого ходу"; else -> null },
-                canAct && f.potions>0 && f.hero.hp<f.hero.maxHp,Health) { openPanel="";dispatch("potion") }
-            CombatChoice("Зілля MP",R.drawable.skill_m9,"Відновлює 40% максимальної мани","Залишилось: ${f.manaPotions}",
-                when { f.manaPotions<=0 -> "Закінчилося"; f.hero.mp>=f.hero.maxMp -> "Мана повна"; !canAct -> "Очікуйте свого ходу"; else -> null },
-                canAct && f.manaPotions>0 && f.hero.mp<f.hero.maxMp,Mana) { openPanel="";dispatch("mana") }
-        }
         "targets" -> CombatSheet("Цілі та стан","Дотик — вибрати, утримання — оглянути",closePanel) {
             Panel {
                 Text("Ваш герой",color=NeonSoft,fontWeight=FontWeight.Bold)
@@ -428,23 +389,6 @@ private fun CombatSheet(title:String,subtitle:String,onClose:()->Unit,content:@C
         }
     }
 }
-@Composable
-private fun CombatChoice(name:String,icon:Int,description:String,cost:String,reason:String?,enabled:Boolean,accent:Color,click:()->Unit) {
-    val shape=RoundedCornerShape(11.dp)
-    Column(Modifier.fillMaxWidth().clip(shape).background(Color(0xFF2B1D3B)).border(1.dp,if(enabled)accent else Color(0xFF564762),shape)
-        .padding(10.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            Pic(icon,46)
-            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                Text(name,color=if(enabled)accent else Color(0xFFD8C9E6),fontSize=15.sp,fontWeight=FontWeight.Bold)
-                Text(description,color=Color(0xFFE1D6EC),fontSize=12.sp)
-            }
-        }
-        FightButton(if(reason!=null)reason else "Застосувати · $cost",enabled,Modifier.fillMaxWidth()) { click() }
-        if(reason!=null) Text(cost,color=Color(0xFFC9B7D9),fontSize=11.sp)
-    }
-}
-
 @Composable
 internal fun ResultScreen(g: Game,r: BattleResult) {
     androidx.activity.compose.BackHandler { g.dismissBattleResult() }
