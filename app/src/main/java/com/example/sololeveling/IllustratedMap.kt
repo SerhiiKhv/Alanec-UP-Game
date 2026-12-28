@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,7 +23,8 @@ internal class MapFrame(val width:Float, availableHeight:Float,val wide:Boolean=
     val height=if(wide)width/2 else maxOf(availableHeight,1.4f*width,400f)
     val artWidth=if(wide)width else maxOf(width,height*941f/1672f)
     val artHeight=if(wide)height else artWidth*1672f/941f
-    val markerWidth=if(wide)minOf(width*.30f,188f) else width*.44f
+    // The cave sits at x = .852. Keep both edges inside the artwork even at minimum width.
+    val markerWidth=if(wide)minOf(width*.29f,188f) else width*.44f
     fun left(x:Float)=((width-markerWidth)/2+(x-.5f)*artWidth).coerceIn(0f,width-markerWidth)
     fun bottom(y:Float)=y*artHeight
 }
