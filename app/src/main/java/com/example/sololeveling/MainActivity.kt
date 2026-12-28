@@ -520,6 +520,10 @@ fun AchScreen(g: Game) {
 @Composable
 fun App(g: Game) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    val world = g.battleWorld
+    val inArena = world.battle?.let { fight ->
+        (tab == 2 && !world.inCity && !fight.inChamber) || (tab == 3 && world.inCity)
+    } == true
     val cityPage = rememberSaveable(tab) { mutableStateOf("") }
     val items = listOf(
         "Герой" to R.drawable.nav_hero,
@@ -533,7 +537,7 @@ fun App(g: Game) {
             Scaffold(
                 containerColor = Color.Transparent,
                 bottomBar = {
-                    if (tab != 3 || cityPage.value != "chronicle" || g.battleWorld.inCity) NavigationBar(containerColor = Color(0xFF0D0518)) {
+                    if (!inArena && (tab != 3 || cityPage.value != "chronicle" || world.inCity)) NavigationBar(containerColor = Color(0xFF0D0518)) {
                         items.forEachIndexed { i, (name, icon) ->
                             NavigationBarItem(
                                 selected = tab == i,

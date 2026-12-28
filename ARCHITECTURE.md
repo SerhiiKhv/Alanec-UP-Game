@@ -19,7 +19,7 @@
 | Мапи, події, розломи й нашестя | AtlasUi, FrontierUi, IllustratedMap, WorldSky, LivingWorld, BattleWorld, Locations, HuntRules | IllustratedMapTest, LivingWorldTest, LocationTest |
 | Глибини підземель, печатки й кімнати | Depths, DepthsUi, AtlasUi, BattleUi, BattleEngine, BattleStorage, Game | DepthsTest |
 | Бій, черга ходів і шкода | BattleUi, BattleEngine, BattleTactics, BattleDamage, BattleDifficulty, CombatMath, EncounterHealth | BattleEngineTest, BattleTacticsTest, DamagePreviewTest, EnemyHealthTest |
-| Арена та ефекти | BattleArenaView, ArenaEffects, ArenaHudLayout, ArenaMesh, BattlePresentation | VisualCombatTest, tools/check.py |
+| Арена та ефекти | BattleArenaView, ArenaEffects, ArenaHudLayout, CinemaUi, CinemaStage, CinemaArt, ArenaMesh, BattlePresentation | VisualCombatTest, tools/CinemaSmoke.java, tools/check.py |
 | Навички, ремесло, пробудження | SkillTree, BattleSkills, SkillIcons, Mastery, MasteryUi, Loot, Locations | MasteryTest, LocationTest |
 | Хроніки героя, діалоги, Перший міст і журнал | TwoShores, Chronicle, StoryArt, ChronicleUi, CapitalUi, DistrictUi, Game, BattleStorage | ChronicleTest, StoryTestModeTest |
 | Столиця, магазини, бібліотека, Колізей | CapitalUi, CapitalMap, CapitalPlan, DistrictUi, District, DistrictCodec, Bestiary, MarketUi, MarketStock | CapitalPlanTest, DistrictTest |
@@ -39,3 +39,7 @@
 ## Збирання та пошук
 
 [Gradle модуля](app/build.gradle.kts) додає ресурси з [art](art/README.md) під час preBuild. [Інструкції до збірки](README.md) містять команди для окремого тесту й усіх перевірок. Для швидкого пошуку в Git можна виконати `git grep -n 'fun syncWill' -- app/src/main`. Згенеровані класи, кеші й картинки в app/build не редагуються.
+
+## Горизонтальна арена
+
+FightScreen зберігає одну чергу команд під час зміни розмірів вікна. FightOrientation на час бою керує орієнтацією та системними панелями. MainActivity приймає зміну розмірів без перезапуску. CinemaBattle відображає горизонтальне керування, якщо є щонайменше 490 × 232 dp. Дотики й анімації обох режимів обробляє BattleArenaView. CinemaStage задає розміщення ворогів, CinemaArt читає з drawable-nodpi героя 1200 × 800 і пару ворогів 1200 × 600. Крупний план спільний для всіх комплектів, загальний план використовує вибраний образ. При зміні геометрії атласу онови прямокутники CinemaArt.

@@ -43,10 +43,17 @@ public final class BattleArenaView extends View {
     private static final class Rendered {
         Actor actor;
         Spot spot;
+        int lane;
+        CinemaStage stage;
+        float recoil, swing;
         int frame,previousFrame; float mix;
         float hpX,hpY,footY,feet,height,z,opacity,light;
         float torso(){return feet-height*.54f;}
     }
+    private final CinemaArt cinemaArt=new CinemaArt();
+    private boolean cinema,shoulder;
+    private float foreground;
+    public void setCinema(boolean wide,boolean close){cinema=wide;shoulder=close;}
     private final ArenaArt art=new ArenaArt();
     private final ArenaEffects fx=new ArenaEffects();
     private final List<Rendered> renders=new ArrayList<>();
@@ -60,10 +67,14 @@ public final class BattleArenaView extends View {
         renders.clear();byId.clear();idleHud=null;
         int count=0,index=0;
         for(Actor a:list)if(a.hp>0&&!a.id.equals("hero"))count++;
+        boolean tankFirst=count==2 && list.stream().anyMatch(a->a.hp>0&&a.role.equals("TANK"))
+            && list.stream().anyMatch(a->a.hp>0&&a.role.equals("GRUNT"));
+        if(cinema)cinemaArt.prepare(getResources(),list.stream().anyMatch(a->cutout(a)));
         for(Actor a:list){
             if(a.hp<=0)continue;
             Rendered r=new Rendered();r.actor=a;
             boolean hero="hero".equals(a.id);
+            r.lane=hero?-1:tankFirst?(a.role.equals("TANK")?0:1):index;
             r.spot=ArenaMotion.place(hero,"BOSS".equals(a.role),hero?0:index++,count);
             renders.add(r);byId.put(a.id,r);
         }
@@ -166,6 +177,45 @@ public final class BattleArenaView extends View {
         if(!hero)r.feet-=cam.unit*.018f*(float)Math.sin(phase);
     }
 
+    private static boolean cutout(Actor a){
+        return a.role.equals("GRUNT") || a.role.equals("TANK");
+    }
+    private void stage(Rendered r,float w,float h,float p){
+        boolean hero=r.lane<0;
+        boolean source=cue!=null && cue.source.equals(r.actor.id);
+        boolean melee=source && cue.kind.equals("MELEE");
+        float dash=melee?ArenaMotion.advance(p):0;
+        float x=hero?w*.235f:r.stage.x;
+        float ground=hero?h*.69f:r.stage.ground;
+        float height=hero?h*.46f:r.stage.height;
+        r.recoil=cue!=null && cue.afterHp.getOrDefault(r.actor.id,r.actor.hp)<r.actor.hp
+                ?ArenaMotion.recoil(p):0;
+        r.swing=melee?ArenaMotion.arc((p-.23f)/.42f):0;
+        r.z=hero?3:r.stage.z;
+        if(melee && !cue.targets.isEmpty()){
+            Rendered victim=byId.get(cue.targets.get(0));
+            if(victim!=null){
+                float end=hero?victim.stage.x-height*.52f:w*.32f+height*.25f;
+                x=lerp(x,end,dash);
+                ground=lerp(ground,hero?victim.stage.ground:h*.69f,dash);
+                if(!hero)height*=1+.31f*dash;
+                r.z+=2;
+            }
+        }
+        float lift=melee?.07f*ArenaMotion.arc((p-.10f)/.31f):0;
+        if(source && cue.kind.equals("ULTIMATE"))lift=.095f*ArenaMotion.arc(p);
+        if(hero){
+            x=lerp(x,w*.265f,foreground);
+            height=lerp(height,h*.69f,foreground);
+            ground=lerp(ground,h*.81f,foreground);
+        }
+        r.height=height;
+        r.hpX=x+height*(hero?-.105f:.105f)*r.recoil;
+        r.footY=ground;
+        r.feet=ground-h*lift-(1-r.opacity)*height*.24f;
+        r.hpY=r.feet-height;
+    }
+
     private static final Comparator<Rendered> BACK_TO_FRONT=Comparator.comparingDouble(r->r.z);
     @Override protected void onDraw(Canvas c){
         super.onDraw(c);if(renders.isEmpty())return;
@@ -175,7 +225,16 @@ public final class BattleArenaView extends View {
         float progress=cue==null?0:clamp((now-began)/(float)Math.max(1,cue.length));
         ArenaMesh.Camera cam=new ArenaMesh.Camera(w,h,48*density);
         hitBoxes.clear();labelHitBoxes.clear();
-        for(Rendered r:renders)update(r,cam,dt,progress);
+        foreground=cinema && shoulder?CinemaStage.closeUp(cue==null?"":cue.kind,
+                cue!=null && "hero".equals(cue.source),progress):0;
+        if(cinema && (idleWidth!=w || idleHeight!=h || idleHud==null)){
+            for(Rendered r:renders)if(r.lane>=0)
+                r.stage=new CinemaStage(w,h,density,r.lane,renders.size()-1,r.actor.role);
+        }
+        for(Rendered r:renders){
+            update(r,cam,dt,progress);
+            if(cinema)stage(r,w,h,progress);
+        }
         renders.sort(BACK_TO_FRONT);
         int save=c.save();
         if(cue!=null && shakeEnabled && (cue.heavy || cue.finisher || !cue.crits.isEmpty())){
@@ -183,26 +242,38 @@ public final class BattleArenaView extends View {
             float kick=(cue.heavy?3f:2f)*density*(1-q)*(1-q);
             c.translate(kick*(float)Math.sin(q*16),kick*.58f*(float)Math.sin(q*25));
         }
+        if(cinema && shakeEnabled && cue!=null && (cue.finisher||cue.kind.equals("ULTIMATE"))){
+            float zoom=1+.095f*ArenaMotion.advance(progress);
+            c.translate(w*.52f*(1-zoom),h*.48f*(1-zoom));
+            c.scale(zoom,zoom);
+        }
         fx.environment(c,w,h,dt,ambience,density);
         for(Rendered r:renders){
             Actor a=r.actor;
             boolean chosen=a.id.equals(selected);
             int accent=chosen?0xffffca69:(a.aura!=0?a.aura:ArenaMotion.tint(a.role));
-            fx.contact(c,r.hpX,r.footY,r.height,accent,chosen||a.id.equals(current),r.opacity,dt);
+            fx.contact(c,r.hpX,r.footY,r.height,accent,chosen||a.id.equals(current),r.opacity*(r.lane<0?1-foreground:1),dt);
             if(a.radiance!=0)fx.crown(c,r.hpX,r.feet,r.height,dt,a.radiance,r.opacity);
         }
         for(Rendered r:renders){
             Actor a=r.actor;
             boolean source=cue!=null&&a.id.equals(cue.source);
             int dir="hero".equals(a.id)?1:-1;
-            // Short exposure trail on the forward stroke, never during idle or recovery.
-            if(source&&"MELEE".equals(cue.kind)&&progress>.20f&&progress<.46f){
-                float e=ArenaMotion.arc((progress-.20f)/.26f);
-                for(int j=2;j>=1;j--)art.draw(c,a.artwork,r.frame,r.hpX-j*dir*r.height*.14f*e,r.feet,
-                    r.height,(.28f-j*.09f)*e,.35f);
+            if(cinema && cutout(a)){
+                cinemaArt.enemy(c,a.role.equals("TANK"),r.hpX,r.feet,r.height,r.opacity,r.light,
+                        dt+r.lane,r.swing,r.recoil);
+            }else{
+                float alpha=r.opacity*(r.lane<0?1-foreground:1);
+                if(source&&"MELEE".equals(cue.kind)&&progress>.20f&&progress<.46f){
+                    float e=ArenaMotion.arc((progress-.20f)/.26f);
+                    for(int j=2;j>=1;j--)art.draw(c,a.artwork,r.frame,r.hpX-j*dir*r.height*.14f*e,r.feet,
+                        r.height,(.28f-j*.09f)*e,.35f);
+                }
+                if(r.mix<1)art.draw(c,a.artwork,r.previousFrame,r.hpX,r.feet,r.height,alpha*(1-r.mix),r.light);
+                art.draw(c,a.artwork,r.frame,r.hpX,r.feet,r.height,alpha*r.mix,r.light);
+                if(r.lane<0 && foreground>0)
+                    cinemaArt.foreground(c,w,h,dt,r.opacity*foreground,r.light,r.recoil,renders.size()-1);
             }
-            if(r.mix<1)art.draw(c,a.artwork,r.previousFrame,r.hpX,r.feet,r.height,r.opacity*(1-r.mix),r.light);
-            art.draw(c,a.artwork,r.frame,r.hpX,r.feet,r.height,r.opacity*r.mix,r.light);
             if(a.warning>=0 && (cue==null || progress<ArenaMotion.IMPACT || !cue.interrupted.contains(a.id)) && !source)
                 fx.sigil(c,r.hpX,r.torso(),r.height*.155f,dt*(a.warning==1?2f:1f),a.weakTint,r.opacity*(.83f+.16f*(float)Math.sin(dt*5)));
             if(r.frame==ArenaMotion.READY && r.opacity==1){
@@ -223,6 +294,11 @@ public final class BattleArenaView extends View {
             for(Rendered r:renders){
                 Actor a=r.actor;
                 boolean hero=a.id.equals("hero");
+                if(cinema){
+                    if(!hero)anchors.add(new ArenaHudLayout.Anchor(a.id,r.stage.x,
+                        r.stage.ground-r.stage.height,r.stage.nameWidth,29*density));
+                    continue;
+                }
                 float barW=(hero?102:opponents>=4?61:opponents==3?66:76)*density;
                 float panelH=(a.maxMp>0?44:29)*density;
                 float anchorY=r.hpY;
@@ -234,7 +310,7 @@ public final class BattleArenaView extends View {
             if(cue==null){idleHud=hud;idleWidth=w;idleHeight=h;}
         }
         // Connect offset labels with their actor before drawing the actual bars.
-        for(Rendered r:renders){
+        if(!cinema)for(Rendered r:renders){
             ArenaHudLayout.Box b=hud.get(r.actor.id);if(b==null)continue;
             if(Math.abs(b.centerX()-r.hpX)>8*density || Math.abs(b.bottom-r.hpY)>9*density){
                 stroke(r.actor.id.equals(selected)?0xeaffd98d:0xd6e5d2ae,1.05f*density);
@@ -244,15 +320,15 @@ public final class BattleArenaView extends View {
         }
         // Damage floats over the bodies, never in the resource bars.
         for(Rendered r:renders){
-            Actor a=r.actor;ArenaHudLayout.Box b=hud.get(a.id);if(b==null)continue;
-            if(!a.id.equals("hero")&&a.hp>0){
+            Actor a=r.actor;ArenaHudLayout.Box b=hud.get(a.id);
+            if(b!=null&&!a.id.equals("hero")&&a.hp>0){
                 hitBoxes.put(a.id,new RectF(r.hpX-Math.max(23*density,r.height*.36f),Math.min(r.hpY,r.footY),r.hpX+Math.max(23*density,r.height*.36f),r.footY+14*density));
                 labelHitBoxes.put(a.id,new RectF(b.left,b.top,b.right,b.bottom));
             }
             if(cue!=null&&progress>=ArenaMotion.IMPACT&&cue.afterHp.containsKey(a.id)){
                 int delta=cue.afterHp.get(a.id)-a.hp;
                 float rise=smooth((progress-.43f)/.57f)*25*density;
-                float damageY=Math.max(r.hpY+12*density,r.footY-18*density-rise);
+                float damageY=cinema?r.torso()+r.height*.12f-rise:Math.max(r.hpY+12*density,r.footY-18*density-rise);
                 boolean critical=cue.crits.contains(a.id);
                 int absorbed=Math.max(0,a.shield-cue.afterShield.getOrDefault(a.id,a.shield));
                 String label=cue.interrupted.contains(a.id)?"ЗІРВАНО":cue.broken.contains(a.id)?"ПРОБИТТЯ":
@@ -277,10 +353,16 @@ public final class BattleArenaView extends View {
                 if(progress>=ArenaMotion.IMPACT&&cue.afterHp.containsKey(a.id))hp=cue.afterHp.get(a.id);
                 if(progress>.24f&&cue.afterMp.containsKey(a.id))mp=cue.afterMp.get(a.id);
             }
-            fill(0xee120e1b);c.drawRoundRect(b.left,b.top,b.right,b.bottom,5*density,5*density,paint);
+            if(cinema && chosen){
+                float x=b.centerX(),y=b.top-3*density;
+                stroke(0xffffd37f,2*density);
+                c.drawLine(x-5*density,y-4*density,x,y,paint);
+                c.drawLine(x+5*density,y-4*density,x,y,paint);
+            }
+            fill(cinema?0xb0170e1c:0xee120e1b);c.drawRoundRect(b.left,b.top,b.right,b.bottom,5*density,5*density,paint);
             stroke(a.warning>=0?0xffff7b57:chosen?0xfff4cc85:0xff947e71,chosen?1.5f*density:.8f*density);
             c.drawRoundRect(b.left,b.top,b.right,b.bottom,5*density,5*density,paint);
-            fittedText(c,hero?"ВИ":a.warning>=0?"! "+a.label+" · "+a.warning:a.label,b.centerX(),b.top+6.8f*density,9.6f*density,b.right-b.left-5*density,chosen?0xffffe19f:0xfff8f2ff);
+            fittedText(c,hero?"ВИ":a.warning>=0?"! "+a.label+" · "+a.warning:a.label,b.centerX(),b.top+6.8f*density,(cinema?11f:9.6f)*density,b.right-b.left-5*density,chosen?0xffffe19f:0xfff8f2ff);
             float left=b.left+2*density,right=b.right-2*density;
             resourceBar(c,left,b.top+12*density,right,b.top+26*density,hp,a.maxHp,hero?"HP ":"",hero?0xff277b50:0xff9e3c55);
             if(a.maxMp>0)resourceBar(c,left,b.top+27*density,right,b.top+41*density,mp,a.maxMp,"MP ",0xff345fa9);

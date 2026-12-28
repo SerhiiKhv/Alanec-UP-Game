@@ -139,6 +139,7 @@ internal fun CombatLevelPanel(g: Game) {
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun FightScreen(g: Game,f: Fight) {
+    FightOrientation()
     val skin=f.kit.cosmetic ?: (f.kit.outfit ?: g.gear.items).activeLook()
     var selected by remember(f.rift.id) { mutableStateOf("") }
     var inspected by remember(f.rift.id) { mutableStateOf("") }
@@ -181,83 +182,91 @@ internal fun FightScreen(g: Game,f: Fight) {
     }
     val selectedEnemy=f.foes.firstOrNull { it.id==target && it.alive }
     val closePanel = { openPanel="" }
-    Column(Modifier.fillMaxSize().padding(horizontal=8.dp,vertical=5.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Glow(f.depths?.let { if(f.wave==1) it.path.title else it.path.gate } ?: if(f.rift.onBridge)"Перший міст" else if(f.rift.vault)VAULT else if(f.rift.colRound>0)"Колізей · ${f.rift.colRound}/3" else f.rift.incident?.title ?: f.rift.trial?.title ?: f.rift.type.label,18)
-                Text(if(f.depths!=null) "Хід героя ${f.heroTurns} · Кімната ${f.depths.step(f.wave)}/4" else "Хід героя ${f.heroTurns} · Хвиля ${f.wave}/${f.rift.waves}",color=Dim,fontSize=11.sp)
-            }
-            FightButton("Відступ",!busy,tone=Color(0xFF8D3450)) { askRetreat=true }
-        }
-        // Compact, independent turn strip. Only the strip scrolls horizontally.
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(Color(0xFF1B1228))
-            .border(1.dp,Color(0xFF876847),RoundedCornerShape(9.dp)).padding(4.dp),
-            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-            Text("ХІД",color=Dim,fontSize=10.sp,fontWeight=FontWeight.Bold)
-            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                BattleEngine.queue(f).forEachIndexed { i,u ->
-                    val shape=RoundedCornerShape(6.dp)
-                    Column(Modifier.width(49.dp).clip(shape).background(if(i==0)Color(0xFF543752) else Color(0xFF262032))
-                        .border(1.dp,if(i==0)Gold else Color(0xFF483653),shape).padding(vertical=2.dp,horizontal=2.dp),
-                        horizontalAlignment=Alignment.CenterHorizontally) {
-                        Pic(if(u.id=="hero") skin.face else iconFor(u),31)
-                        Text(if(u.id=="hero")"Ви" else fighterLabel(u),color=if(i==0)Gold else Color(0xFFD5C6E5),
-                            fontSize=9.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if(maxWidth>=490.dp && maxWidth>maxHeight && maxHeight>=232.dp) {
+            CinemaBattle(f,skin,target,pending?.cue,playing,canAct,
+                choose={ selected=it },inspect={ inspected=it },panel={ openPanel=it },
+                retreat={ askRetreat=true },dispatch=::dispatch)
+        } else {
+            Column(Modifier.fillMaxSize().padding(horizontal=8.dp,vertical=5.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Glow(f.depths?.let { if(f.wave==1) it.path.title else it.path.gate } ?: if(f.rift.onBridge)"Перший міст" else if(f.rift.vault)VAULT else if(f.rift.colRound>0)"Колізей · ${f.rift.colRound}/3" else f.rift.incident?.title ?: f.rift.trial?.title ?: f.rift.type.label,18)
+                        Text(if(f.depths!=null) "Хід героя ${f.heroTurns} · Кімната ${f.depths.step(f.wave)}/4" else "Хід героя ${f.heroTurns} · Хвиля ${f.wave}/${f.rift.waves}",color=Dim,fontSize=11.sp)
+                    }
+                    FightButton("Відступ",!busy,tone=Color(0xFF8D3450)) { askRetreat=true }
+                }
+                // Compact, independent turn strip. Only the strip scrolls horizontally.
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(Color(0xFF1B1228))
+                    .border(1.dp,Color(0xFF876847),RoundedCornerShape(9.dp)).padding(4.dp),
+                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                    Text("ХІД",color=Dim,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                    Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                        BattleEngine.queue(f).forEachIndexed { i,u ->
+                            val shape=RoundedCornerShape(6.dp)
+                            Column(Modifier.width(49.dp).clip(shape).background(if(i==0)Color(0xFF543752) else Color(0xFF262032))
+                                .border(1.dp,if(i==0)Gold else Color(0xFF483653),shape).padding(vertical=2.dp,horizontal=2.dp),
+                                horizontalAlignment=Alignment.CenterHorizontally) {
+                                Pic(if(u.id=="hero") skin.face else iconFor(u),31)
+                                Text(if(u.id=="hero")"Ви" else fighterLabel(u),color=if(i==0)Gold else Color(0xFFD5C6E5),
+                                    fontSize=9.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                            }
+                        }
                     }
                 }
-            }
-        }
-        val sceneShape=RoundedCornerShape(12.dp)
-        Box(Modifier.fillMaxWidth().weight(1f).clip(sceneShape).border(1.dp,Color(0xFFAD8A60),sceneShape)) {
-            Image(painterResource(if(f.rift.onBridge)R.drawable.chronicle_bridge else if(f.rift.type==RiftType.TRAINING)R.drawable.district_coliseum else f.rift.trial?.trail?.scene ?: if(f.rift.type==RiftType.INVASION || f.rift.incident!=null) f.rift.region.scenery else battleStage(f.rift.type,f.wave)),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color(0x310B0718),Color(0x0C0B0718),Color(0x3D0B0718)))))
-            AndroidView(factory={ BattleArenaView(it) },modifier=Modifier.matchParentSize(),update={ view ->
-                view.setAmbience(if(f.rift.type==RiftType.INVASION || f.rift.incident!=null) f.rift.region.light else stageTint(f.rift.type,f.wave))
-                view.shakeEnabled=android.animation.ValueAnimator.areAnimatorsEnabled()
-                view.setTargetListener { id -> if(!busy) selected=id }
-                view.setInspectListener { id -> if(!busy) inspected=id }
-                view.setScene(arenaActors(f,skin),target,f.current,pending?.cue,playing)
-            })
-        }
-        // Persistent action dock: no vertical scrolling and no duplicate resource bars.
-        val dockShape=RoundedCornerShape(11.dp)
-        Column(Modifier.fillMaxWidth().clip(dockShape).background(Color(0xFF21152E))
-            .border(1.dp,Color(0xFF694A91),dockShape).padding(6.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-                if(threat!=null && !busy) {
-                    val urgent=threat.charge<=1
-                    val accent=if(urgent)Color(0xFFFFAF96) else Gold
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(7.dp)).background(Color(0xFF411D36))
-                        .clickable(role=Role.Button,onClickLabel="Вибрати й оглянути загрозу"){selected=threat.id;inspected=threat.id}
-                        .padding(horizontal=6.dp,vertical=4.dp)){
-                        val turns=when(threat.charge){2->"2 ходи";1->"1 хід";else->"Зараз"}
-                        Text("$turns · ${threat.castTitle}",color=accent,fontSize=12.sp,lineHeight=15.sp,fontWeight=FontWeight.Bold)
-                        Text("Шкода ${f.castRange(threat).damageText()} · Щит ${threat.shield}\nСлабке місце · ${threat.weakPoint?.label}",
-                            color=Color.White,fontSize=11.sp,lineHeight=14.sp)
-                    }
-                } else Column(Modifier.weight(1f)) {
-                    Text(if(busy) pending?.cue?.title ?: "ДІЯ" else if(f.heroTurn) "ВАШ ХІД" else "ХІД ВОРОГА",
-                        color=if(f.heroTurn)NeonSoft else Color(0xFFFFA9AE),fontSize=13.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                    Text(selectedEnemy?.let { listOfNotNull(if(it.phase>0)it.phaseName else fighterLabel(it),
-                        if(it.has(Effect.BREACH))"Пробиття · ${it.statuses.first { s->s.effect==Effect.BREACH }.turns}" else if(it.shield>0)"Щит ${it.shield}" else BattleEngine.intent(it,f),it.mark?.label).joinToString(" · ") } ?: "Немає цілі",
-                        color=Color(0xFFE4D4F1),fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                val sceneShape=RoundedCornerShape(12.dp)
+                Box(Modifier.fillMaxWidth().weight(1f).clip(sceneShape).border(1.dp,Color(0xFFAD8A60),sceneShape)) {
+                    Image(painterResource(if(f.rift.onBridge)R.drawable.chronicle_bridge else if(f.rift.type==RiftType.TRAINING)R.drawable.district_coliseum else f.rift.trial?.trail?.scene ?: if(f.rift.type==RiftType.INVASION || f.rift.incident!=null) f.rift.region.scenery else battleStage(f.rift.type,f.wave)),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
+                    Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color(0x310B0718),Color(0x0C0B0718),Color(0x3D0B0718)))))
+                    AndroidView(factory={ BattleArenaView(it) },modifier=Modifier.matchParentSize(),update={ view ->
+                        view.setAmbience(if(f.rift.type==RiftType.INVASION || f.rift.incident!=null) f.rift.region.light else stageTint(f.rift.type,f.wave))
+                        view.shakeEnabled=android.animation.ValueAnimator.areAnimatorsEnabled()
+                        view.setTargetListener { id -> if(!busy) selected=id }
+                        view.setInspectListener { id -> if(!busy) inspected=id }
+                        view.setScene(arenaActors(f,skin),target,f.current,pending?.cue,playing)
+                    })
                 }
-                CombatMiniButton("Цілі",Modifier.widthIn(min=51.dp)) { openPanel="targets" }
-                CombatMiniButton("Журнал") { openPanel="log" }
-            }
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-                CombatActionTile(if(selectedEnemy?.finishable==true)"Добити" else if(f.basicType==DamageType.PHYSICAL)"Атака" else f.basicType.short,R.drawable.skill_w1,canAct,Modifier.weight(1f),if(selectedEnemy?.finishable==true)Color(0xFF98441B) else Color(0xFF91374D),
-                    selectedEnemy?.let { f.damageRange(it,null).damageText() }) { dispatch("attack") }
-                CombatActionTile("Захист",R.drawable.skill_g1,canAct,Modifier.weight(1f),Color(0xFF315B94),
-                    if(threat?.charge==1)"↓ "+f.castRange(threat,guard=true).damageText() else null) { dispatch("defend") }
-                CombatActionTile("Навички",R.drawable.skill_m3,canAct,Modifier.weight(1f),Color(0xFF6730A2)) { openPanel="skills" }
-                CombatActionTile("Предмети",R.drawable.ic_bag,canAct,Modifier.weight(1f),Color(0xFF25695E)) { openPanel="items" }
-            }
-            UltimateAction(f,selectedEnemy,!busy && playing && f.canUltimate()) { dispatch("ultimate") }
-            if(f.hero.shield>0 || f.hero.statuses.isNotEmpty()) {
-                Text((listOfNotNull(if(f.hero.shield>0)"Щит: ${f.hero.shield}" else null)+
-                    f.hero.statuses.map { "${it.effect.label} ${it.turns}" }).joinToString(" · "),
-                    Modifier.fillMaxWidth().clickable { openPanel="targets" },color=NeonSoft,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                // Persistent action dock: no vertical scrolling and no duplicate resource bars.
+                val dockShape=RoundedCornerShape(11.dp)
+                Column(Modifier.fillMaxWidth().clip(dockShape).background(Color(0xFF21152E))
+                    .border(1.dp,Color(0xFF694A91),dockShape).padding(6.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                        if(threat!=null && !busy) {
+                            val urgent=threat.charge<=1
+                            val accent=if(urgent)Color(0xFFFFAF96) else Gold
+                            Column(Modifier.weight(1f).clip(RoundedCornerShape(7.dp)).background(Color(0xFF411D36))
+                                .clickable(role=Role.Button,onClickLabel="Вибрати й оглянути загрозу"){selected=threat.id;inspected=threat.id}
+                                .padding(horizontal=6.dp,vertical=4.dp)){
+                                val turns=when(threat.charge){2->"2 ходи";1->"1 хід";else->"Зараз"}
+                                Text("$turns · ${threat.castTitle}",color=accent,fontSize=12.sp,lineHeight=15.sp,fontWeight=FontWeight.Bold)
+                                Text("Шкода ${f.castRange(threat).damageText()} · Щит ${threat.shield}\nСлабке місце · ${threat.weakPoint?.label}",
+                                    color=Color.White,fontSize=11.sp,lineHeight=14.sp)
+                            }
+                        } else Column(Modifier.weight(1f)) {
+                            Text(if(busy) pending?.cue?.title ?: "ДІЯ" else if(f.heroTurn) "ВАШ ХІД" else "ХІД ВОРОГА",
+                                color=if(f.heroTurn)NeonSoft else Color(0xFFFFA9AE),fontSize=13.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                            Text(selectedEnemy?.let { listOfNotNull(if(it.phase>0)it.phaseName else fighterLabel(it),
+                                if(it.has(Effect.BREACH))"Пробиття · ${it.statuses.first { s->s.effect==Effect.BREACH }.turns}" else if(it.shield>0)"Щит ${it.shield}" else BattleEngine.intent(it,f),it.mark?.label).joinToString(" · ") } ?: "Немає цілі",
+                                color=Color(0xFFE4D4F1),fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                        }
+                        CombatMiniButton("Цілі",Modifier.widthIn(min=51.dp)) { openPanel="targets" }
+                        CombatMiniButton("Журнал") { openPanel="log" }
+                    }
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                        CombatActionTile(if(selectedEnemy?.finishable==true)"Добити" else if(f.basicType==DamageType.PHYSICAL)"Атака" else f.basicType.short,R.drawable.skill_w1,canAct,Modifier.weight(1f),if(selectedEnemy?.finishable==true)Color(0xFF98441B) else Color(0xFF91374D),
+                            selectedEnemy?.let { f.damageRange(it,null).damageText() }) { dispatch("attack") }
+                        CombatActionTile("Захист",R.drawable.skill_g1,canAct,Modifier.weight(1f),Color(0xFF315B94),
+                            if(threat?.charge==1)"↓ "+f.castRange(threat,guard=true).damageText() else null) { dispatch("defend") }
+                        CombatActionTile("Навички",R.drawable.skill_m3,canAct,Modifier.weight(1f),Color(0xFF6730A2)) { openPanel="skills" }
+                        CombatActionTile("Предмети",R.drawable.ic_bag,canAct,Modifier.weight(1f),Color(0xFF25695E)) { openPanel="items" }
+                    }
+                    UltimateAction(f,selectedEnemy,!busy && playing && f.canUltimate()) { dispatch("ultimate") }
+                    if(f.hero.shield>0 || f.hero.statuses.isNotEmpty()) {
+                        Text((listOfNotNull(if(f.hero.shield>0)"Щит: ${f.hero.shield}" else null)+
+                            f.hero.statuses.map { "${it.effect.label} ${it.turns}" }).joinToString(" · "),
+                            Modifier.fillMaxWidth().clickable { openPanel="targets" },color=NeonSoft,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                    }
+                }
             }
         }
     }
