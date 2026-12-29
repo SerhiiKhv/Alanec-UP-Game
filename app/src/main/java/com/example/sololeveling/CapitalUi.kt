@@ -142,7 +142,7 @@ private fun GreatHall(e:Estate,open:(String)->Unit,back:()->Unit,upgrade:()->Uni
 private fun RenovationDialog(next:HomeTier,gold:Int,dismiss:()->Unit,confirm:()->Unit) {
     val balance=gold-next.price
     fun coins(n:Int)=n.toString().reversed().chunked(3).joinToString(" ").reversed()
-    AlertDialog(onDismissRequest=dismiss,containerColor=dusk,
+    GameAlertDialog(onDismissRequest=dismiss,containerColor=dusk,
         title={ Glow("Рівень ${next.level} · ${next.title}",18) },
         text={
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),

@@ -52,7 +52,7 @@ internal fun SessionBar(g:Game,onReport:(Long)->Unit) {
         Spacer(Modifier.height(6.dp))
         LifeButton(if(rows.isEmpty())"Скасувати тренування" else "Завершити тренування",Modifier.fillMaxWidth()){confirm=true}
     }
-    if(confirm)AlertDialog(onDismissRequest={confirm=false},containerColor=Bg2,
+    if(confirm)GameAlertDialog(onDismissRequest={confirm=false},containerColor=Bg2,
         title={Text(if(rows.isEmpty())"Скасувати тренування?" else "Завершити тренування?")},
         text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
             if(rows.isEmpty())LifeCaption("Підходів ще немає. Звіт не створиться.")
@@ -187,7 +187,7 @@ internal fun ProgramList(g:Game,edit:(Long)->Unit,home:()->Unit){
         }
     }
     plans.find { it.id==remove }?.let { p->
-        AlertDialog(onDismissRequest={remove=0},containerColor=Bg2,title={Text("Видалити «${p.name}»?")},
+        GameAlertDialog(onDismissRequest={remove=0},containerColor=Bg2,title={Text("Видалити «${p.name}»?")},
             text={LifeCaption("Записи підходів і звіти збережуться.")},
             confirmButton={TextButton({g.changeLife(day,l.copy(book=l.book.copy(plans=plans-p)));remove=0}){Text("Видалити",color=Gold)}},
             dismissButton={TextButton({remove=0}){Text("Скасувати",color=MintLife)}})
@@ -254,7 +254,7 @@ internal fun ProgramEditor(g:Game,id:Long,back:()->Unit) {
             }
         }
     }
-    if(picker)AlertDialog(onDismissRequest={picker=false},containerColor=Bg2,title={Text("Обери вправу")},
+    if(picker)GameAlertDialog(onDismissRequest={picker=false},containerColor=Bg2,title={Text("Обери вправу")},
         text={LazyColumn(Modifier.heightIn(max=400.dp)){
             for(group in ExerciseEquipment.values()){
                 val rows=(strPool+endPool).filter { it.equipment==group && it.key !in g.disabled && moves.none { m->m.key==it.key } }
@@ -273,7 +273,7 @@ internal fun ProgramEditor(g:Game,id:Long,back:()->Unit) {
         var sets by rememberSaveable(editing){mutableStateOf((previous?.sets ?: 3).toString())}
         var amount by rememberSaveable(editing){mutableStateOf(previous?.amount?.toString().orEmpty())}
         val goal=MoveGoal(editing,sets.toIntOrNull() ?: 0,amount.toIntOrNull() ?: 0)
-        AlertDialog(onDismissRequest={editing=""},containerColor=Bg2,title={Text(e.moveName,fontSize=18.sp)},
+        GameAlertDialog(onDismissRequest={editing=""},containerColor=Bg2,title={Text(e.moveName,fontSize=18.sp)},
             text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
                 LifeCaption("Ціль на один підхід ${e.side}",MintLife)
                 Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){

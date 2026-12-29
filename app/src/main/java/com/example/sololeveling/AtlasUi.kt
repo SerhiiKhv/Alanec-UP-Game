@@ -82,7 +82,7 @@ internal fun AtlasMap(g:Game, events:List<Rift>, open:(String)->Unit) {
         }) {
             air.cycle.event?.let { event ->
                 MapSpot(.50f,.698f,event.title,event.effect,"Подробиці події",{ info=true },accent=Gold,compact=true)
-                if(info)androidx.compose.material3.AlertDialog(onDismissRequest={info=false},
+                if(info)GameAlertDialog(onDismissRequest={info=false},
                     title={Text(event.title)},text={Text(event.effect)},confirmButton={TextButton(onClick={info=false}){Text("Закрити")}})
             }
             Region.values().forEach { zone ->

@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
@@ -162,7 +161,7 @@ internal fun DepthRooms(g: Game, f: Fight) {
     }
     if (confirm.isNotEmpty()) {
         val leave = confirm=="retreat"
-        AlertDialog(onDismissRequest={confirm=""},containerColor=ink,
+        GameAlertDialog(onDismissRequest={confirm=""},containerColor=ink,
             title={ Text(if (leave) "Відступити?" else "Обійти печатку?",color=Gold) },
             text={ Inscription(if (leave) "Ти втратиш одну спробу й здобич цього походу."
                 else "До кінця походу повернутися до загадки й отримати щит уже не вдасться.") },

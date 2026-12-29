@@ -26,10 +26,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
-import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.time.temporal.TemporalAdjusters
 
 private data class Merchant(
     val shop: String, val person: String, val art: Int, val accent: Color,
@@ -112,7 +110,7 @@ private val subtext = Color(0xFFD4C9DE)
 private val shopInk = Color(0xFF141120)
 private val marketDate = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 private fun restock(day: LocalDate, weekly: Boolean) =
-    (if(weekly) day.with(TemporalAdjusters.next(DayOfWeek.MONDAY)) else day.plusDays(1)).format(marketDate) + " · 00:00"
+    restockDate(day,weekly).format(marketDate) + " · 00:00"
 
 @Composable
 internal fun ShopTab(g:Game,vendor:Int,back:()->Unit,workshop:()->Unit) {
@@ -121,9 +119,7 @@ internal fun ShopTab(g:Game,vendor:Int,back:()->Unit,workshop:()->Unit) {
     val caravan=vendor==4
     val m=merchants.getOrNull(vendor)
     val date=LocalDate.parse(g.day)
-    val stock=remember(g,g.day,g.level,air.cycle,vendor){g.shopOffersNow(now).filter{it.vendor==vendor}}
-    var weekly by rememberSaveable(vendor,g.day){mutableStateOf(stock.none{it.tier<2})}
-    val display=stock.filter { caravan || (it.tier>=2)==weekly }
+    val stock=remember(g,g.day,g.level,air.cycle,vendor){counterOffers(g.shopOffersNow(now),vendor)}
     var polish by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(g){while(true){g.refreshMarketDay();delay(15_000L)}}
     if(m==null && (!caravan || air.cycle.event!=Omen.CARAVAN)){
@@ -139,40 +135,48 @@ internal fun ShopTab(g:Game,vendor:Int,back:()->Unit,workshop:()->Unit) {
             contentScale=ContentScale.Crop,alignment=Alignment.BottomCenter)
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
             0f to shopInk.copy(.56f),.23f to Color.Transparent,.82f to Color.Transparent,1f to shopInk.copy(.65f))))
-        SceneTitle(m?.person ?: "Караван",back) {
-            Box(Modifier.widthIn(max=128.dp).folio().padding(6.dp)){Wallet(g)}
-            Marker("Майстерня",null,workshop)
+        val stacked=w.value/androidx.compose.ui.platform.LocalDensity.current.fontScale<715f
+        // The middle third is independent of the seller's name and the wallet balance.
+        Row(Modifier.fillMaxWidth().padding(horizontal=8.dp,vertical=3.dp),verticalAlignment=Alignment.Top){
+            Box(Modifier.weight(1f),contentAlignment=Alignment.TopStart){
+                Marker("‹  "+(m?.person ?: "Караван"),action=back)
+            }
+            Column(Modifier.weight(1f).padding(horizontal=3.dp,vertical=3.dp)
+                .background(shopInk.copy(.82f),RoundedCornerShape(10.dp))
+                .padding(vertical=5.dp,horizontal=2.dp),horizontalAlignment=Alignment.CenterHorizontally){
+                Text(if(caravan)"Караван · −20%" else "Оновлення",color=Gold,fontWeight=FontWeight.Bold,
+                    fontSize=12.sp,lineHeight=14.sp,textAlign=TextAlign.Center)
+                Text(if(caravan)"Від’їзд через "+duration(air.cycle.until-now) else restock(date,false),
+                    color=parchment,fontSize=11.sp,lineHeight=14.sp,textAlign=TextAlign.Center)
+            }
+            Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(5.dp,Alignment.End),
+                verticalAlignment=Alignment.CenterVertically){
+                if(!stacked)Box(Modifier.weight(1f,fill=false).folio().padding(5.dp)){Wallet(g)}
+                Marker("Майстерня",action=workshop)
+            }
+        }
+        Column(Modifier.align(Alignment.TopEnd).padding(top=49.dp,end=9.dp).width(w*.30f)
+            .heightIn(max=(layout.top.dp-51.dp).coerceAtLeast(46.dp)).verticalScroll(rememberScrollState()),
+            horizontalAlignment=Alignment.End){
+            if(stacked)Box(Modifier.folio().padding(4.dp)){Wallet(g)}
+            if(vendor==0)Marker("Гартування"){polish=true}
+            if(!caravan && air.cycle.event==Omen.FAIR)Text("Свято · −15%",color=Gold,modifier=Modifier.folio().padding(5.dp))
         }
         if(m!=null) {
             Box(Modifier.align(Alignment.TopStart).padding(start=10.dp,top=50.dp).width(maxWidth*.29f).heightIn(max=(h-shelf-94.dp).coerceAtLeast(40.dp))){
                 MerchantSpeech(m,stock.all {it.key in g.gear.shopBought})
             }
-            Column(Modifier.align(Alignment.TopEnd).padding(top=49.dp,end=9.dp).width(maxWidth*.26f)
-                .heightIn(max=(h-shelf-93.dp).coerceAtLeast(44.dp)).verticalScroll(rememberScrollState()),
-                horizontalAlignment=Alignment.End) {
-                if(vendor==0)Marker("Гартування"){polish=true}
-                if(air.cycle.event==Omen.FAIR)Text("Свято · −15%",color=Gold,modifier=Modifier.folio().padding(5.dp))
-            }
         }
-        Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom=shelf+3.dp,start=10.dp,end=10.dp)
-            .horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(5.dp),
-            verticalAlignment=Alignment.CenterVertically){
-            if(!caravan) {
-                Chip("Сьогодні · "+stock.count{it.tier<2},!weekly){weekly=false}
-                Chip("Тиждень · "+stock.count{it.tier>=2},weekly){weekly=true}
-            }
-            Text(if(caravan)"Від’їзд через "+duration(air.cycle.until-now)+" · −20%"
-                 else "Оновлення · "+restock(date,weekly),Modifier.background(shopInk.copy(.85f),RoundedCornerShape(7.dp))
-                .padding(5.dp),color=parchment,fontSize=11.sp)
-        }
-        key(vendor,weekly,g.day) {
+        key(vendor,g.day) {
             Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(shelf)
-                .horizontalScroll(rememberScrollState()).widthIn(min=w).padding(horizontal=12.dp),
-                horizontalArrangement=Arrangement.spacedBy(7.dp,Alignment.CenterHorizontally),verticalAlignment=Alignment.Top){
-                if(display.isEmpty())Text("На цій полиці поки порожньо",color=parchment,modifier=Modifier.folio().padding(7.dp))
-                val width=((w-24.dp)/display.size.coerceAtLeast(1)-7.dp).coerceIn(90.dp,147.dp)
-                display.forEach { o -> key(o.key){
-                    Box(Modifier.width(width).fillMaxHeight()){MarketOffer(g,o,m?.accent ?: Gold,layout.icon.dp,layout.labelGap.dp)}
+                .padding(horizontal=if(w<550.dp)5.dp else 12.dp),
+                horizontalArrangement=Arrangement.spacedBy(if(w<550.dp)4.dp else 7.dp,Alignment.CenterHorizontally),
+                verticalAlignment=Alignment.Top){
+                if(stock.isEmpty())Text("На цій полиці поки порожньо",color=parchment,modifier=Modifier.folio().padding(7.dp))
+                stock.forEach { o -> key(o.key){
+                    Box(Modifier.weight(1f,fill=false).widthIn(max=160.dp).fillMaxHeight()){
+                        MarketOffer(g,o,m?.accent ?: Gold,layout.icon.dp,layout.labelGap.dp)
+                    }
                 }}
             }
         }
@@ -208,12 +212,14 @@ private fun MarketOffer(g:Game,o:Offer,accent:Color,icon:Dp,gap:Dp) {
             }
         }
     }
-    if(open) AlertDialog(
+    if(open) GameAlertDialog(
         onDismissRequest={open=false},containerColor=shopInk,
         title={Text(item.name,color=parchment,fontSize=18.sp,fontWeight=FontWeight.Bold)},
         text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(7.dp)) {
             GearArt(item,Modifier.size(104.dp).align(Alignment.CenterHorizontally))
             Text("${GearInfo.tierNames[o.tier]} · ${GearInfo.slotNames[o.slot]} · Якість 100%",color=subtext,fontSize=13.sp)
+            if(o.vendor!=4)Text("Оновлення товару · "+restock(LocalDate.parse(g.day),o.key.startsWith("mw")),
+                color=Gold,fontSize=13.sp)
             Text(item.statText(),color=Color.White,fontWeight=FontWeight.Bold)
             SetDescription(g,item)
             item.passiveText()?.let { Text(it,color=NeonSoft,fontSize=13.sp) }

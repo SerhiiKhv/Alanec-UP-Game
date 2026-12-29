@@ -19,8 +19,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 
 @Composable
 fun ExercisesDialog(g: Game, onClose: () -> Unit) {
@@ -34,7 +32,7 @@ fun ExercisesDialog(g: Game, onClose: () -> Unit) {
         val target = if (section >= 0) category + 1 + section else category.coerceAtLeast(0)
         scroll.scrollToItem(target)
     }
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    GameDialog(onDismissRequest=onClose) {
         Surface(Modifier.widthIn(max = 540.dp).fillMaxWidth(.94f).fillMaxHeight(.90f),
             shape = RoundedCornerShape(20.dp), color = Bg2,
             border = BorderStroke(1.dp, Color(0xFF8750B5))) {

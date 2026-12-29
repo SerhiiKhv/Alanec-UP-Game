@@ -41,7 +41,7 @@ private val iceFlame=Color(0xFF8EE8FF)
     var confirm by remember(label){mutableStateOf(false)}
     val left=price-g.will.balance
     LifeButton(if(left>0)"$label · $price  (бракує $left)" else "$label · $price",Modifier.fillMaxWidth(),left<=0){confirm=true}
-    if(confirm)AlertDialog(onDismissRequest={confirm=false},title={Text(label)},
+    if(confirm)GameAlertDialog(onDismissRequest={confirm=false},title={Text(label)},
         text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text(detail)
             Text("Есенція волі   ${g.will.balance} → ${g.will.balance-price}",fontWeight=FontWeight.Bold)
@@ -170,8 +170,7 @@ private val iceFlame=Color(0xFF8EE8FF)
     var enter by rememberSaveable(land){mutableStateOf(false)}
     Marker(land.title+"   ›"){ enter=true }
     if(!enter)return
-    androidx.compose.ui.window.Dialog(onDismissRequest={enter=false},
-        properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)){
+    GameDialog(onDismissRequest={enter=false}){
         Box(Modifier.fillMaxSize()){
             InteriorArt(if(land==SecretLand.LAKE)R.drawable.arena_grove else R.drawable.arena_vault)
             SceneTitle(land.region.shortName,{enter=false})

@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -537,7 +536,7 @@ private fun EquipmentWorkspace(g:Game,modifier:Modifier=Modifier,onSelect:(Int)-
                 SmallBtn("Розібрати",Modifier.weight(1f),list.isNotEmpty()){bulk=true}
             }
             if(filters) {
-            AlertDialog(onDismissRequest={filters=false},title={Glow("Фільтри")},confirmButton={
+            GameAlertDialog(onDismissRequest={filters=false},title={Glow("Фільтри")},confirmButton={
                 FightButton("Показати · ${list.size}"){filters=false}
             },text={
             Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(7.dp)){
@@ -652,7 +651,7 @@ internal fun InventoryScreen(g: Game, onBack: () -> Unit) {
     val si = g.gear.items.firstOrNull { it.id == sel }
     if (si != null) {
         var preview by remember(si.id) { mutableStateOf(false) }
-        AlertDialog(
+        GameAlertDialog(
             onDismissRequest = { sel = -1 },
             containerColor = Bg2,
             title = { Glow(if(preview)"ПРИМІРКА" else "ПРЕДМЕТ", 18) },
@@ -800,7 +799,7 @@ private fun RecipeButton(g:Game,recipe:ForgeRecipe) {
     val label=if (g.level<need) "Доступно з рівня $need" else "$action · ${recipe.gold} зол."
     FightButton(label,enabled,Modifier.fillMaxWidth(),tone=Color(0xFF355B7F)) { confirming=true }
     if(confirming) {
-        AlertDialog(onDismissRequest={confirming=false},containerColor=Bg2,
+        GameAlertDialog(onDismissRequest={confirming=false},containerColor=Bg2,
             title={ Text(action,color=Gold,fontWeight=FontWeight.Bold) },
             text={
                 Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
@@ -29,8 +28,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
@@ -308,7 +305,7 @@ internal fun FightScreen(g: Game,f: Fight) {
             if(f.log.isEmpty()) Text("Ще немає дій.",color=Dim,fontSize=13.sp)
         }
     }
-    if(askRetreat) AlertDialog(onDismissRequest={askRetreat=false},title={Text("Відступити?")},
+    if(askRetreat) GameAlertDialog(onDismissRequest={askRetreat=false},title={Text("Відступити?")},
         text={Text(when {
             f.rift.onBridge -> "Можна змінити спорядження й повернутися до бою без штрафу."
             f.rift.colRound==3 -> "Серія обнулиться. Тінь арени зменшить атаку й магію на 5% на три бої."
@@ -372,7 +369,7 @@ private fun UltimateAction(f:Fight,target:Fighter?,enabled:Boolean,click:()->Uni
 }
 @Composable
 private fun CombatSheet(title:String,subtitle:String,onClose:()->Unit,content:@Composable ColumnScope.()->Unit) {
-    Dialog(onDismissRequest=onClose,properties=DialogProperties(usePlatformDefaultWidth=false)) {
+    GameDialog(onDismissRequest=onClose) {
         val shape=RoundedCornerShape(16.dp)
         Column(Modifier.fillMaxWidth(.96f).fillMaxHeight(.84f).clip(shape).background(Color(0xFF180F25))
             .border(1.dp,Color(0xFFB58BE4),shape).padding(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
@@ -456,7 +453,7 @@ internal fun SkillsScreen(g: Game, back: () -> Unit) {
         val level=b.learned[s.id] ?: 0
         val reason=b.requirements(s,hero)
         val equipped=s.id in b.equipped
-        AlertDialog(onDismissRequest={showDetails=false},containerColor=Color(0xFF20132F),
+        GameAlertDialog(onDismissRequest={showDetails=false},containerColor=Color(0xFF20132F),
             title={Glow(s.name,19,colorFor(s.tier))},
             text={
                 Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {

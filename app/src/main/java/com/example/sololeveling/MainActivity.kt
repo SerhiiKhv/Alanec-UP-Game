@@ -4,8 +4,6 @@ import android.Manifest
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.text.font.FontFamily
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -20,6 +18,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Column
@@ -41,7 +40,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -109,11 +107,7 @@ class MainActivity : ComponentActivity() {
         setContent { App(game) }
     }
 
-    private fun immerse() {
-        val bars=WindowCompat.getInsetsController(window,window.decorView)
-        bars.systemBarsBehavior=WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        bars.hide(WindowInsetsCompat.Type.systemBars())
-    }
+    private fun immerse() = window.hideGameBars()
     override fun onWindowFocusChanged(hasFocus:Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if(hasFocus) immerse()
@@ -121,6 +115,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        immerse()
         if (!::game.isInitialized)return
         game.roll()
         Reminders.schedule(this)
@@ -417,7 +412,7 @@ private fun DailyQuests(g: Game, scroll: ScrollState, open:(String)->Unit) {
     val requested = replaceId?.let { id -> qs.firstOrNull { it.id == id } }
     if (requested != null) {
         val alternatives = g.questAlternatives(requested.id)
-        AlertDialog(
+        GameAlertDialog(
             onDismissRequest = { replaceId = null },
             containerColor = Bg2,
             title = { Glow("ЗАМІНИТИ КВЕСТ", 18) },
@@ -454,6 +449,46 @@ private fun DailyQuests(g: Game, scroll: ScrollState, open:(String)->Unit) {
 }
 
 @Composable
+private fun CompactQuestRow(q:Quest,icon:Int,done:Boolean,accent:Color,details:()->Unit,
+                            toggle:()->Unit,extra:@Composable RowScope.()->Unit){
+    Row(Modifier.fillMaxWidth().folio().heightIn(min=49.dp),
+        verticalAlignment=Alignment.CenterVertically){
+        Row(Modifier.weight(1f).heightIn(min=48.dp)
+            .clickable(role=Role.Button,onClickLabel="Завдання й нагороди"){details()}
+            .padding(horizontal=6.dp,vertical=3.dp),verticalAlignment=Alignment.CenterVertically){
+            Pic(icon,34,Modifier.alpha(if(done).55f else 1f))
+            Text(q.title,Modifier.weight(1f).padding(horizontal=6.dp),
+                fontSize=13.sp,lineHeight=16.sp,color=if(done)MintLife else Color.White,
+                maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text("›",color=accent,fontSize=19.sp)
+        }
+        extra()
+        val action=if(done)"Скасувати виконання" else "Позначити виконаним"
+        Box(Modifier.size(48.dp).semantics{contentDescription=action+" · "+q.title}
+            .clickable(role=Role.Button,onClickLabel=action){toggle()}.padding(6.dp)
+            .background(if(done)Color(0xff154338) else Color(0xff522876),RoundedCornerShape(9.dp))
+            .border(1.dp,if(done)MintLife else NeonSoft,RoundedCornerShape(9.dp)),contentAlignment=Alignment.Center){
+            if(done)Pic(R.drawable.ic_undo,20)
+            else Text("✓",fontWeight=FontWeight.Bold,color=Color.White,fontSize=20.sp)
+        }
+    }
+}
+
+@Composable
+private fun QuestDetails(title:String,close:()->Unit,content:@Composable ()->Unit){
+    GameDialog(onDismissRequest=close){
+        Column(Modifier.padding(12.dp)
+            .widthIn(max=510.dp).fillMaxWidth().folio().verticalScroll(rememberScrollState())){
+            Row(Modifier.fillMaxWidth().padding(start=12.dp),verticalAlignment=Alignment.CenterVertically){
+                Box(Modifier.weight(1f)){Glow(title,16)}
+                TextButton(onClick=close){Text("Закрити  ×",color=Gold)}
+            }
+            content()
+        }
+    }
+}
+
+@Composable
 private fun DailyBoard(g:Game,qs:List<Quest>,open:(String)->Unit,replace:(String)->Unit){
     var detail by rememberSaveable(g.day){mutableStateOf<String?>(null)}
     val extra=g.customQuests()
@@ -472,17 +507,7 @@ private fun DailyBoard(g:Game,qs:List<Quest>,open:(String)->Unit,replace:(String
                     if(custom){if(done)g.undoCustom(q) else g.completeCustom(q)}
                     else if(done)g.undo(q) else g.complete(q)
                 }
-                Row(Modifier.fillMaxWidth().folio().heightIn(min=49.dp),
-                    verticalAlignment=Alignment.CenterVertically){
-                    Row(Modifier.weight(1f).heightIn(min=48.dp)
-                        .clickable(role=Role.Button,onClickLabel="Завдання й нагороди"){detail=q.id}
-                        .padding(horizontal=6.dp,vertical=3.dp),verticalAlignment=Alignment.CenterVertically){
-                        Pic(questIcon(q),34,Modifier.alpha(if(done).55f else 1f))
-                        Text(q.title,Modifier.weight(1f).padding(horizontal=6.dp),
-                            fontSize=13.sp,lineHeight=16.sp,color=if(done)MintLife else Color.White,
-                            maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        Text("›",color=accent,fontSize=19.sp)
-                    }
+                CompactQuestRow(q,questIcon(q),done,accent,{detail=q.id},{toggle()}){
                     if(practice!=null)Box(Modifier.widthIn(min=52.dp,max=92.dp).heightIn(min=46.dp)
                         .semantics{contentDescription=practice}
                         .clickable(role=Role.Button,onClickLabel="Відкрити заняття"){open(q.id)}.padding(4.dp),
@@ -490,31 +515,15 @@ private fun DailyBoard(g:Game,qs:List<Quest>,open:(String)->Unit,replace:(String
                         Text(practice.replace(" · ","\n"),color=accent,fontSize=11.sp,lineHeight=13.sp,
                             textAlign=androidx.compose.ui.text.style.TextAlign.Center)
                     }
-                    val action=if(done)"Скасувати виконання" else "Позначити виконаним"
-                    Box(Modifier.size(48.dp).semantics{contentDescription=action+" · "+q.title}
-                        .clickable(role=Role.Button,onClickLabel=action){toggle()}.padding(6.dp)
-                        .background(if(done)Color(0xff154338) else Color(0xff522876),RoundedCornerShape(9.dp))
-                        .border(1.dp,if(done)MintLife else NeonSoft,RoundedCornerShape(9.dp)),contentAlignment=Alignment.Center){
-                        if(done)Pic(R.drawable.ic_undo,20)
-                        else Text("✓",fontWeight=FontWeight.Bold,color=Color.White,fontSize=20.sp)
-                    }
                 }
-                if(detail==q.id)androidx.compose.ui.window.Dialog(onDismissRequest={detail=null},
-                    properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)){
-                    Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(12.dp)
-                        .widthIn(max=510.dp).fillMaxWidth().folio().verticalScroll(rememberScrollState())){
-                        Row(Modifier.fillMaxWidth().padding(start=12.dp),verticalAlignment=Alignment.CenterVertically){
-                            Box(Modifier.weight(1f)){Glow(title,16)}
-                            TextButton(onClick={detail=null}){Text("Закрити  ×",color=Gold)}
-                        }
-                        val reward=if(custom){
-                            val xp=g.previewCustomXp(q)
-                            if(xp>0)"+$xp XP" else "Без нагороди"
-                        } else "+${g.previewXp(q)} XP · +${g.previewGold(q)} золота"+if(q.id in allEx)" · +5 волі" else ""
-                        QuestCard(q,done,reward,{detail=null;toggle()},{detail=null;toggle()},
-                            onReplace=if(!custom && q.id in allEx && !done) ({detail=null;replace(q.id)}) else null,
-                            practice=practice,openPractice={detail=null;open(q.id)})
-                    }
+                if(detail==q.id)QuestDetails(title,{detail=null}){
+                    val reward=if(custom){
+                        val xp=g.previewCustomXp(q)
+                        if(xp>0)"+$xp XP" else "Без нагороди"
+                    } else "+${g.previewXp(q)} XP · +${g.previewGold(q)} золота"+if(q.id in allEx)" · +5 волі" else ""
+                    QuestCard(q,done,reward,{detail=null;toggle()},{detail=null;toggle()},
+                        onReplace=if(!custom && q.id in allEx && !done) ({detail=null;replace(q.id)}) else null,
+                        practice=practice,openPractice={detail=null;open(q.id)})
                 }
             }
         }
@@ -527,38 +536,51 @@ private fun DailyBoard(g:Game,qs:List<Quest>,open:(String)->Unit,replace:(String
 
 @Composable
 private fun BossScreen(g: Game, scroll: ScrollState) {
-    val b = g.boss()
-    val tasks = g.bossTasks()
-    ReadingPanes(.39f,scroll,first={
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { Glow("ТИЖНЕВИЙ БОС", 19) }
-            Text("${tasks.count { it.id in g.bossDone }} / ${tasks.size}", color = Gold, fontWeight = FontWeight.Bold)
-        }
-        Panel {
-            Image(
-                painter = painterResource(bossImages[g.bossIndex() % bossImages.size]),
-                contentDescription = null,
-                modifier = Modifier.fillMaxWidth().height(136.dp),
-                contentScale = ContentScale.Fit
-            )
-            Spacer(Modifier.height(8.dp))
-            Glow(b.name, 20, Gold)
-            Text(b.desc, color = Dim)
-            Spacer(Modifier.height(8.dp))
-            Bar(tasks.count { it.id in g.bossDone }.toFloat() / tasks.size)
-            Spacer(Modifier.height(4.dp))
-            Text("Кожне завдання дає 1 із 5 балів до наступного пункту характеристики.", color = Dim, fontSize = 12.sp)
-            Spacer(Modifier.height(4.dp))
-            Text("За все випробування · +150 XP розвитку, +150 золота й +15 волі", color = NeonSoft, fontSize = 13.sp)
-        }
-    }) {
-        tasks.forEachIndexed { index, q ->
-            QuestCard(
-                q, q.id in g.bossDone,
-                "+${g.previewXp(q, true)} XP  •  +${g.previewGold(q, true)} золота",
-                { g.completeBoss(q) }, { g.undoBoss(q) }, battleLook = true,
-                icon = weeklyQuestIcon(q, g.bossIndex(), index)
-            )
+    val b=g.boss()
+    val tasks=g.bossTasks()
+    val completed=tasks.count{it.id in g.bossDone}
+    val won=completed==tasks.size
+    var detail by rememberSaveable(g.week){mutableStateOf<String?>(null)}
+    var timer by rememberSaveable(g.week){mutableStateOf<String?>(null)}
+    Box(Modifier.fillMaxSize().padding(horizontal=9.dp)){
+        ReadingPanes(.39f,scroll,first={
+            Glow(if(won)"Боса переможено" else "Тижневий бос",19)
+            Column(Modifier.fillMaxWidth().folio().padding(10.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                    Image(painterResource(bossImages[g.bossIndex()%bossImages.size]),null,
+                        Modifier.size(81.dp),contentScale=ContentScale.Fit)
+                    Column(Modifier.weight(1f)){
+                        Glow(b.name,16,Gold)
+                        Text(b.desc,color=NeonSoft,fontSize=13.sp,lineHeight=16.sp)
+                    }
+                }
+                Bar(completed.toFloat()/tasks.size.coerceAtLeast(1))
+                Text(if(won)"Нагороду отримано" else "За всі завдання",fontSize=13.sp,
+                    fontWeight=FontWeight.Bold,color=if(won)MintLife else Gold)
+                Text("+150 XP розвитку  ·  +150 золота  ·  +15 волі",color=Color.White,fontSize=13.sp,lineHeight=17.sp)
+            }
+            Text("Кожне завдання дає 1 із 5 балів до наступного пункту характеристики.",
+                color=Dim,fontSize=12.sp,lineHeight=16.sp)
+        }){
+            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                Text("Випробування тижня",color=NeonSoft,fontSize=14.sp,fontWeight=FontWeight.Bold)
+                Spacer(Modifier.weight(1f).height(1.dp).background(NeonSoft.copy(.32f)))
+                Text("$completed / ${tasks.size}",color=if(won)MintLife else Gold,fontWeight=FontWeight.Bold)
+            }
+            tasks.forEachIndexed{ index,q->
+                val done=q.id in g.bossDone
+                val icon=weeklyQuestIcon(q,g.bossIndex(),index)
+                val seconds=parseSeconds(q.title)
+                fun toggle(){if(done)g.undoBoss(q) else g.completeBoss(q)}
+                CompactQuestRow(q,icon,done,Gold,{detail=q.id},{toggle()}){
+                    if(!done && seconds!=null)QuestAction(R.drawable.ic_quest_timer,"Таймер",null){timer=q.id}
+                }
+                if(!done && seconds!=null && timer==q.id)TimerDialog(q.title,seconds){timer=null}
+                if(detail==q.id)QuestDetails(b.name,{detail=null}){
+                    QuestCard(q,done,"+${g.previewXp(q,true)} XP · +${g.previewGold(q,true)} золота",
+                        {detail=null;toggle()},{detail=null;toggle()},battleLook=true,icon=icon)
+                }
+            }
         }
     }
 }
@@ -600,6 +622,10 @@ fun AchScreen(g: Game) {
 @Composable
 fun App(g: Game) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    var settings by rememberSaveable { mutableStateOf(false) }
+    var report by rememberSaveable { mutableStateOf(false) }
+    val autoReport=g.reportPending && g.lastReport!=null
+    val overlay=settings || report || autoReport
     val world = g.arenaWorld
     val inArena = world.battle?.let { fight ->
         (tab == 2 && !world.inCity && !fight.inChamber) || (tab == 3 && world.inCity)
@@ -621,12 +647,18 @@ fun App(g: Game) {
                 Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(
                     Color(0xF410091B), Color(0xD51D1229),Color(0xF40D0819)))))
             }
-            val edges=if(inArena) Modifier else Modifier.windowInsetsPadding(WindowInsets.safeDrawing)
-            Row(Modifier.fillMaxSize().then(edges)) {
+            // Transient navigation bars overlay the artwork. Only physical cutouts
+            // and an active text editor should change the content bounds.
+            val edges=when{
+                inArena -> Modifier
+                overlay -> Modifier.windowInsetsPadding(WindowInsets.displayCutout)
+                else -> Modifier.windowInsetsPadding(WindowInsets.displayCutout).imePadding()
+            }
+            Row(Modifier.fillMaxSize().then(edges).then(if(overlay)Modifier.clearAndSetSemantics{} else Modifier)) {
                 if(showNav) RealmRail(items,tab){tab=it}
                 Box(Modifier.weight(1f).fillMaxHeight().then(if(showNav)Modifier.padding(end=10.dp) else Modifier)) {
                     WorldClock { when(tab) {
-                        0 -> HeroScreen(g) { tab=1 }
+                        0 -> HeroScreen(g,{tab=1},{settings=true},{report=true})
                         1 -> QuestScreen(g)
                         2 -> LocationsHub(g)
                         3 -> CityScreen(g,cityPage)
@@ -634,16 +666,18 @@ fun App(g: Game) {
                     } }
                 }
             }
-        }
-        if (g.reportPending && g.lastReport != null) {
-            ReportDialog(g) {
-                g.reportPending = false
-                g.save()
+            if(settings) SettingsDialog(g){settings=false}
+            else if(report || autoReport)ReportDialog(g){
+                report=false
+                if(autoReport){
+                    g.reportPending=false
+                    g.save()
+                }
             }
         }
         val b = g.banner
         if (b != null) {
-            AlertDialog(
+            GameAlertDialog(
                 onDismissRequest = { g.dismissBanner() },
                 containerColor = Bg2,
                 title = { Glow("[ СИСТЕМА ]", 20) },

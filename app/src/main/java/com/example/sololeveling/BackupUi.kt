@@ -38,7 +38,7 @@ internal fun Context.progressText(uri:Uri):String {
 internal fun HistoryDialog(g:Game,close:()->Unit,choose:(String)->Unit) {
     var entries by remember { mutableStateOf(g.backups.history()) }
     var feedback by remember { mutableStateOf(g.backups.warning.orEmpty()) }
-    AlertDialog(onDismissRequest=close,containerColor=Bg2,title={Glow("Локальні копії",19)},
+    GameAlertDialog(onDismissRequest=close,containerColor=Bg2,title={Glow("Локальні копії",19)},
         text={ Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text("Останній стан і до 6 попередніх копій. Видалення застосунку видалить і ці копії. Для перенесення збережи прогрес у файл.",
                 color=NeonSoft,fontSize=12.sp)
@@ -80,7 +80,7 @@ internal fun RecoveryScreen(store:ProgressFiles,reload:()->Unit) {
         Text(error,color=Gold)
     }
     pending?.let { data ->
-        AlertDialog(onDismissRequest={pending=null},title={Text("Відновити прогрес?")},
+        GameAlertDialog(onDismissRequest={pending=null},title={Text("Відновити прогрес?")},
             text={Text("Файл замінить пошкоджені дані на пристрої.")},
             confirmButton={ TextButton(onClick={
                 pending=null

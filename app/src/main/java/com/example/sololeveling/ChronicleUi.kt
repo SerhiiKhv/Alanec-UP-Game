@@ -280,8 +280,7 @@ internal fun ChronicleScreen(g: Game, close: () -> Unit) {
                     }
                 }
             }
-            if (full) androidx.compose.ui.window.Dialog(onDismissRequest={full=false},
-                properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)) {
+            if (full) GameDialog(onDismissRequest={full=false}) {
                 Box(Modifier.fillMaxSize().background(Color.Black).clickable(onClickLabel="Закрити"){full=false}) {
                     FrameImage(shot,Modifier.fillMaxSize(),fit=true)
                     Text("✕",Modifier.align(Alignment.TopEnd).padding(22.dp),fontSize=22.sp,color=paper)
@@ -290,7 +289,7 @@ internal fun ChronicleScreen(g: Game, close: () -> Unit) {
         }
     }
     pending?.let { k ->
-        AlertDialog(onDismissRequest={pending=null},containerColor=ink,
+        GameAlertDialog(onDismissRequest={pending=null},containerColor=ink,
             title={Text(k.title,color=brass)},
             text={Text(k.choice+"? "+if(testing)"Це рішення діятиме лише в тестовому проходженні."
                 else "Після підтвердження змінити основне рішення вже не вдасться.",color=paper)},
@@ -298,7 +297,7 @@ internal fun ChronicleScreen(g: Game, close: () -> Unit) {
             dismissButton={TextButton(onClick={pending=null}){Text("Повернутися",color=mist)}})
     }
     testAction?.let { start ->
-        AlertDialog(onDismissRequest={testAction=null},containerColor=ink,
+        GameAlertDialog(onDismissRequest={testAction=null},containerColor=ink,
             title={Text(if(start)"Почати главу спочатку?" else "Завершити тест?",color=brass)},
             text={Text(when {
                 !start -> "Тестове проходження буде видалено. Ти повернешся до основного сюжету."

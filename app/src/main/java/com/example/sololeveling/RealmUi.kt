@@ -2,12 +2,16 @@ package com.example.sololeveling
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.semantics.Role
@@ -70,9 +74,10 @@ internal fun ReadingPanes(fraction:Float=.4f,scroll:ScrollState=rememberScrollSt
 /** Fixed close control, with bounded content so each section owns its scroll. */
 @Composable
 internal fun LandscapeDialog(title:String,close:()->Unit,width:Dp=748.dp,body:@Composable BoxScope.()->Unit){
-    androidx.compose.ui.window.Dialog(onDismissRequest=close,
-        properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)){
-        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).imePadding()
+    androidx.activity.compose.BackHandler(onBack=close)
+    Box(Modifier.fillMaxSize().background(Color(0xA0050310))
+        .pointerInput(Unit){detectTapGestures { }}.semantics { paneTitle=title }){
+        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout).imePadding()
             .padding(horizontal=15.dp,vertical=8.dp),contentAlignment=Alignment.Center){
             Column(Modifier.widthIn(max=width).heightIn(max=460.dp).fillMaxSize().folio()
                 .padding(horizontal=12.dp).padding(bottom=9.dp)){

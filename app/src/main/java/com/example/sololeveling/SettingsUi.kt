@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedTextField
@@ -67,7 +66,11 @@ fun TimeRow(label: String, on: Boolean, minutes: Int, onToggle: (Boolean) -> Uni
             Text("о %02d:%02d".format(minutes / 60, minutes % 60), color = Gold, fontSize = 13.sp)
         }
         TextButton(onClick = {
-            TimePickerDialog(ctx, { _, h, m -> onTime(h * 60 + m) }, minutes / 60, minutes % 60, true).show()
+            TimePickerDialog(ctx, { _, h, m -> onTime(h * 60 + m) }, minutes / 60, minutes % 60, true).apply {
+                window?.hideGameBars()
+                setOnShowListener { window?.hideGameBars() }
+                show()
+            }
         }) { Text("Змінити час", color = NeonSoft, fontSize = 12.sp) }
         Switch(checked = on, onCheckedChange = onToggle)
     }
@@ -233,7 +236,7 @@ fun SettingsDialog(g: Game, onClose: () -> Unit) {
     if(history) HistoryDialog(g,{history=false}) { history=false;pending=it }
     val p = pending
     if (p != null) {
-        AlertDialog(
+        GameAlertDialog(
             onDismissRequest = { pending = null },
             containerColor = Bg2,
             title = { Glow("ЗАМІНИТИ ПРОГРЕС?", 18, Danger) },

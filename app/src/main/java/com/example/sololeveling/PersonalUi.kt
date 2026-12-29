@@ -94,7 +94,7 @@ private fun Aim.format(n:Int,key:String)=when(this){
     if(edit){
         var sport by rememberSaveable{mutableIntStateOf(p.gymPlan)}
         var study by rememberSaveable{mutableIntStateOf(p.studyPlan)}
-        AlertDialog(onDismissRequest={edit=false},title={Text("Днів на тиждень")},text={Column{
+        GameAlertDialog(onDismissRequest={edit=false},title={Text("Днів на тиждень")},text={Column{
             listOf("Вправи","Англійська").forEachIndexed{i,name->
                 Text(name,Modifier.padding(vertical=8.dp))
                 Row(horizontalArrangement=Arrangement.spacedBy(3.dp)){
@@ -109,7 +109,7 @@ private fun Aim.format(n:Int,key:String)=when(this){
     }
     if(create)NewGoal(g,l){create=false}
     cancel?.let{goal->
-        AlertDialog(onDismissRequest={cancel=null},title={Text("Прибрати ціль?")},
+        GameAlertDialog(onDismissRequest={cancel=null},title={Text("Прибрати ціль?")},
             text={Text(goal.caption()+". Записи занять збережуться.")},
             confirmButton={TextButton({g.retireGoal(goal,false);cancel=null}){Text("Прибрати")}},
             dismissButton={TextButton({cancel=null}){Text("Залишити")}})
@@ -177,7 +177,7 @@ private fun Aim.format(n:Int,key:String)=when(this){
     val floor=maxOf(current,p.medals.find{it.goal.track==goal.track}?.goal?.target?:0)
     val exists=p.active.any{it.track==goal.track}
     if(picker){
-        AlertDialog(onDismissRequest={picker=false},title={Text("Вправа")},text={
+        GameAlertDialog(onDismissRequest={picker=false},title={Text("Вправа")},text={
             LazyColumn{items(movesList.filter{aim.accepts(it.key)}){e->
                 TextButton({move=e.key;picker=false;raw=""},Modifier.fillMaxWidth()){
                     Text(e.moveName,Modifier.fillMaxWidth())
@@ -186,7 +186,7 @@ private fun Aim.format(n:Int,key:String)=when(this){
         },confirmButton={TextButton({picker=false}){Text("Назад")}})
         return
     }
-    AlertDialog(onDismissRequest=close,title={Text("Нова ціль")},text={
+    GameAlertDialog(onDismissRequest=close,title={Text("Нова ціль")},text={
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(7.dp)){
             Aim.values().toList().chunked(2).forEach{pair->
                 Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){

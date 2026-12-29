@@ -147,7 +147,7 @@ internal fun Gallery(g:Game){
     if(detail in keepsakes.indices){
         val i=detail
         val shown=e.display==i
-        AlertDialog(onDismissRequest={detail=-1},title={Text(keepsakeNames[i])},
+        GameAlertDialog(onDismissRequest={detail=-1},title={Text(keepsakeNames[i])},
             text={Column(horizontalAlignment=Alignment.CenterHorizontally,modifier=Modifier.fillMaxWidth().verticalScroll(rememberScrollState())){
                 Pic(keepsakes[i],96)
                 Text(if(i in owned)if(shown)"Над каміном" else "У колекції"

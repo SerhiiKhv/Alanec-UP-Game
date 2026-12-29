@@ -34,7 +34,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -147,7 +146,7 @@ fun TimerDialog(title: String, initial: Int, onClose: () -> Unit) {
 
     val presets = listOf(30, 60, 90, 120, 180)
     val custom = QuestTimer.duration(hours, minutes, seconds)
-    AlertDialog(
+    GameAlertDialog(
         onDismissRequest = { if (editing) editing = false else onClose() },
         containerColor = Bg2,
         title = { Glow(if (editing) "СВІЙ ЧАС" else "ТАЙМЕР", 20) },
@@ -336,7 +335,7 @@ fun CustomDialog(g: Game, onClose: () -> Unit) {
     var diff by remember { mutableIntStateOf(1) }
     var realActionConfirmed by remember { mutableStateOf(false) }
     var err by remember { mutableStateOf("") }
-    AlertDialog(
+    GameAlertDialog(
         onDismissRequest = onClose,
         containerColor = Bg2,
         title = { Glow("МОЇ КВЕСТИ", 18) },
@@ -620,7 +619,7 @@ fun JournalScreen(g: Game, onBack: () -> Unit) {
     }
     if (viewDate.isNotEmpty()) {
         val big = remember(viewDate, photoTick) { loadPhoto(ctx, viewDate) }
-        AlertDialog(
+        GameAlertDialog(
             onDismissRequest = { viewDate = "" },
             containerColor = Bg2,
             title = { Glow(viewDate, 16) },

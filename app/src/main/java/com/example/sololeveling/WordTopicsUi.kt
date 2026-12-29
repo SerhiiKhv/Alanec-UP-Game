@@ -59,7 +59,7 @@ internal fun TopicBar(g:Game,created:()->Unit) {
     if(picker){
         val counts=remember(l.cards){l.cards.groupingBy { it.topic }.eachCount()}
         val due=remember(l.cards,g.day){l.cards.filter{it.first>0 && it.due<=g.epoch}.groupingBy{it.topic}.eachCount()}
-        AlertDialog(onDismissRequest={picker=false},containerColor=Bg2,title={Glow("Мої теми")},
+        GameAlertDialog(onDismissRequest={picker=false},containerColor=Bg2,title={Glow("Мої теми")},
             text={
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max=390.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
                     items(listOf("")+l.topics,key={it}){name->
@@ -89,7 +89,7 @@ internal fun TopicBar(g:Game,created:()->Unit) {
         val error=l.topicError(name,old.takeUnless { add })
         val next=remember(l,name,old){if(add)l.createTopic(name) else l.renameTopic(old,name)}
         val parsed=remember(next,list){if(add && list.isNotBlank() && error==null)next.parseWords(next.selectedTopic,list) else WordBatch()}
-        AlertDialog(onDismissRequest={edit=null},containerColor=Bg2,
+        GameAlertDialog(onDismissRequest={edit=null},containerColor=Bg2,
             title={Glow(when{deleting->"Видалити тему?";add->"Нова тема";else->"Змінити тему"})},
             text={
                 Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(9.dp)){
@@ -148,7 +148,7 @@ internal fun WordEditor(g:Game,old:NoteCard?,batch:Boolean,close:()->Unit){
     val parsed=remember(l,list,topic){if(batch && topic.isNotEmpty())l.parseWords(topic,list) else WordBatch()}
     val error=if(batch)parsed.error else l.wordError(old,topic,en,ua)
     val next=if(batch)l else l.edit(old,en,ua,topic)
-    AlertDialog(onDismissRequest=close,containerColor=Bg2,
+    GameAlertDialog(onDismissRequest=close,containerColor=Bg2,
         title={Glow(when {deleting->"Видалити слово?";batch->"Додати список";old==null->"Нове слово";else->"Редагувати"})},
         text={
             Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(7.dp)){
@@ -183,7 +183,7 @@ internal fun WordEditor(g:Game,old:NoteCard?,batch:Boolean,close:()->Unit){
                 Text(if(deleting)"Видалити" else if(batch)"Додати" else "Зберегти",color=Gold)
             }
         },dismissButton={TextButton(close){Text("Скасувати",color=NeonSoft)}})
-    if(choose)AlertDialog(onDismissRequest={choose=false},containerColor=Bg2,title={Glow("Обери тему")},
+    if(choose)GameAlertDialog(onDismissRequest={choose=false},containerColor=Bg2,title={Glow("Обери тему")},
         text={LazyColumn(Modifier.heightIn(max=350.dp)){
             items(l.topics,key={it}){name->
                 Text(name,Modifier.fillMaxWidth().clickable(role=Role.Button){topic=name;choose=false}.padding(12.dp),

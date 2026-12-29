@@ -44,7 +44,7 @@ internal fun CityDirectory(close:()->Unit,open:(String)->Unit){
         stallSites.associate { it.id to it.title }+
         (if(climate(LocalWorldTime.current).cycle.event==Omen.CARAVAN)mapOf("caravan" to "Караван") else emptyMap())+
         districts.filterKeys { it!="forge" }.mapValues{it.value.first}
-    AlertDialog(onDismissRequest=close,title={Glow("Місця столиці")},
+    GameAlertDialog(onDismissRequest=close,title={Glow("Місця столиці")},
         containerColor=Color(0xff170d29),
         text={Column(Modifier.verticalScroll(rememberScrollState())){
             places.forEach{ (id,name)->
@@ -360,7 +360,7 @@ internal fun MasterForge(g:Game){
             }
         }
     }
-    if(picker)AlertDialog(onDismissRequest={picker=false},title={Glow("Спорядження")},containerColor=Color(0xff170d29),
+    if(picker)GameAlertDialog(onDismissRequest={picker=false},title={Glow("Спорядження")},containerColor=Color(0xff170d29),
         text={LazyColumn(Modifier.heightIn(max=420.dp)){
             items(items,key={it.id}){it->
                 Row(Modifier.fillMaxWidth().clickable{selected=it.id;picker=false}.padding(vertical=7.dp),verticalAlignment=Alignment.CenterVertically){

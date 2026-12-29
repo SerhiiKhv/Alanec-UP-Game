@@ -224,7 +224,7 @@ private fun Recovery(g:Game){
             Text(if(g.resting)"Повернути вправи" else "Сьогодні відпочиваю",color=MintLife)
         }
     }
-    if(ask)AlertDialog(onDismissRequest={ask=false},containerColor=Bg2,title={Glow("День відпочинку")},
+    if(ask)GameAlertDialog(onDismissRequest={ask=false},containerColor=Bg2,title={Glow("День відпочинку")},
         text={Text("Фізичні квести й штрафну вправу приховано до завтра. Англійська за бажанням. Серія збережеться без приросту, бонусу за ідеальний день і втрати міцності спорядження. До опівночі можна передумати.")},
         confirmButton={TextButton({ask=false;g.restToday(day)}){Text("Відпочити",color=Gold)}},
         dismissButton={TextButton({ask=false}){Text("Скасувати",color=NeonSoft)}})

@@ -84,4 +84,25 @@ class WideWorldTest {
             }
         }
     }
+
+    @Test fun oneCounterKeepsEveryVendorLotAndItsOwnRestockCycle() {
+        val day=java.time.LocalDate.of(2026,12,29)
+        val open=intArrayOf(2,3,4,5,6,7)
+        val offers=shopOffers(day.toEpochDay(),202653,open,open)
+        val tomorrow=shopOffers(day.toEpochDay()+1,202653,open,open)
+        for(vendor in 0..3){
+            val group=counterOffers(offers,vendor)
+            assertEquals(5,group.size)
+            assertEquals(5,group.map{it.key}.distinct().size)
+            assertEquals(offers.filter{it.vendor==vendor}.toSet(),group.toSet())
+            assertTrue(group.take(4).all{it.key.startsWith("md")})
+            assertTrue(group.last().key.startsWith("mw"))
+            assertEquals(listOf(group.last()),group.filter{it in tomorrow})
+        }
+        val monday=java.time.LocalDate.of(2027,1,4)
+        assertEquals(day.plusDays(1),restockDate(day,false))
+        assertEquals(monday,restockDate(day,true))
+        assertEquals(monday,restockDate(monday.minusDays(1),false))
+        assertEquals(monday.plusWeeks(1),restockDate(monday,true))
+    }
 }

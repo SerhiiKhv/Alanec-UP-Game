@@ -76,7 +76,7 @@ internal fun KitDialog(g:Game,close:()->Unit) {
     var erase by remember { mutableIntStateOf(-1) }
     var name by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
-    AlertDialog(onDismissRequest=close,containerColor=Bg2,title={Glow("Набори спорядження",17)},
+    GameAlertDialog(onDismissRequest=close,containerColor=Bg2,title={Glow("Набори спорядження",17)},
         text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(7.dp)){
             Text("Збережені речі захищені від продажу й розбирання. Порожні слоти також запам’ятовуються.",color=NeonSoft,fontSize=12.sp)
             if(g.battleWorld.battle!=null)Text("Змінити набір можна після бою.",color=Gold,fontSize=12.sp)
@@ -107,16 +107,16 @@ internal fun KitDialog(g:Game,close:()->Unit) {
                 }
             }
         }},confirmButton={TextButton(onClick=close){Text("Закрити",color=Gold)}})
-    if(error.isNotEmpty())AlertDialog(onDismissRequest={error=""},containerColor=Bg2,text={Text(error,color=Color.White)},
+    if(error.isNotEmpty())GameAlertDialog(onDismissRequest={error=""},containerColor=Bg2,text={Text(error,color=Color.White)},
         confirmButton={TextButton(onClick={error=""}){Text("Гаразд")}})
-    if(edit>=0)AlertDialog(onDismissRequest={edit=-1},containerColor=Bg2,
+    if(edit>=0)GameAlertDialog(onDismissRequest={edit=-1},containerColor=Bg2,
         title={Glow(if(edit in a.kits)"Замінити набір?" else "Зберегти набір",16)},
         text={Column {
             Text("Поточне спорядження · ${worn.size}/8",color=NeonSoft,fontSize=13.sp)
             OutlinedTextField(name,{ name=it.take(22) },singleLine=true,label={Text("Назва")})
         }},confirmButton={TextButton(onClick={g.updateArmory(a.saveKit(edit,name,g.gear.items));edit=-1}){Text("Зберегти",color=Gold)}},
         dismissButton={TextButton(onClick={edit=-1}){Text("Скасувати")}})
-    if(erase>=0)AlertDialog(onDismissRequest={erase=-1},containerColor=Bg2,
+    if(erase>=0)GameAlertDialog(onDismissRequest={erase=-1},containerColor=Bg2,
         text={Text("Стерти набір «${a.kits[erase]?.name}»? Усі речі залишаться в інвентарі.",color=Color.White)},
         confirmButton={TextButton(onClick={g.updateArmory(a.copy(kits=a.kits-erase));erase=-1}){Text("Стерти",color=Danger)}},
         dismissButton={TextButton(onClick={erase=-1}){Text("Скасувати")}})
@@ -129,7 +129,7 @@ internal fun BulkDialog(g:Game,filtered:List<Item>,close:()->Unit) {
     var confirm by remember { mutableStateOf(false) }
     val chosen=eligible.filter { it.id in selected }
     val shards=chosen.sumOf { shardValue(it).toLong() }
-    AlertDialog(onDismissRequest=close,containerColor=Bg2,title={Glow("Розібрати речі",18)},text={
+    GameAlertDialog(onDismissRequest=close,containerColor=Bg2,title={Glow("Розібрати речі",18)},text={
         Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(6.dp)){
             Text("Враховано фільтри сумки. Захищені речі приховано.",color=NeonSoft,fontSize=12.sp)
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
@@ -154,7 +154,7 @@ internal fun BulkDialog(g:Game,filtered:List<Item>,close:()->Unit) {
             Text("Обрано ${chosen.size} · +$shards уламків",color=Gold,fontSize=13.sp)
         }},confirmButton={TextButton(onClick={confirm=true},enabled=chosen.isNotEmpty()){Text("Розібрати")}},
         dismissButton={TextButton(onClick=close){Text("Назад")}})
-    if(confirm)AlertDialog(onDismissRequest={confirm=false},containerColor=Bg2,title={Glow("Підтвердити розбирання",16,Danger)},
+    if(confirm)GameAlertDialog(onDismissRequest={confirm=false},containerColor=Bg2,title={Glow("Підтвердити розбирання",16,Danger)},
         text={Column(Modifier.verticalScroll(rememberScrollState())){
             Text("${chosen.size} речей → $shards уламків",color=Gold)
             for(p in chosen)Text("${p.name} · ${p.quality}% +${p.upg}",color=tierColors[p.tier],fontSize=12.sp)

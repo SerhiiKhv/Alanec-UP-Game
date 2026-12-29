@@ -8,7 +8,7 @@
 
 | Задача | Де читати й змінювати | З чого почати перевірку |
 |---|---|---|
-| Горизонтальний режим, бічна навігація, панорами | AndroidManifest.xml, MainActivity, RealmUi, CapitalMap, CapitalPlan, IllustratedMap | WideWorldTest, CapitalPlanTest |
+| Горизонтальний режим, бічна навігація, панорами | AndroidManifest.xml, MainActivity, RealmUi, GameWindows, CapitalMap, CapitalPlan, IllustratedMap | WideWorldTest, CapitalPlanTest |
 | Профіль, звіт, налаштування | HeroUi, FeaturesUi, SettingsUi, RealmUi | HeroFrameTest, ProgressionTest |
 | Навігація, щоденні та тижневі завдання | MainActivity, Game, QuestAlternatives, QuestIcons, ExerciseGroups | ExercisePickerTest, QuestGearUpdateTest |
 | Рівень, іспити, реальний і бойовий XP | RealLifeProgress, CombatProgress, Extras, Game | ProgressionTest |
@@ -28,6 +28,10 @@
 | Маєток, супутники, далекі землі | EstateUi, Expeditions, HomeTier, FrontierUi | EstateTest, HomeTierTest |
 | Гільдія, загрози та патрулі | Guild, GuildUi, Game | GuildTest |
 | Експорт та відновлення | BackupUi, ProgressFiles, ProgressArchive, Game, LifeCodec, BattleStorage | ArmoryTest, ProgressionTest |
+
+## Вікна гри
+
+Звіт і налаштування відображаються над грою в App. Для окремих вікон використовуй GameDialog або GameAlertDialog з GameWindows. Для постійних відступів враховуй виріз дисплея. Клавіатура має власний відступ.
 
 ## Потоки даних
 

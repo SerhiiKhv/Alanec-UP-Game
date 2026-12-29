@@ -52,14 +52,12 @@ private val gilded = Color(0xFFFFD990)
 private enum class HeroPage { HOME, ATTRIBUTES, INVENTORY, PROGRESS, JOURNAL, SKILLS, PERSONAL }
 
 @Composable
-internal fun HeroScreen(g: Game, onDaily: () -> Unit) {
+internal fun HeroScreen(g: Game, onDaily: () -> Unit, settings:()->Unit, report:()->Unit) {
     var page by rememberSaveable { mutableStateOf(HeroPage.HOME) }
-    var settings by rememberSaveable { mutableStateOf(false) }
-    var report by rememberSaveable { mutableStateOf(false) }
     val home: () -> Unit = { page = HeroPage.HOME }
     BackHandler(enabled = page != HeroPage.HOME, onBack = home)
     when (page) {
-        HeroPage.HOME -> HeroHome(g, onDaily, { page = it }, { settings = true }, { report = true })
+        HeroPage.HOME -> HeroHome(g, onDaily, { page = it }, settings, report)
         HeroPage.SKILLS -> SkillsScreen(g,home)
         HeroPage.INVENTORY -> InventoryScreen(g, home)
         HeroPage.JOURNAL -> JournalScreen(g, home)
@@ -94,8 +92,6 @@ internal fun HeroScreen(g: Game, onDaily: () -> Unit) {
             })
         }
     }
-    if (settings) SettingsDialog(g) { settings = false }
-    if (report) ReportDialog(g) { report = false }
 }
 
 @Composable
