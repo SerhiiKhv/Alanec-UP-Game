@@ -294,8 +294,8 @@ private fun HeroStats(g:Game,onDaily:()->Unit,small:Boolean,onProgress:()->Unit)
     }
 }
 
-// Draw weather on the terrace, never across the hero. The seven legacy looks
-// use the standing pose from their transparent battle sheets instead of a baked sky.
+// The novice has a dedicated transparent illustration. Awakened looks without
+// standalone art retain the correct standing pose from their combat sheets.
 @Composable
 private fun HeroFigure(look:SetLook,form:PathForm?) {
     val res=LocalContext.current.resources

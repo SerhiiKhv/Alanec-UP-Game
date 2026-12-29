@@ -90,11 +90,15 @@ internal fun DistrictView(g:Game,id:String,place:Pair<String,Int>,back:()->Unit,
         }
         when(id){
             "library"->{
-                Spot(.33f,.81f,"Хроніки героя",action=chronicles)
+                Spot(.49f,.72f,"Хроніки героя",action=chronicles)
                 Spot(.86f,.57f,"Кодекс світу"){selected=0}
             }
-            "stable"->listOf(1,0,2).forEachIndexed{pos,i->
-                Spot(.10f+.40f*pos,.75f,steeds[i].substringAfter("· ")+if(i==s.mount)"  ✓" else ""){selected=i}
+            "stable"->{
+                // The left two stalls share a rail, so stagger the two nameplates.
+                fun name(i:Int)=steeds[i].substringAfter("· ")+if(i==s.mount)"  ✓" else ""
+                Spot(.095f,.69f,name(1)){selected=1}
+                Spot(.33f,.86f,name(2)){selected=2}
+                Spot(.81f,.73f,name(0)){selected=0}
             }
             "garden"->s.beds.forEachIndexed { i,b->
                 Spot(.09f+.41f*i,if(i==1).68f else .86f,when {
@@ -123,11 +127,11 @@ internal fun DistrictView(g:Game,id:String,place:Pair<String,Int>,back:()->Unit,
             if(w.battle!=null || w.result!=null)LifeCaption("Спершу заверши бій у Локаціях.",Gold)
                 when(id){
                     "library"->{
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal=10.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)){
-                listOf("Події","Історія","Заклинання","Бестіарій","Бій","Фрагменти").forEachIndexed{ i,t->
-                    LifeOption(t,tab==i,Modifier.widthIn(min=67.dp)){tab=i}
-                }
-            }
+                        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal=10.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                            listOf("Події","Історія","Заклинання","Бестіарій","Бій","Фрагменти").forEachIndexed{ i,t->
+                                LifeOption(t,tab==i,Modifier.widthIn(min=67.dp)){tab=i}
+                            }
+                        }
                         key(tab){ LibraryPages(g,tab,now) }
                     }
                     "forge"->MasterForge(g)

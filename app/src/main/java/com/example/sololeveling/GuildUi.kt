@@ -43,7 +43,7 @@ internal fun GuildHall(g:Game,back:()->Unit) {
         }
         val wood=RoundedCornerShape(10.dp)
         Column(Modifier.padding(start=12.dp,top=52.dp,bottom=9.dp).fillMaxWidth(.63f).fillMaxHeight()
-            .clip(wood).background(Brush.verticalGradient(listOf(Color(0xF6533023),Color(0xEF26151C),Color(0xF647281C))))
+            .clip(wood).background(Brush.verticalGradient(listOf(Color(0xD5533023),Color(0xCD26151C),Color(0xD547281C))))
             .border(2.dp,Color(0xFFBB8451),wood).padding(horizontal=8.dp,vertical=4.dp)){
             Text("Дошка замовлень  ·  "+duration(guildReset(guild.week)-now),color=parchment,
                 modifier=Modifier.align(Alignment.CenterHorizontally),fontSize=13.sp,fontWeight=FontWeight.Bold)
@@ -59,7 +59,15 @@ internal fun GuildHall(g:Game,back:()->Unit) {
                                 .border(if(ready)2.dp else 1.dp,if(ready)mint else Color(0xFFBA794A),paper)
                                 .clickable(role=androidx.compose.ui.semantics.Role.Button){order=c}.padding(5.dp),
                                 horizontalAlignment=Alignment.CenterHorizontally){
-                                Pic(if(c==Contract.CREST)R.drawable.guild_crest else rankIcon(c.rank),26)
+                                Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center){
+                                    Pic(if(c==Contract.CREST)R.drawable.guild_crest else rankIcon(c.rank),26)
+                                    Canvas(Modifier.align(Alignment.TopEnd).size(15.dp)){
+                                        val r=size.minDimension/2
+                                        drawCircle(Color(0xff79301b),r)
+                                        drawCircle(Brush.radialGradient(listOf(Color(0xffe74e37),Color(0xff941728))),r*.92f)
+                                        drawCircle(Color(0xffffa570),r*.7f,style=androidx.compose.ui.graphics.drawscope.Stroke(.7.dp.toPx()))
+                                    }
+                                }
                                 Text(c.title,color=ink,fontSize=13.sp,lineHeight=15.sp,minLines=2,
                                     textAlign=androidx.compose.ui.text.style.TextAlign.Center,fontWeight=FontWeight.Bold)
                                 Text(when{

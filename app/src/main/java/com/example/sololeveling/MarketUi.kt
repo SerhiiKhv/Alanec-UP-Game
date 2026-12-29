@@ -140,8 +140,8 @@ internal fun ShopTab(g:Game,vendor:Int,back:()->Unit,workshop:()->Unit) {
             Box(Modifier.align(Alignment.CenterStart).offset(x=10.dp,y=(-8).dp).width(maxWidth*.275f)){
                 MerchantSpeech(m,stock.all {it.key in g.gear.shopBought})
             }
-            Column(Modifier.align(Alignment.CenterEnd).padding(end=9.dp).width(maxWidth*.26f)
-                .heightIn(max=(h-shelf-45.dp).coerceAtLeast(56.dp)).verticalScroll(rememberScrollState()),
+            Column(Modifier.align(Alignment.TopEnd).padding(top=49.dp,end=9.dp).width(maxWidth*.26f)
+                .heightIn(max=(h-shelf-93.dp).coerceAtLeast(44.dp)).verticalScroll(rememberScrollState()),
                 horizontalAlignment=Alignment.End) {
                 if(vendor==0)Marker("Гартування"){polish=true}
                 if(air.cycle.event==Omen.FAIR)Text("Свято · −15%",color=Gold,modifier=Modifier.folio().padding(5.dp))
