@@ -686,7 +686,7 @@ fun App(g: Game) {
                 Row(Modifier.fillMaxSize(),horizontalArrangement=Arrangement.Absolute.Left) {
                     Box(Modifier.weight(1f).fillMaxHeight().then(if(rail)Modifier.absolutePadding(left=10.dp) else Modifier)
                         .sceneChange(tab)) {
-                        WorldClock { when(tab) {
+                        WorldClock(paused=overlay || g.banner!=null) { when(tab) {
                             0 -> HeroScreen(g,{tab=1},{settings=true},{report=true}) { tab=it }
                             1 -> QuestScreen(g)
                             2 -> LocationsHub(g)

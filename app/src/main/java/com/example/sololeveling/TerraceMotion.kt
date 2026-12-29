@@ -1,0 +1,93 @@
+package com.example.sololeveling
+
+import kotlin.math.*
+
+/** Offsets are fractions of the viewport measured from its centre. */
+internal data class TerraceLens(val zoom:Float=1f,val x:Float=0f,val y:Float=0f) {
+    fun move(focusX:Float,focusY:Float,panX:Float,panY:Float,factor:Float):TerraceLens {
+        val z=(zoom*factor).coerceIn(1f,2.5f)
+        if(z==1f)return TerraceLens()
+        val limit=(z-1f)*.5f
+        fun axis(focus:Float,pan:Float,offset:Float)=
+            ((focus-.5f)*(1f-z/zoom)+offset*z/zoom+pan).coerceIn(-limit,limit)
+        return TerraceLens(z,axis(focusX,panX,x),axis(focusY,panY,y))
+    }
+    companion object {
+        val overlook=TerraceLens(1.12f)
+        val castle=TerraceLens(2.2f,-.59f,.50f)
+    }
+}
+
+internal fun breeze(t:Float,sky:Sky):Float {
+    val gust=.54f+.23f*sin(.77f*t)+.16f*sin(1.83f*t+.6f)+.07f*sin(3.71f*t)
+    return gust*when(sky){Sky.THUNDER->1.5f;Sky.RAIN->1.17f;Sky.FOG->.55f;else->1f}
+}
+
+/**
+ * Cloth follows a damped chain hanging from the shoulder. Each section trails
+ * the one above it. A long pause cannot add energy to the simulation.
+ */
+internal class Mantle {
+    private val angle=FloatArray(8)
+    private val velocity=FloatArray(8)
+    private var last=-1f
+    fun advance(t:Float,wind:Float) {
+        var remaining=if(last<0f)0f else (t-last).coerceIn(0f,.08f)
+        last=t
+        while(remaining>0f){
+            val dt=min(remaining,1f/120)
+            for(i in 1..7){
+                val goal=.78f*angle[i-1]+wind*(.019f+.003f*i)
+                velocity[i]+=((goal-angle[i])*85f-11f*velocity[i])*dt
+                angle[i]=(angle[i]+velocity[i]*dt).coerceIn(-.2f,.24f)
+            }
+            remaining-=dt
+        }
+    }
+    fun bend(fraction:Float):Float {
+        val at=fraction.coerceIn(0f,1f)*7f
+        val i=at.toInt().coerceAtMost(6)
+        return angle[i]+(angle[i+1]-angle[i])*(at-i)
+    }
+}
+
+/** Positions are in units of figure height. The head moves with the spine,
+ * the belt is the pivot, and the right-hand weapon and planted boots stay put. */
+internal class TerracePose(val aspect:Float,val plain:Boolean) {
+    companion object { const val COLS=24;const val ROWS=32 }
+    val points=FloatArray(2*(COLS+1)*(ROWS+1))
+    private val mantle=Mantle()
+    private fun smooth(a:Float,b:Float,x:Float):Float {
+        val t=((x-a)/(b-a)).coerceIn(0f,1f)
+        return t*t*(3f-2f*t)
+    }
+    fun update(t:Float,wind:Float){
+        mantle.advance(t,wind)
+        val breath=.5f-.5f*cos(t*1.53f+.12f*sin(t*.87f))
+        val lean=.006f*sin(t*.72f)+.002f*sin(t*1.17f)
+        val hair=sin(t*3.7f)*wind*.002f
+        val left=if(plain).39f else .28f
+        val right=if(plain).635f else .69f
+        var index=0
+        for(row in 0..ROWS){
+            val y=row.toFloat()/ROWS
+            val spine=1f-smooth(.22f,.47f,y)
+            val length=smooth(.38f,.86f,y)*(1f-smooth(.87f,.97f,y))
+            val angle=mantle.bend(length)
+            val swing=length*sin(angle)*.11f
+            val lift=length*(1f-cos(angle))*.34f
+            val depth=length*sin(angle)*.075f
+            for(col in 0..COLS){
+                val u=col.toFloat()/COLS
+                val x=(u-.5f)*aspect
+                val body=spine*(1f-smooth(right,right+.11f,u))
+                val cloth=1f-smooth(left-.16f,left,u)
+                val locks=(1f-smooth(.05f,.13f,y))*(1f-smooth(.34f,.48f,u))
+                val z=depth*cloth+.007f*breath*body*smooth(.12f,.2f,y)
+                val perspective=3f/(3f-z)
+                points[index++]=(x+(y-.39f)*lean*body-swing*cloth+hair*locks)*perspective
+                points[index++]=.39f+(y-.39f-(.0045f*breath+x*lean)*body-lift*cloth)*perspective
+            }
+        }
+    }
+}

@@ -354,25 +354,21 @@ private fun Terrace(
     settings:()->Unit, report:()->Unit, navigate:(Int)->Unit
 ) {
     var viewing by rememberSaveable { mutableStateOf(false) }
+    var telescope by rememberSaveable { mutableStateOf(false) }
+    var gallery by rememberSaveable { mutableStateOf(false) }
     var hints by rememberSaveable { mutableStateOf(false) }
     var details by rememberSaveable { mutableStateOf(false) }
-    BackHandler(!details && (viewing || hints)) {
+    BackHandler(!details && !gallery && (viewing || hints)) {
         if(viewing)viewing=false else hints=false
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val w=maxWidth
         val h=maxHeight
-        Image(painterResource(if(air.daylight) R.drawable.alanec_day else R.drawable.alanec_night),
-            null,Modifier.matchParentSize(),contentScale=ContentScale.FillBounds)
-        WorldSky(air,Modifier.matchParentSize())
-        Box(Modifier.offset(w*.19f,h*.09f).size(w*.36f,h*.82f)) {
-            HeroFigure(look,g.battleWorld.artisan.form)
-        }
-        if(viewing) {
-            Box(Modifier.matchParentSize().clickable(role=Role.Button,
-                onClickLabel="Повернути інтерфейс"){viewing=false})
-            return@BoxWithConstraints
-        }
+        val world=g.battleWorld
+        val display=world.estate.display?.takeIf { it in keepsakes.indices &&
+            (it in world.estate.relics || world.estate.hasTrophy(it,world.records)) }
+        TerraceScene(air,look,world.artisan.form,display,details || gallery,viewing,telescope){viewing=false}
+        if(viewing)return@BoxWithConstraints
         // Positions are fractions of the artwork, independent of screen density.
         @Composable fun spot(x:Float,y:Float,width:Float,height:Float,label:String,action:()->Unit) {
             Box(Modifier.offset(w*x,h*y).size(w*width,h*height)
@@ -393,6 +389,8 @@ private fun Terrace(
         spot(.14f,.22f,.09f,.23f,"Герб і досягнення"){navigate(4)}
         spot(.67f,.73f,.25f,.26f,"Карта світу"){navigate(2)}
         spot(.71f,.16f,.19f,.33f,"Столиця"){navigate(3)}
+        spot(.526f,.383f,.101f,.179f,"Підзорна труба · огляд столиці"){telescope=true;viewing=true}
+        if(display!=null)spot(.683f,.647f,.074f,.14f,"Зала трофеїв · ${keepsakeNames[display]}"){gallery=true}
 
         val quests=g.quests()
         val done=quests.count { it.id in g.done }
@@ -450,7 +448,7 @@ private fun Terrace(
         }
         Box(Modifier.align(Alignment.BottomStart).size(48.dp).padding(6.dp).amethyst()
             .semantics { contentDescription="Приховати інтерфейс" }
-            .jewelTap{viewing=true},contentAlignment=Alignment.Center) {
+            .jewelTap{telescope=false;viewing=true},contentAlignment=Alignment.Center) {
             Pic(R.drawable.gem_eye,25)
         }
         Box(Modifier.align(Alignment.BottomStart).offset(x=48.dp).size(48.dp).padding(6.dp)
@@ -459,6 +457,7 @@ private fun Terrace(
             }.jewelTap{hints=!hints},contentAlignment=Alignment.Center) {
             Pic(R.drawable.gem_spark,if(hints)29 else 23)
         }
+        if(gallery)InteriorSheet("Зала трофеїв",{gallery=false}){Gallery(g)}
         if(details) LandscapeDialog("Профіль героя",{details=false}) {
             ReadingPanes(.39f,first={
                 HeroStage(look,Modifier.fillMaxWidth().height(193.dp),g.battleWorld.artisan.form)

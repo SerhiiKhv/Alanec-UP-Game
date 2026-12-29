@@ -10,6 +10,7 @@
 |---|---|---|
 | Горизонтальний режим, бічна навігація, панорами | AndroidManifest.xml, MainActivity, RealmUi, GameWindows, CapitalMap, CapitalPlan, IllustratedMap | WideWorldTest, CapitalPlanTest |
 | Спільні панелі, сцена героя, шкали, фільтри квестів і досягнень | Amethyst, ChapterUi, CompletionFilter, RealmUi | ChapterTest |
+| Жива тераса, камера, вітер, світло та трофеї | HeroUi, TerraceScene, TerraceMotion, TerraceAir, WorldSky, EstateUi | TerraceMotionTest, LivingWorldTest, HeroFrameTest |
 | Переходи, відгук кнопок, показ нагород | AlanecMotion, GameWindows, RewardPresentation, RewardUi, Game, BattleUi | RewardPresentationTest, ProgressionTest, WillTest |
 | Профіль, звіт, налаштування | HeroUi, FeaturesUi, SettingsUi, RealmUi | HeroFrameTest, ProgressionTest |
 | Навігація, щоденні та тижневі завдання | MainActivity, Game, QuestAlternatives, QuestIcons, ExerciseGroups | ExercisePickerTest, QuestGearUpdateTest |
@@ -48,6 +49,12 @@
 ## Збирання та пошук
 
 [Gradle модуля](app/build.gradle.kts) додає ресурси з [art](art/README.md) під час preBuild. [Інструкції до збірки](README.md) містять команди для окремого тесту й усіх перевірок. Для швидкого пошуку в Git можна виконати `git grep -n 'fun syncWill' -- app/src/main`. Згенеровані класи, кеші й картинки в app/build не редагуються.
+
+## Жива тераса
+
+У горизонтальній сцені `TerraceScene` розміщує героя, панораму й атмосферні ефекти. Координати світла та об’єктів у `TerraceAir` відповідають малюнку 1774 × 887. Області дотику в `HeroUi` задано частками екрана. У режимі огляду доступні лише жести камери й вихід. Зображення експоната бере індекс із `Estate.display` після перевірки права на трофей.
+
+Час сцени читають шари малювання. Анімація зупиняється у фоні, під вікнами профілю, колекції та системних повідомлень. `TerracePose` проєктує позу на наявну текстуру комплекту. `Mantle` обмежує крок інтегрування, щоб після паузи плащ не смикався. Позу й камеру не записуємо в прогрес.
 
 ## Горизонтальна арена
 

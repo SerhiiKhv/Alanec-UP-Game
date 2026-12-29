@@ -18,7 +18,7 @@ import kotlin.math.*
 internal val LocalWorldTime=compositionLocalOf { System.currentTimeMillis() }
 
 @Composable
-internal fun WorldClock(content:@Composable ()->Unit) {
+internal fun WorldClock(paused:Boolean=false,content:@Composable ()->Unit) {
     val lifecycle=LocalLifecycleOwner.current.lifecycle
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var active by remember { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
@@ -36,17 +36,17 @@ internal fun WorldClock(content:@Composable ()->Unit) {
             delay(10000L-now%10000L)
         }
     }
-    CompositionLocalProvider(LocalWorldTime provides now, LocalMovingSky provides active,content=content)
+    CompositionLocalProvider(LocalWorldTime provides now, LocalMovingSky provides (active && !paused),content=content)
 }
 
-private val LocalMovingSky=compositionLocalOf { true }
+internal val LocalMovingSky=compositionLocalOf { true }
 
 // Transparent, input-free foreground. Only the canvas reads the animation clock.
 @Composable
-internal fun WorldSky(weather:Climate,modifier:Modifier=Modifier) {
+internal fun WorldSky(weather:Climate,modifier:Modifier=Modifier,sceneTime:LongState?=null) {
     val event=weather.cycle.event
     val still=weather.sky==Sky.CLEAR && weather.season==0 && event!=Omen.STARS && event!=Omen.FAIR
-    val moving=LocalMovingSky.current && !still && android.animation.ValueAnimator.areAnimatorsEnabled()
+    val moving=sceneTime==null && LocalMovingSky.current && !still && android.animation.ValueAnimator.areAnimatorsEnabled()
     val ticks=remember { mutableLongStateOf(0L) }
     LaunchedEffect(moving) {
         while(moving) {
@@ -62,7 +62,7 @@ internal fun WorldSky(weather:Climate,modifier:Modifier=Modifier) {
     }
     val horizon=remember(top) { Brush.verticalGradient(0f to top,.23f to Color.Transparent) }
     Canvas(modifier) {
-        val s=ticks.longValue/1000f
+        val s=(sceneTime ?: ticks).longValue/1000f
         val w=size.width
         val h=size.height
         drawRect(horizon)

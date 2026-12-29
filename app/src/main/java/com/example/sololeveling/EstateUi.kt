@@ -150,10 +150,10 @@ internal fun Gallery(g:Game){
         GameAlertDialog(onDismissRequest={detail=-1},title={Text(keepsakeNames[i])},
             text={Column(horizontalAlignment=Alignment.CenterHorizontally,modifier=Modifier.fillMaxWidth().verticalScroll(rememberScrollState())){
                 Pic(keepsakes[i],96)
-                Text(if(i in owned)if(shown)"Над каміном" else "У колекції"
+                Text(if(i in owned)if(shown)"Над каміном і на терасі" else "У колекції"
                     else if(i==GUILD_CREST)"Виконай контракт гільдії рангу S" else trophyRules.getOrNull(i) ?: "Експедиція «"+Route.values().first{ i in it.pieces }.title+"»")
             }},
-            confirmButton={if(i in owned)FightButton(if(shown)"Прибрати" else "Виставити над каміном"){
+            confirmButton={if(i in owned)FightButton(if(shown)"Прибрати" else "Виставити в маєтку й на терасі"){
                 g.exhibit(if(shown)null else i);detail=-1
             }},
             dismissButton={TextButton(onClick={detail=-1}){Text("Закрити")}})
