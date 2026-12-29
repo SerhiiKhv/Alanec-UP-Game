@@ -9,6 +9,21 @@ class WideWorldTest {
     private val screens=listOf(462 to 189, 560 to 221, 652 to 269, 692 to 304,
         745 to 333, 824 to 335, 930 to 368, 1160 to 668)
 
+    @Test fun rightRailKeepsDirectAndReturnDestinationsVisible() {
+        for((_,height) in screens)for(cell in listOf(48,58,79)){
+            var offset=0
+            for(tab in listOf(4,2,3,0,1,4,0)){
+                val top=8+tab*cell
+                val visible=top>=offset && top+cell<=offset+height
+                val target=railScrollTarget(offset,tab,cell,height,8)
+                if(visible)assertEquals(offset,target)
+                assertTrue(target in 0..maxOf(0,16+5*cell-height))
+                assertTrue(top-target>=0 && top+cell-target<=height)
+                offset=target
+            }
+        }
+    }
+
     @Test fun everyCapitalEntranceCanBeReachedWithoutClipping() {
         for ((w,h) in screens) {
             val plan=CapitalPlan(w.toFloat(),h.toFloat())

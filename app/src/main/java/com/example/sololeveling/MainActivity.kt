@@ -683,9 +683,8 @@ fun App(g: Game) {
             }
             BoxWithConstraints(Modifier.fillMaxSize().then(edges).then(if(overlay)Modifier.clearAndSetSemantics{} else Modifier)) {
                 val rail=showNav && !(tab==0 && maxWidth>maxHeight && maxWidth>=436.dp)
-                Row(Modifier.fillMaxSize()) {
-                    if(rail) RealmRail(items,tab){tab=it}
-                    Box(Modifier.weight(1f).fillMaxHeight().then(if(rail)Modifier.padding(end=10.dp) else Modifier)
+                Row(Modifier.fillMaxSize(),horizontalArrangement=Arrangement.Absolute.Left) {
+                    Box(Modifier.weight(1f).fillMaxHeight().then(if(rail)Modifier.absolutePadding(left=10.dp) else Modifier)
                         .sceneChange(tab)) {
                         WorldClock { when(tab) {
                             0 -> HeroScreen(g,{tab=1},{settings=true},{report=true}) { tab=it }
@@ -695,6 +694,7 @@ fun App(g: Game) {
                             else -> AchScreen(g)
                         } }
                     }
+                    if(rail) RealmRail(items,tab){tab=it}
                 }
             }
             if(settings) SettingsDialog(g){settings=false}

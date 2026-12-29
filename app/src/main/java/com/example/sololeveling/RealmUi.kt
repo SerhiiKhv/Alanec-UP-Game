@@ -19,19 +19,37 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.unit.*
 
+internal fun railScrollTarget(current:Int,tab:Int,cell:Int,viewport:Int,inset:Int):Int {
+    val top=inset+cell*tab
+    val minScroll=(top+cell-viewport).coerceIn(0,top)
+    return current.coerceIn(minScroll,top)
+}
+
 @Composable
 internal fun RealmRail(items:List<Pair<String,Int>>,tab:Int,onTab:(Int)->Unit) {
-    BoxWithConstraints(Modifier.fillMaxHeight().width(78.dp).background(Brush.verticalGradient(listOf(Bg2,Bg1,Bg2)))) {
-        val short=maxHeight<315.dp
-        val cell=((maxHeight-16.dp)/items.size).coerceIn(48.dp,79.dp)
-        Column(Modifier.fillMaxSize().selectableGroup().verticalScroll(rememberScrollState())
-            .padding(start=11.dp,end=5.dp,top=8.dp,bottom=8.dp),verticalArrangement=Arrangement.Center) {
+    val density=androidx.compose.ui.platform.LocalDensity.current
+    val width=with(density){(16.dp+50.sp.toDp()).coerceIn(78.dp,114.dp)}
+    BoxWithConstraints(Modifier.fillMaxHeight().width(width).background(Brush.verticalGradient(listOf(Bg2,Bg1,Bg2)))) {
+        val short=maxHeight<315.dp || density.fontScale>1.25f
+        val minCell=maxOf(48.dp,with(density){13.sp.toDp()}+32.dp)
+        val cell=((maxHeight-16.dp)/items.size).coerceIn(minCell,maxOf(79.dp,minCell))
+        val scroll=rememberScrollState()
+        val viewport=maxHeight
+        LaunchedEffect(tab,viewport,cell,density){
+            // The terrace can open the last tab directly, even on very short displays.
+            val target=with(density){railScrollTarget(scroll.value,tab,cell.roundToPx(),viewport.roundToPx(),8.dp.roundToPx())}
+            if(scroll.value!=target)scroll.scrollTo(target)
+        }
+        Column(Modifier.fillMaxSize().selectableGroup().verticalScroll(scroll)
+            .absolutePadding(left=5.dp,right=11.dp,top=8.dp,bottom=8.dp),verticalArrangement=Arrangement.Center) {
             items.forEachIndexed { i,(name,icon) ->
                 val active=i==tab
+                val touch=remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
                 Box(Modifier.height(cell).fillMaxWidth().padding(vertical=1.dp)
+                    .pressResponse(touch)
                     .then(if(active)Modifier.folio(true) else Modifier)
-                    .selectable(active,role=Role.Tab){onTab(i)},contentAlignment=Alignment.Center) {
-                    if(active)Spacer(Modifier.align(Alignment.CenterStart).height(24.dp).width(3.dp)
+                    .selectable(active,interactionSource=touch,indication=LocalIndication.current,role=Role.Tab){onTab(i)},contentAlignment=Alignment.Center) {
+                    if(active)Spacer(Modifier.align(AbsoluteAlignment.CenterRight).height(24.dp).width(3.dp)
                         .background(leafEdge,RoundedCornerShape(2.dp)))
                     Column(horizontalAlignment=Alignment.CenterHorizontally) {
                         Pic(icon,if(short)24 else 31,Modifier.alpha(if(active)1f else .82f))
@@ -41,7 +59,7 @@ internal fun RealmRail(items:List<Pair<String,Int>>,tab:Int,onTab:(Int)->Unit) {
                 }
             }
         }
-        Box(Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(1.dp).background(leafEdge))
+        Box(Modifier.align(AbsoluteAlignment.CenterLeft).fillMaxHeight().width(1.dp).background(leafEdge))
     }
 }
 
