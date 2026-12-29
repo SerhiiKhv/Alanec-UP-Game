@@ -63,8 +63,10 @@ private val movesList=strPool+endPool
     val monday=startOfWeek(day)
     val n=days.count{it in monday..monday+6}
     Row(verticalAlignment=Alignment.CenterVertically){
+        Pic(if(n>=plan)R.drawable.gem_check else R.drawable.gem_clock,19)
+        Spacer(Modifier.width(6.dp))
         Text(label,Modifier.weight(1f),color=Color.White,fontWeight=FontWeight.SemiBold)
-        LifeCaption("$n / $plan дн."+(if(n>=plan)" ✓" else ""),tint)
+        LifeCaption("$n / $plan дн.",if(n>=plan)Gold else tint)
     }
     Spacer(Modifier.height(5.dp))
     Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
@@ -73,7 +75,7 @@ private val movesList=strPool+endPool
             val active=d in days
             val shape=RoundedCornerShape(9.dp)
             Box(Modifier.weight(1f).height(33.dp).background(if(active)tint else Color(0xFF2C1E40),shape)
-                .then(if(d==day)Modifier.border(1.dp,Gold,shape) else Modifier),contentAlignment=Alignment.Center){
+                .then(if(d==day)Modifier.border(2.dp,leafEdge,shape) else Modifier),contentAlignment=Alignment.Center){
                 Text(s,color=if(active)Color(0xFF170A23) else LilacLife,fontSize=12.sp)
             }
         }
@@ -116,8 +118,7 @@ private fun Aim.format(n:Int,key:String)=when(this){
     }
     Panel{
         Row(verticalAlignment=Alignment.CenterVertically){
-            Glow("Мій тиждень",17)
-            Spacer(Modifier.weight(1f))
+            Box(Modifier.weight(1f)){ChapterHeading(R.drawable.gem_scroll,"Мій тиждень")}
             TextButton({edit=true}){Text("Змінити план",color=Gold)}
         }
         WeekLine("Вправи",l.sport,p.gymPlan,g.epoch,NeonSoft)
@@ -125,8 +126,7 @@ private fun Aim.format(n:Int,key:String)=when(this){
         WeekLine("Англійська",l.english,p.studyPlan,g.epoch,MintLife)
     }
     Row(verticalAlignment=Alignment.CenterVertically){
-        Glow("Цілі · ${p.active.size}/8",17)
-        Spacer(Modifier.weight(1f))
+        Box(Modifier.weight(1f)){ChapterHeading(R.drawable.gem_trophy,"Цілі","${p.active.size}/8")}
         LifeButton("+ Нова ціль",enabled=p.active.size<8){create=true}
     }
     if(p.active.isEmpty())LifeCaption("Обери свій рубіж. Наприклад, 30 віджимань за підхід або 500 засвоєних слів.")

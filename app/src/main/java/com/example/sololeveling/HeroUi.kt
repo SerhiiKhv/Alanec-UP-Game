@@ -5,7 +5,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.res.imageResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.layout.Layout
@@ -43,10 +42,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
-private val midnight = Color(0xFF100C25)
-private val lilac = Color(0xFFE0D2FF)
+private val midnight = Bg1
+private val lilac = NeonSoft
 private val frameLine = Color(0xFF655586)
-private val gilded = Color(0xFFFFD990)
+private val gilded = Gold
 private enum class HeroPage { HOME, ATTRIBUTES, INVENTORY, PROGRESS, JOURNAL, SKILLS, PERSONAL }
 
 @Composable
@@ -70,7 +69,7 @@ internal fun HeroScreen(g: Game, onDaily: () -> Unit, settings:()->Unit, report:
         HeroPage.PROGRESS -> HeroDetails("Прогрес", home) {
             val next=g.nextRankLevel
             DetailPair({
-                Glow("Розвиток",16)
+                ChapterHeading(R.drawable.gem_crystal,"Розвиток")
                 ProgressEntry(R.drawable.ic_xp,"Рівень ${g.level}","${g.xpInLevel} / ${g.xpNeed} XP")
                 Bar(g.xpInLevel.toFloat()/g.xpNeed)
                 ProgressEntry(rankIcon(g.rank),"Ранг ${g.rank}",when{
@@ -78,13 +77,15 @@ internal fun HeroScreen(g: Game, onDaily: () -> Unit, settings:()->Unit, report:
                     next!=null -> "До наступного ще ${next-g.level} рів."
                     else -> "Найвищий ранг"
                 })
-                ProgressEntry(R.drawable.nav_boss,"Бойовий рівень ${g.combatLevel}","${g.combatXp} бойового XP")
+                ProgressEntry(R.drawable.gem_swords,"Бойовий рівень ${g.combatLevel}","${g.combatXpInLevel} / ${g.combatXpNeed} XP")
+                Bar(g.combatXpInLevel.toFloat()/g.combatXpNeed.coerceAtLeast(1),battleXpSurface)
+                Text("Усього бойового XP · ${g.combatXp}",color=Dim,fontSize=12.sp)
                 Wallet(g)
             },{
-                Glow("Активність",16)
+                ChapterHeading(R.drawable.gem_scroll,"Активність")
                 ProgressEntry(R.drawable.ic_streak,"Серія днів","${g.streak}  ·  Рекорд ${g.bestStreak}")
                 ProgressEntry(R.drawable.ach_perfect_day,"Ідеальні дні",g.perfectDays.toString())
-                ProgressEntry(R.drawable.nav_quests,"Виконано квестів",g.questsDone.toString())
+                ProgressEntry(R.drawable.gem_scroll,"Виконано квестів",g.questsDone.toString())
                 ProgressEntry(R.drawable.ach_boss_hunter,"Реальні випробування",g.bossWins.toString())
                 LifeButton("Цілі й майстерність ›",Modifier.fillMaxWidth()){page=HeroPage.PERSONAL}
             })
@@ -96,7 +97,7 @@ internal fun HeroScreen(g: Game, onDaily: () -> Unit, settings:()->Unit, report:
 private fun HeroDetails(title: String, back: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal=10.dp),horizontalAlignment=Alignment.CenterHorizontally) {
         Row(Modifier.widthIn(max=720.dp).fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-            TextButton(onClick=back){Text("‹ Герой",color=Gold)}
+            HeroBack(back)
             Glow(title,18)
         }
         Column(Modifier.widthIn(max=720.dp).fillMaxWidth().weight(1f)
@@ -197,7 +198,7 @@ private fun HeroHome(
 }
 
 @Composable
-private fun HeroIdentity(g: Game, look:SetLook, small:Boolean, onSettings:(()->Unit)?) {
+internal fun HeroIdentity(g: Game, look:SetLook, small:Boolean, onSettings:(()->Unit)?) {
     val tile=RoundedCornerShape(13.dp)
     Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF241341),midnight)))
         .padding(horizontal=14.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
@@ -213,7 +214,7 @@ private fun HeroIdentity(g: Game, look:SetLook, small:Boolean, onSettings:(()->U
             Text(g.title,fontSize=13.sp,lineHeight=16.sp,color=NeonSoft,maxLines=2,overflow=TextOverflow.Ellipsis)
         }
         if(onSettings!=null)IconButton(onClick=onSettings) {
-            Image(painterResource(R.drawable.ic_settings_gear),"Налаштування",Modifier.size(30.dp))
+            Image(painterResource(R.drawable.gem_gear),"Налаштування",Modifier.size(30.dp))
         }
     }
 }
@@ -250,7 +251,7 @@ private fun HeroStats(g:Game,onDaily:()->Unit,small:Boolean,showQuest:Boolean=tr
                 horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically) {
                 Row(Modifier.background(midnight.copy(alpha=.70f),tile).border(1.dp,frameLine,tile)
                     .padding(horizontal=if(small)4.dp else 9.dp,vertical=5.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Pic(R.drawable.nav_quests,if(small)22 else 26)
+                    Pic(R.drawable.gem_scroll,if(small)22 else 26)
                     Spacer(Modifier.width(4.dp))
                     Text(remaining.toString(),color=accent,fontSize=17.sp,fontWeight=FontWeight.Bold)
                 }
@@ -274,7 +275,7 @@ private fun HeroStats(g:Game,onDaily:()->Unit,small:Boolean,showQuest:Boolean=tr
 }
 
 @Composable
-private fun HeroFigure(look:SetLook,form:PathForm?) {
+internal fun HeroFigure(look:SetLook,form:PathForm?) {
     Box(Modifier.fillMaxSize().drawWithCache {
         val mid=Offset(size.width*.5f,size.height*.52f)
         val halo=form?.let { Brush.radialGradient(listOf(Color(it.color).copy(alpha=.21f),
@@ -303,9 +304,9 @@ private fun HeroShortcuts(open: (HeroPage) -> Unit, onReport: () -> Unit) {
                 HeroShortcut(if (short) "Показники" else "Характеристики", R.drawable.stat_str, Modifier.weight(1.2f)) {
                     open(HeroPage.ATTRIBUTES)
                 }
-                HeroShortcut("Інвентар", R.drawable.ic_bag, Modifier.weight(1f)) { open(HeroPage.INVENTORY) }
+                HeroShortcut("Інвентар", R.drawable.gem_bag, Modifier.weight(1f)) { open(HeroPage.INVENTORY) }
                 HeroShortcut("Навички", R.drawable.skill_awakening, Modifier.weight(1f)) { open(HeroPage.SKILLS) }
-                HeroShortcut("Прогрес", R.drawable.ic_upgrade, Modifier.weight(1f)) { open(HeroPage.PROGRESS) }
+                HeroShortcut("Прогрес", R.drawable.gem_book, Modifier.weight(1f)) { open(HeroPage.PROGRESS) }
             }
             Spacer(Modifier.height(6.dp))
             Spacer(Modifier.fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(
@@ -313,7 +314,7 @@ private fun HeroShortcuts(open: (HeroPage) -> Unit, onReport: () -> Unit) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 HeroLink("Тижневий звіт", R.drawable.ic_streak, Modifier.weight(1f), onReport)
                 Spacer(Modifier.width(1.dp).height(18.dp).background(frameLine))
-                HeroLink("Журнал тіла", R.drawable.eng_writing, Modifier.weight(1f)) { open(HeroPage.JOURNAL) }
+                HeroLink("Журнал тіла", R.drawable.gem_body, Modifier.weight(1f)) { open(HeroPage.JOURNAL) }
             }
         }
     }
@@ -345,11 +346,6 @@ private fun HeroLink(label: String, icon: Int, modifier: Modifier, click: () -> 
     }
 }
 
-private fun Modifier.amethyst(shape:androidx.compose.ui.graphics.Shape=CircleShape) =
-    clip(shape).background(Brush.verticalGradient(listOf(
-        Color(0xFF7529A5), Color(0xFF300B4D), Color(0xFF180724), Color(0xFF541981))))
-        .border(1.3.dp,Brush.linearGradient(listOf(gilded,Color(0xFFB67835),gilded)),shape)
-
 @Composable
 private fun Terrace(
     g:Game, air:Climate, look:SetLook, open:(HeroPage)->Unit, daily:()->Unit,
@@ -358,8 +354,8 @@ private fun Terrace(
     var viewing by rememberSaveable { mutableStateOf(false) }
     var hints by rememberSaveable { mutableStateOf(false) }
     var details by rememberSaveable { mutableStateOf(false) }
-    BackHandler(viewing || details || hints) {
-        when { details -> details=false; viewing -> viewing=false; else -> hints=false }
+    BackHandler(!details && (viewing || hints)) {
+        if(viewing)viewing=false else hints=false
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val w=maxWidth
@@ -430,54 +426,64 @@ private fun Terrace(
         @Composable fun orb(label:String,icon:Int,go:()->Unit) {
             Box(Modifier.size((h/7).coerceIn(48.dp,68.dp)).padding(3.dp).amethyst()
                 .clickable(role=Role.Button,onClick=go),contentAlignment=Alignment.Center) {
-                Image(painterResource(icon),label,Modifier.fillMaxSize(.62f),
-                    colorFilter=androidx.compose.ui.graphics.ColorFilter.tint(gilded))
+                Image(painterResource(icon),label,Modifier.fillMaxSize(.68f))
             }
         }
         Row(Modifier.align(Alignment.TopEnd).padding(end=4.dp),verticalAlignment=Alignment.CenterVertically){
             Box(Modifier.widthIn(max=w*.31f).amethyst().padding(horizontal=10.dp,vertical=4.dp)){Wallet(g)}
-            orb("Налаштування",R.drawable.ic_settings_gear,settings)
+            orb("Налаштування",R.drawable.gem_gear,settings)
         }
         Column(Modifier.align(Alignment.TopEnd).padding(top=(h/7).coerceIn(48.dp,68.dp),end=4.dp)
             .verticalScroll(rememberScrollState())) {
             Box {
-                orb("Квести, залишилося ${quests.size-done}",R.drawable.terrace_scroll,daily)
+                orb("Квести, залишилося ${quests.size-done}",R.drawable.gem_scroll,daily)
                 Text((quests.size-done).toString(),Modifier.align(Alignment.BottomEnd)
                     .amethyst().padding(horizontal=5.dp),color=gilded,fontSize=11.sp)
             }
-            orb("Інвентар",R.drawable.terrace_bag){open(HeroPage.INVENTORY)}
-            orb("Навички",R.drawable.terrace_swords){open(HeroPage.SKILLS)}
-            orb("Прогрес",R.drawable.terrace_book){open(HeroPage.PROGRESS)}
-            orb("Місто",R.drawable.terrace_castle){navigate(3)}
-            orb("Локації",R.drawable.terrace_compass){navigate(2)}
+            orb("Інвентар",R.drawable.gem_bag){open(HeroPage.INVENTORY)}
+            orb("Навички",R.drawable.gem_swords){open(HeroPage.SKILLS)}
+            orb("Прогрес",R.drawable.gem_book){open(HeroPage.PROGRESS)}
+            orb("Місто",R.drawable.gem_castle){navigate(3)}
+            orb("Локації",R.drawable.gem_compass){navigate(2)}
         }
         Box(Modifier.align(Alignment.BottomStart).size(48.dp).padding(6.dp).amethyst()
             .semantics { contentDescription="Приховати інтерфейс" }
             .clickable(role=Role.Button){viewing=true},contentAlignment=Alignment.Center) {
-            Canvas(Modifier.size(23.dp,14.dp)) {
-                drawOval(gilded,style=androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
-                drawCircle(gilded,size.height*.34f)
-            }
+            Pic(R.drawable.gem_eye,25)
         }
         Box(Modifier.align(Alignment.BottomStart).offset(x=48.dp).size(48.dp).padding(6.dp)
             .amethyst().semantics {
                 contentDescription=if(hints)"Сховати підсвічування" else "Підсвітити інтерактивні об’єкти"
             }.clickable(role=Role.Button){hints=!hints},contentAlignment=Alignment.Center) {
-            Text("✦",color=if(hints)Color.White else gilded,fontSize=23.sp,lineHeight=24.sp)
+            Pic(R.drawable.gem_spark,if(hints)29 else 23)
         }
-        if(details) {
-            Box(Modifier.matchParentSize().background(Color(0x66090015)).clickable(
-                onClickLabel="Закрити профіль"){details=false})
-            Column(Modifier.padding(6.dp).widthIn(max=310.dp).verticalScroll(rememberScrollState())
-                .amethyst(RoundedCornerShape(16.dp)).padding(8.dp)) {
-                HeroIdentity(g,look,true,null)
-                HeroStats(g,daily,true){open(HeroPage.PROGRESS)}
-                g.battleWorld.activeTitle?.let { Text(it,color=gilded) }
-                LifeButton("Показники",Modifier.fillMaxWidth()){open(HeroPage.ATTRIBUTES)}
-                LifeButton("Звіт",Modifier.fillMaxWidth()){details=false; report()}
-                LifeButton("Журнал тіла",Modifier.fillMaxWidth()){open(HeroPage.JOURNAL)}
-                LifeButton("Досягнення",Modifier.fillMaxWidth()){navigate(4)}
-                LifeButton("Закрити",Modifier.fillMaxWidth()){details=false}
+        if(details) LandscapeDialog("Профіль героя",{details=false}) {
+            ReadingPanes(.39f,first={
+                HeroStage(look,Modifier.fillMaxWidth().height(193.dp),g.battleWorld.artisan.form)
+                LifeButton(look.title,Modifier.fillMaxWidth(),icon=R.drawable.gem_bag){open(HeroPage.INVENTORY)}
+            }) {
+                Column(Modifier.fillMaxWidth().folio()){
+                    HeroIdentity(g,look,true,null)
+                    g.battleWorld.activeTitle?.let {
+                        Text(it,Modifier.padding(horizontal=14.dp,vertical=4.dp),color=gilded,fontSize=14.sp)
+                    }
+                    HeroStats(g,daily,true){open(HeroPage.PROGRESS)}
+                }
+                ChapterHeading(R.drawable.gem_swords,"Бойовий рівень ${g.combatLevel}")
+                Text("${g.combatXpInLevel} / ${g.combatXpNeed} бойового XP",color=Ivory,fontSize=13.sp)
+                Bar(g.combatXpInLevel.toFloat()/g.combatXpNeed.coerceAtLeast(1),battleXpSurface)
+                Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                    LifeButton("Показники",Modifier.weight(1f),icon=R.drawable.gem_crystal){open(HeroPage.ATTRIBUTES)}
+                    LifeButton("Навички",Modifier.weight(1f),icon=R.drawable.gem_swords){open(HeroPage.SKILLS)}
+                }
+                Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                    LifeButton("Прогрес",Modifier.weight(1f),icon=R.drawable.gem_hero){open(HeroPage.PROGRESS)}
+                    LifeButton("Досягнення",Modifier.weight(1f),icon=R.drawable.gem_trophy){navigate(4)}
+                }
+                Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                    LifeButton("Журнал тіла",Modifier.weight(1f),icon=R.drawable.gem_body){open(HeroPage.JOURNAL)}
+                    LifeButton("Звіт",Modifier.weight(1f),icon=R.drawable.gem_report){details=false; report()}
+                }
             }
         }
     }

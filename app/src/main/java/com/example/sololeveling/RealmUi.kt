@@ -13,24 +13,15 @@ import androidx.compose.ui.*
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.unit.*
 
-private val leafEdge=Brush.linearGradient(listOf(Color(0xFFFFE3A8),Color(0xFF926544),Color(0xFFEEC78D)))
-private val stoneEdge=Brush.linearGradient(listOf(Color(0xFF947453),Color(0xFF57405D),Color(0xFF786452)))
-internal fun gameEdge(active:Boolean)=BorderStroke(1.dp,if(active)leafEdge else stoneEdge)
-internal fun Modifier.folio(active:Boolean=false):Modifier {
-    val shape=RoundedCornerShape(12.dp)
-    return clip(shape).background(Brush.verticalGradient(listOf(
-        if(active) Color(0xF958326E) else Color(0xEF30213D),Color(0xF5130E20))))
-        .border(gameEdge(active),shape)
-}
-
 @Composable
 internal fun RealmRail(items:List<Pair<String,Int>>,tab:Int,onTab:(Int)->Unit) {
-    BoxWithConstraints(Modifier.fillMaxHeight().width(78.dp).background(Color(0xDC100C19))) {
+    BoxWithConstraints(Modifier.fillMaxHeight().width(78.dp).background(Brush.verticalGradient(listOf(Bg2,Bg1,Bg2)))) {
         val short=maxHeight<315.dp
         val cell=((maxHeight-16.dp)/items.size).coerceIn(48.dp,79.dp)
         Column(Modifier.fillMaxSize().selectableGroup().verticalScroll(rememberScrollState())
@@ -40,8 +31,10 @@ internal fun RealmRail(items:List<Pair<String,Int>>,tab:Int,onTab:(Int)->Unit) {
                 Box(Modifier.height(cell).fillMaxWidth().padding(vertical=1.dp)
                     .then(if(active)Modifier.folio(true) else Modifier)
                     .selectable(active,role=Role.Tab){onTab(i)},contentAlignment=Alignment.Center) {
+                    if(active)Spacer(Modifier.align(Alignment.CenterStart).height(24.dp).width(3.dp)
+                        .background(leafEdge,RoundedCornerShape(2.dp)))
                     Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                        Pic(icon,if(short)24 else 31)
+                        Pic(icon,if(short)24 else 31,Modifier.alpha(if(active)1f else .82f))
                         Text(name,color=if(active)Gold else NeonSoft,fontSize=11.sp,lineHeight=13.sp,
                             fontFamily=FontFamily.Serif,fontWeight=FontWeight.Bold,maxLines=1)
                     }
@@ -85,6 +78,8 @@ internal fun LandscapeDialog(title:String,close:()->Unit,width:Dp=748.dp,body:@C
                     Box(Modifier.weight(1f)){Glow(title,17)}
                     androidx.compose.material3.TextButton(onClick=close){Text("Закрити  ×",color=Gold)}
                 }
+                Spacer(Modifier.fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(
+                    listOf(Color.Transparent,AntiqueGold,Color.Transparent))))
                 Box(Modifier.weight(1f).fillMaxWidth(),content=body)
             }
         }

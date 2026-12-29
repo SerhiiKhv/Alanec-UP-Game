@@ -249,9 +249,7 @@ val tierColors = listOf(
 fun Chip(text: String, sel: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (sel) Color(0xFF533264) else Color(0xFF23192F))
-            .border(gameEdge(sel),RoundedCornerShape(16.dp))
+            .folio(sel)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp)
     ) {
@@ -269,12 +267,12 @@ fun SmallBtn(text: String, modifier: Modifier = Modifier, enabled: Boolean = tru
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier,
-        border=gameEdge(enabled),shape=RoundedCornerShape(9.dp),
+        modifier = modifier.folio(enabled),
+        shape=RoundedCornerShape(12.dp),
         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Color(0xFF6931A9),
-            contentColor = Color.White,
+            containerColor = Color.Transparent,
+            contentColor = Ivory,
             disabledContainerColor = Color(0xFF30283F),
             disabledContentColor = Color(0xFFBDB3CA)
         )
@@ -396,7 +394,7 @@ private fun EquipmentSlot(g: Game,slot:Int,drag:EquipDrag,onSelect:(Int)->Unit) 
     val shape=RoundedCornerShape(10.dp)
     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
         Box(Modifier.size(49.dp).onGloballyPositioned { drag.slots[slot]=it.boundsInRoot() }
-            .clip(shape).background(if(match)Color(0xFF214833) else Color(0xFF1A1027))
+            .clip(shape).then(if(match)Modifier.background(Color(0xFF214833)) else Modifier.background(slotSurface))
             .border(if(match)3.dp else 1.5.dp,frame,shape)
             .semantics { contentDescription=GearInfo.slotNames[slot]+": "+(equipped?.name ?: "Порожній слот") }
             .clickable(enabled=equipped!=null && holding==null) { equipped?.let { onSelect(it.id) } },
@@ -504,6 +502,12 @@ private fun EquipmentWorkspace(g:Game,modifier:Modifier=Modifier,onSelect:(Int)-
                 else -> true
             }
     }.let { g.armory.orderOf(it) }
+    fun resetFilters(){
+        slotFilter=0
+        familyFilter=GearCatalog.ANY
+        rarityFilter=0
+        statusFilter=0
+    }
     if(kits)KitDialog(g){kits=false}
     if(bulk)BulkDialog(g,list){bulk=false}
     val density=LocalDensity.current
@@ -511,12 +515,20 @@ private fun EquipmentWorkspace(g:Game,modifier:Modifier=Modifier,onSelect:(Int)-
         Row(Modifier.fillMaxSize(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             Column(Modifier.fillMaxWidth(.417f).verticalScroll(rememberScrollState()),
                 verticalArrangement=Arrangement.spacedBy(6.dp)) {
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-                Glow("ЕКІПІРОВКА",16)
-                Text("${g.armory.display(g.gear.items).title} · ${g.gear.items.count { it.eq }}/8",
-                    color=NeonSoft,fontSize=12.sp,modifier=Modifier.padding(start=6.dp),maxLines=1,overflow=TextOverflow.Ellipsis)
+            val worn=g.gear.items.worn()
+            val look=g.armory.display(g.gear.items)
+            val leading=worn.lookCounts().maxByOrNull { it.value }
+            Row(Modifier.fillMaxWidth().folio().padding(6.dp),verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                Image(painterResource(look.face),null,Modifier.size(44.dp).amethyst())
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
+                    Text(look.title,color=Gold,fontSize=14.sp,fontWeight=FontWeight.Bold)
+                    Text(if(g.armory.skin==look)"Закріплено · ${worn.size}/8" else "Споряджено · ${worn.size}/8",
+                        color=Ivory,fontSize=12.sp)
+                    Milestones(worn.size,8)
+                }
             }
-            Column(Modifier.fillMaxWidth().background(Color(0xFF160E21),RoundedCornerShape(12.dp)).border(1.dp,Color(0xFF563978),RoundedCornerShape(12.dp)).padding(6.dp),
+            Column(Modifier.fillMaxWidth().folio().padding(6.dp),
                 verticalArrangement=Arrangement.spacedBy(4.dp)) {
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
                     (0..3).forEach { Box(Modifier.weight(1f),contentAlignment=Alignment.Center){ EquipmentSlot(g,it,drag,onSelect) } }
@@ -524,6 +536,12 @@ private fun EquipmentWorkspace(g:Game,modifier:Modifier=Modifier,onSelect:(Int)-
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
                     listOf(7,4,5,6).forEach { Box(Modifier.weight(1f),contentAlignment=Alignment.Center){ EquipmentSlot(g,it,drag,onSelect) } }
                 }
+            }
+            if(worn.any { it.broken })Text("Потребують ремонту · ${worn.count { it.broken }}",color=Danger,fontSize=13.sp)
+            if(look==SetLook.PLAIN) {
+                Text("${leading?.key?.title ?: "До зміни образу"} · ${leading?.value ?: 0}/$LOOK_THRESHOLD",
+                    color=NeonSoft,fontSize=12.sp)
+                Milestones(leading?.value ?: 0,LOOK_THRESHOLD,AmethystLight)
             }
             }
             Column(Modifier.weight(1f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(5.dp)){
@@ -536,7 +554,8 @@ private fun EquipmentWorkspace(g:Game,modifier:Modifier=Modifier,onSelect:(Int)-
                 SmallBtn("Розібрати",Modifier.weight(1f),list.isNotEmpty()){bulk=true}
             }
             if(filters) {
-            GameAlertDialog(onDismissRequest={filters=false},title={Glow("Фільтри")},confirmButton={
+            GameAlertDialog(onDismissRequest={filters=false},title={Glow("Фільтри")},
+                dismissButton={if(filtered)TextButton(onClick={resetFilters()}){Text("Скинути",color=NeonSoft)}},confirmButton={
                 FightButton("Показати · ${list.size}"){filters=false}
             },text={
             Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(7.dp)){
@@ -558,7 +577,11 @@ private fun EquipmentWorkspace(g:Game,modifier:Modifier=Modifier,onSelect:(Int)-
             }
             if(list.isEmpty()) {
                 Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center) {
-                    Text(if(all.isEmpty())"Інвентар порожній" else "Немає предметів за цими фільтрами",color=Dim,fontSize=13.sp)
+                    Column(horizontalAlignment=Alignment.CenterHorizontally){
+                        Pic(R.drawable.gem_bag,34)
+                        Text(if(all.isEmpty())"Інвентар порожній" else "Немає предметів за цими фільтрами",color=Dim,fontSize=13.sp)
+                        if(filtered)TextButton(onClick={resetFilters()}){Text("Скинути фільтри",color=Gold)}
+                    }
                 }
             } else LazyVerticalGrid(columns=GridCells.Adaptive(70.dp),modifier=Modifier.weight(1f).fillMaxWidth(),
                 contentPadding=PaddingValues(bottom=8.dp),horizontalArrangement=Arrangement.spacedBy(7.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
@@ -618,10 +641,10 @@ private fun LootFocus(g: Game) {
 @Composable
 internal fun Wallet(g: Game) {
     Row(Modifier.horizontalScroll(rememberScrollState()),verticalAlignment=Alignment.CenterVertically) {
-        Pic(R.drawable.ic_gold,20,Modifier.semantics { contentDescription = "Золото" })
+        Pic(R.drawable.gem_coin,20,Modifier.semantics { contentDescription = "Золото" })
         Text(" ${g.gear.gold}",color=Gold,fontWeight=FontWeight.Bold,fontSize=13.sp)
         Spacer(Modifier.width(9.dp))
-        Pic(R.drawable.ic_shards,20,Modifier.semantics { contentDescription = "Уламки" })
+        Pic(R.drawable.gem_shards,20,Modifier.semantics { contentDescription = "Уламки" })
         Text(" ${g.gear.shards}",color=NeonSoft,fontWeight=FontWeight.Bold,fontSize=13.sp)
     }
 }
@@ -632,9 +655,9 @@ internal fun InventoryScreen(g: Game, onBack: () -> Unit) {
     var sel by rememberSaveable { mutableIntStateOf(-1) }
     Column(Modifier.fillMaxSize().padding(horizontal=12.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-            TextButton(onClick=onBack) { Text("‹  Герой",color=Gold) }
+            HeroBack(onBack)
             Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-            Chip("Екіпіровка",section==0){ section=0 }
+            Chip("Спорядження",section==0){ section=0 }
             Chip("Палата",section==3){ section=3 }
             Chip("Матеріали",section==1){ section=1 }
             Chip("Ефекти",section==2){ section=2 }
@@ -667,7 +690,15 @@ internal fun InventoryScreen(g: Game, onBack: () -> Unit) {
                     val result=g.armory.display(worn)
                     val trial=SetLook.of(si)
                     val n=trial?.let { worn.lookCounts()[it] } ?: 0
-                    Text("Образ · ${result.title}",color=NeonSoft,fontSize=14.sp)
+                    val current=g.armory.display(g.gear.items)
+                    Row(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalAlignment=Alignment.CenterVertically,
+                        horizontalArrangement=Arrangement.spacedBy(7.dp)){
+                        Image(painterResource(current.face),current.title,Modifier.size(36.dp).amethyst())
+                        Text("→",color=Gold)
+                        Image(painterResource(result.face),result.title,Modifier.size(36.dp).amethyst())
+                        Text(if(current==result)"Без зміни образу" else result.title,Modifier.weight(1f),color=NeonSoft,fontSize=14.sp)
+                    }
+                    if(trial!=null && n<LOOK_THRESHOLD)Milestones(n,LOOK_THRESHOLD,AmethystLight)
                     if(trial!=null && trial!=result) Text(when {
                         g.armory.skin!=null -> "Образ закріплено в Збройній палаті"
                         si.broken -> "Спочатку полагодь предмет"

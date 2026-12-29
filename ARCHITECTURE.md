@@ -9,6 +9,7 @@
 | Задача | Де читати й змінювати | З чого почати перевірку |
 |---|---|---|
 | Горизонтальний режим, бічна навігація, панорами | AndroidManifest.xml, MainActivity, RealmUi, GameWindows, CapitalMap, CapitalPlan, IllustratedMap | WideWorldTest, CapitalPlanTest |
+| Спільні панелі, сцена героя, шкали, фільтри квестів і досягнень | Amethyst, ChapterUi, CompletionFilter, RealmUi | ChapterTest |
 | Профіль, звіт, налаштування | HeroUi, FeaturesUi, SettingsUi, RealmUi | HeroFrameTest, ProgressionTest |
 | Навігація, щоденні та тижневі завдання | MainActivity, Game, QuestAlternatives, QuestIcons, ExerciseGroups | ExercisePickerTest, QuestGearUpdateTest |
 | Рівень, іспити, реальний і бойовий XP | RealLifeProgress, CombatProgress, Extras, Game | ProgressionTest |

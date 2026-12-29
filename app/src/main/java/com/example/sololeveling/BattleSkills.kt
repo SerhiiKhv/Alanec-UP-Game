@@ -2,7 +2,9 @@ package com.example.sololeveling
 
 import kotlin.math.roundToInt
 
-internal enum class SkillKind(val label: String) { ACTIVE("Активна"), PASSIVE("Пасивна"), ULTIMATE("Ультимативна") }
+internal enum class SkillKind(val label:String,val capacity:Int) {
+    ACTIVE("Активна",4), PASSIVE("Пасивна",2), ULTIMATE("Ультимативна",1)
+}
 internal enum class Branch(val label: String, val hidden: Boolean = false) {
     WARRIOR("Воїн"), MAGE("Маг"), ASSASSIN("Ассасин"), GUARD("Захисник"), HEALER("Цілитель"), TACTIC("Тактик"),
     SPELLBLADE("Магічний мечник", true), SHADOW("Тіньовий маг", true), PALADIN("Паладин", true), ALCHEMIST("Алхімік", true),

@@ -18,6 +18,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
@@ -248,15 +249,29 @@ fun ReportDialog(g: Game, onClose: () -> Unit) {
             }
             line("Показник",null,if(last!=null)"Минулий тиждень" else null,"Цей тиждень")
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
-                @Composable fun metric(label:String,icon:Int,get:(WeekReport)->String){
+                @Composable fun metric(label:String,icon:Int,measure:((WeekReport)->Int)?=null,get:(WeekReport)->String){
                     androidx.compose.material3.HorizontalDivider(color=NeonSoft.copy(.16f))
                     line(label,icon,last?.let(get),get(current))
+                    if(last!=null && measure!=null){
+                        val previous=measure(last)
+                        val now=measure(current)
+                        val peak=maxOf(previous,now,1)
+                        Row(Modifier.fillMaxWidth().padding(start=27.dp,bottom=6.dp)){
+                            Spacer(Modifier.weight(1.4f))
+                            for((value,tone) in listOf(previous to NeonSoft,now to Gold)){
+                                Box(Modifier.weight(1f).padding(horizontal=5.dp).height(4.dp)
+                                    .clip(RoundedCornerShape(2.dp)).background(Color(0xFF513560))){
+                                    Spacer(Modifier.fillMaxHeight().fillMaxWidth(value.toFloat()/peak).background(tone))
+                                }
+                            }
+                        }
+                    }
                 }
-                metric("XP розвитку",R.drawable.ic_xp){it.xp.toString()}
-                metric("Золото",R.drawable.ic_gold){it.gold.toString()}
-                metric("Квести",R.drawable.nav_quests){it.quests.toString()}
-                metric("Ідеальні дні",R.drawable.ach_perfect_day){"${it.perfect} / 7"}
-                metric("Бос тижня",R.drawable.nav_boss){if(it.bossWon)"Перемога" else "${it.bossTasks} / 3"}
+                metric("XP розвитку",R.drawable.gem_crystal,{it.xp}){it.xp.toString()}
+                metric("Золото",R.drawable.gem_coin,{it.gold}){it.gold.toString()}
+                metric("Квести",R.drawable.gem_scroll,{it.quests}){it.quests.toString()}
+                metric("Ідеальні дні",R.drawable.ach_perfect_day,{it.perfect}){"${it.perfect} / 7"}
+                metric("Бос тижня",R.drawable.gem_swords){if(it.bossWon)"Перемога" else "${it.bossTasks} / 3"}
                 metric("Серія днів",R.drawable.ic_streak){it.streak.toString()}
                 metric("Рівень",R.drawable.ic_upgrade){it.level.toString()}
                 if(last==null)Text("Порівняння з’явиться після першого повного тижня.",color=Dim,fontSize=12.sp)

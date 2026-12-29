@@ -11,7 +11,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -59,22 +58,30 @@ internal fun FormsScreen(g:Game,back:()->Unit) {
                         .clickable { selected=i },contentScale=ContentScale.Crop)
             }
         }
-            Box(Modifier.fillMaxWidth().height(198.dp).clip(shape).background(Brush.horizontalGradient(
-                listOf(Color(0xff10091d),tone.copy(alpha=.35f),Color(0xff10091d)))),contentAlignment=Alignment.Center) {
-                Image(painterResource(f.outfit.idle),f.title,
-                    Modifier.fillMaxHeight(),contentScale=ContentScale.FillHeight)
-                Text(f.branch.label,Modifier.align(Alignment.TopStart).padding(9.dp)
-                    .background(Color(0xdf130e20),shape).padding(9.dp),color=tone,fontWeight=FontWeight.Bold)
-            }
+            HeroStage(f.outfit,Modifier.fillMaxWidth().height(198.dp),f)
+            ChapterHeading(R.drawable.gem_crystal,f.branch.label,"$stage / 2")
         }) {
             Text("${f.title}  →  ${f.finalTitle}",color=tone,fontWeight=FontWeight.Bold,fontSize=17.sp)
             Text(f.bonus,color=Color.White,fontSize=14.sp)
             val n=f.ranks(w.build)
             val wins=w.records.wins
-            Text("I   Сума рівнів навичок гілки ${minOf(n,2)}/2 · Перемоги ${minOf(wins,3)}/3",
-                color=if(stage>=1)Gold else NeonSoft,fontSize=13.sp)
-            Text("II   Рівні навичок ${minOf(n,5)}/5 · Перемоги ${minOf(wins,10)}/10 · Боси ${minOf(w.records.bosses,1)}/1",
-                color=if(stage==2)Gold else NeonSoft,fontSize=13.sp)
+            @Composable fun requirement(label:String,value:Int,target:Int){
+                val count=minOf(value,target)
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+                    Text(label,Modifier.weight(1f),color=Ivory,fontSize=12.sp)
+                    Text("$count / $target",color=if(count==target)Gold else NeonSoft,fontSize=12.sp)
+                }
+                Milestones(count,target,if(count==target)Gold else tone)
+            }
+            for(i in 1..2){
+                Column(Modifier.fillMaxWidth().folio().padding(9.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
+                    ChapterHeading(if(stage>=i)R.drawable.gem_check else R.drawable.gem_spark,
+                        if(i==1)"I · ${f.title}" else "II · ${f.finalTitle}")
+                    requirement("Сума рівнів гілки",n,if(i==1)2 else 5)
+                    requirement("Перемоги",wins,if(i==1)3 else 10)
+                    if(i==2)requirement("Перемоги над босами",w.records.bosses,1)
+                }
+            }
             Text("Активна форма · ${w.activeTitle ?: "Базова"}",color=Gold,fontSize=14.sp)
             Text("Форму можна змінити поза боєм. Для цього образу потрібні 4 речі з комплекту «${GearCatalog.setName(f.ordinal+2)}».",color=Dim,fontSize=12.sp)
         }

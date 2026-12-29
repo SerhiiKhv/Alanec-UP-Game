@@ -4,7 +4,9 @@ import android.view.ViewTreeObserver
 import android.view.Window
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -59,14 +61,16 @@ internal fun GameAlertDialog(
     dismissButton:(@Composable ()->Unit)?=null,
     title:(@Composable ()->Unit)?=null,
     text:@Composable ()->Unit,
-    containerColor:Color=AlertDialogDefaults.containerColor
+    containerColor:Color=Bg2
 ){
     AlertDialog(
         onDismissRequest=onDismissRequest,
         title=title,text=text,containerColor=containerColor,
+        shape=RoundedCornerShape(18.dp),titleContentColor=Gold,textContentColor=Ivory,tonalElevation=0.dp,
         confirmButton={KeepImmersive();confirmButton()},
         dismissButton=dismissButton,
-        modifier=Modifier.windowInsetsPadding(WindowInsets.displayCutout).imePadding(),
+        modifier=Modifier.windowInsetsPadding(WindowInsets.displayCutout).imePadding()
+            .border(gameEdge(true),RoundedCornerShape(18.dp)).giltCorners(),
         properties=DialogProperties(decorFitsSystemWindows=false)
     )
 }

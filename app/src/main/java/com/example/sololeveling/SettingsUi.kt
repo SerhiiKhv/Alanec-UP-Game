@@ -125,9 +125,9 @@ fun SettingsDialog(g: Game, onClose: () -> Unit) {
     }
 
     var tab by rememberSaveable {mutableStateOf(0)}
-    val sections=listOf("Профіль" to R.drawable.nav_hero,"Квести" to R.drawable.nav_quests,
-        "Складність" to R.drawable.stat_str,"Нагадування" to R.drawable.ic_quest_timer,
-        "Копії даних" to R.drawable.ic_bag)
+    val sections=listOf("Профіль" to R.drawable.gem_hero,"Квести" to R.drawable.gem_scroll,
+        "Складність" to R.drawable.gem_swords,"Нагадування" to R.drawable.gem_clock,
+        "Копії даних" to R.drawable.gem_bag)
     LandscapeDialog("Налаштування",onClose) {
         Row(Modifier.fillMaxSize(),horizontalArrangement=Arrangement.spacedBy(12.dp)){
             Column(Modifier.fillMaxWidth(.30f).verticalScroll(rememberScrollState()),
@@ -145,9 +145,11 @@ fun SettingsDialog(g: Game, onClose: () -> Unit) {
             key(tab){
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(5.dp),
                     verticalArrangement=Arrangement.spacedBy(8.dp)){
+                    ChapterHeading(sections[tab].second,sections[tab].first)
                     if(status.isNotEmpty())Text(status,color=Gold,fontSize=13.sp)
                     when(tab){
                         0->{
+                            HeroIdentity(g,g.armory.display(g.gear.items),true,null)
                             OutlinedTextField(
                                 value = nameText,
                                 onValueChange = { nameText = it.take(20) },

@@ -1,6 +1,7 @@
 package com.example.sololeveling
 
 import android.Manifest
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.text.font.FontFamily
 import androidx.core.view.WindowCompat
@@ -49,6 +50,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -69,14 +71,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-val Bg1 = Color(0xFF07030F)
-val Bg2 = Color(0xFF1A0833)
-val Neon = Color(0xFFAE78D5)
+val Bg1 = Color(0xFF100819)
+val Bg2 = Color(0xFF241036)
+val Neon = Color(0xFFCA91F8)
 val NeonSoft = Color(0xFFE6D2F5)
-val PanelBg = Color(0xCC12061F)
-val Gold = Color(0xFFFFD68D)
+val PanelBg = Color(0xE6241036)
+val Gold = Color(0xFFFFE0A0)
 val Danger = Color(0xFFFF4D6D)
-val Dim = Color(0xFFC6B8D4)
+val Dim = Color(0xFFC3AEDB)
 
 class MainActivity : ComponentActivity() {
     private lateinit var game: Game
@@ -176,27 +178,28 @@ fun Panel(content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .folio()
+            .folio().giltCorners()
             .padding(horizontal=12.dp,vertical=10.dp),
         content = content
     )
 }
 
 @Composable
-fun Bar(p: Float) {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(10.dp)
-            .clip(RoundedCornerShape(5.dp))
-            .background(Color(0xFF2A1344))
-    ) {
-        Box(
-            Modifier
-                .fillMaxHeight()
-                .fillMaxWidth(p.coerceIn(0f, 1f))
-                .background(Brush.horizontalGradient(listOf(Color(0xFF8756C6), Color(0xFFFFD390))))
-        )
+fun Bar(p: Float,surface:Brush=xpSurface) {
+    val progress=animateFloatAsState(p.coerceIn(0f,1f),label="Прогрес")
+    val shape=RoundedCornerShape(6.dp)
+    Box(Modifier.fillMaxWidth().height(10.dp).clip(shape).background(Bg1)
+        .border(.8.dp,leafEdge,shape).padding(1.dp)) {
+        Box(Modifier.fillMaxHeight().fillMaxWidth(progress.value).clip(shape).background(surface))
+    }
+}
+
+@Composable
+internal fun HeroBack(back:()->Unit) {
+    TextButton(onClick=back) {
+        Pic(R.drawable.gem_back,19)
+        Spacer(Modifier.width(4.dp))
+        Text("Герой",color=Gold)
     }
 }
 
@@ -277,7 +280,7 @@ fun QuestCard(q: Quest, done: Boolean, info: String, onDone: () -> Unit, onUndo:
                                 SmallBtn("Таймер", Modifier.width(76.dp)) { showTimer = true }
                             }
                         } else {
-                            QuestAction(R.drawable.ic_quest_timer, "Таймер", null) { showTimer = true }
+                            QuestAction(R.drawable.gem_clock, "Таймер", null) { showTimer = true }
                         }
                     }
                     if (onReplace != null) {
@@ -314,8 +317,8 @@ fun StatRow(name: String, count: Int, icon: Int) {
         Text("${10 + count / 5}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
     }
     Spacer(Modifier.height(4.dp))
-    Bar((count % 5) / 5f)
-    Text("${count % 5} / 5 до наступного пункту", color = Dim, fontSize = 11.sp)
+    Milestones(count%5,5,AmethystLight)
+    Text("${count % 5} / 5 до наступного пункту", Modifier.padding(top=5.dp),color = Dim, fontSize = 12.sp)
 }
 
 @Composable
@@ -343,16 +346,13 @@ fun QuestScreen(g: Game) {
             Row(Modifier.weight(1f).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 listOf("Щоденні", "Тижневі").forEachIndexed { index, label ->
                     val selected = weekly == (index == 1)
-                    val shape = RoundedCornerShape(10.dp)
                     Box(
-                        Modifier.weight(1f).heightIn(min = 46.dp).clip(shape)
-                            .background(if (selected) Color(0xFF54316B) else Color(0xFF21152F))
-                            .border(1.dp, if (selected) Gold else Color(0xFF786452), shape)
+                        Modifier.weight(1f).heightIn(min = 46.dp).folio(selected)
                             .selectable(selected = selected, role = Role.Tab) { weekly = index == 1 }
                             .padding(4.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(label, color = Color.White, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, fontSize = 13.sp)
+                        Text(label, color = if(selected) Gold else Ivory, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, fontSize = 13.sp)
                     }
                 }
             }
@@ -374,14 +374,16 @@ private fun DailyQuests(g: Game, scroll: ScrollState, open:(String)->Unit) {
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         ReadingPanes(.39f,scroll,first={
-        Glow("Сьогодні",19)
         val completed = qs.count { it.id in g.done }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Виконано $completed із ${qs.size}", Modifier.weight(1f), color = NeonSoft, fontWeight = FontWeight.Bold)
-            Pic(R.drawable.ic_streak, 22)
-            Text(" Серія ${g.streak} дн.", color = Gold, fontSize = 13.sp)
+        Row(Modifier.fillMaxWidth().folio().giltCorners().padding(10.dp),
+            horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
+            CountSeal(completed,qs.size)
+            Column(Modifier.weight(1f)){
+                Glow("Сьогодні",18)
+                Text("Основні квести · $completed із ${qs.size}",color=Ivory,fontSize=12.sp)
+                Text("Серія · ${g.streak} дн.",color=Gold,fontSize=13.sp)
+            }
         }
-        Bar(completed.toFloat() / qs.size.coerceAtLeast(1))
         LifeShortcuts(g,open)
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){
             LifeOption("Цілі й майстерність ›",false,Modifier.weight(1f)){open("goals")}
@@ -453,12 +455,13 @@ private fun CompactQuestRow(q:Quest,icon:Int,done:Boolean,accent:Color,details:(
                             toggle:()->Unit,extra:@Composable RowScope.()->Unit){
     Row(Modifier.fillMaxWidth().folio().heightIn(min=49.dp),
         verticalAlignment=Alignment.CenterVertically){
+        Spacer(Modifier.width(4.dp).height(29.dp).background(if(done)MintLife else accent))
         Row(Modifier.weight(1f).heightIn(min=48.dp)
             .clickable(role=Role.Button,onClickLabel="Завдання й нагороди"){details()}
             .padding(horizontal=6.dp,vertical=3.dp),verticalAlignment=Alignment.CenterVertically){
             Pic(icon,34,Modifier.alpha(if(done).55f else 1f))
             Text(q.title,Modifier.weight(1f).padding(horizontal=6.dp),
-                fontSize=13.sp,lineHeight=16.sp,color=if(done)MintLife else Color.White,
+                fontSize=13.sp,lineHeight=16.sp,color=if(done)MintLife else Ivory,
                 maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Text("›",color=accent,fontSize=19.sp)
         }
@@ -467,9 +470,8 @@ private fun CompactQuestRow(q:Quest,icon:Int,done:Boolean,accent:Color,details:(
         Box(Modifier.size(48.dp).semantics{contentDescription=action+" · "+q.title}
             .clickable(role=Role.Button,onClickLabel=action){toggle()}.padding(6.dp)
             .background(if(done)Color(0xff154338) else Color(0xff522876),RoundedCornerShape(9.dp))
-            .border(1.dp,if(done)MintLife else NeonSoft,RoundedCornerShape(9.dp)),contentAlignment=Alignment.Center){
-            if(done)Pic(R.drawable.ic_undo,20)
-            else Text("✓",fontWeight=FontWeight.Bold,color=Color.White,fontSize=20.sp)
+            .border(1.dp,if(done)MintLife else AntiqueGold,RoundedCornerShape(9.dp)),contentAlignment=Alignment.Center){
+            Pic(if(done)R.drawable.gem_undo else R.drawable.gem_check,23)
         }
     }
 }
@@ -492,15 +494,26 @@ private fun QuestDetails(title:String,close:()->Unit,content:@Composable ()->Uni
 private fun DailyBoard(g:Game,qs:List<Quest>,open:(String)->Unit,replace:(String)->Unit){
     var detail by rememberSaveable(g.day){mutableStateOf<String?>(null)}
     val extra=g.customQuests()
+    var filter by rememberSaveable(g.day){mutableStateOf(CompletionFilter.ALL)}
+    fun matches(q:Quest)=filter.matches(q.id in g.done)
+    ChoiceStrip(listOf("Усі","Залишилось","Виконані"),filter.ordinal){filter=CompletionFilter.values()[it]}
+    if((qs+extra).none(::matches)){
+        Text(when(filter){
+            CompletionFilter.PENDING->"На сьогодні все виконано."
+            CompletionFilter.DONE->"Тут з’являться виконані квести."
+            else->"На сьогодні завдань немає."
+        },color=NeonSoft,fontSize=14.sp)
+    }
     @Composable fun group(title:String,tasks:List<Quest>,accent:Color,custom:Boolean=false){
-        if(tasks.isEmpty())return
+        val visible=tasks.filter(::matches)
+        if(visible.isEmpty())return
         Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(3.dp)){
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)){
                 Text(title,color=accent,fontSize=13.sp,lineHeight=16.sp,fontWeight=FontWeight.Bold)
                 Box(Modifier.weight(1f).height(1.dp).background(accent.copy(.32f)))
                 Text("${tasks.count{it.id in g.done}} / ${tasks.size}",color=accent,fontSize=12.sp,lineHeight=16.sp)
             }
-            tasks.forEach { q->
+            visible.forEach { q->
                 val done=q.id in g.done
                 val practice=if(!done && !custom)practiceLabel(g,q.id) else null
                 fun toggle(){
@@ -544,7 +557,7 @@ private fun BossScreen(g: Game, scroll: ScrollState) {
     var timer by rememberSaveable(g.week){mutableStateOf<String?>(null)}
     Box(Modifier.fillMaxSize().padding(horizontal=9.dp)){
         ReadingPanes(.39f,scroll,first={
-            Glow(if(won)"Боса переможено" else "Тижневий бос",19)
+            ChapterHeading(R.drawable.gem_swords,if(won)"Боса переможено" else "Тижневий бос")
             Column(Modifier.fillMaxWidth().folio().padding(10.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
                     Image(painterResource(bossImages[g.bossIndex()%bossImages.size]),null,
@@ -554,10 +567,15 @@ private fun BossScreen(g: Game, scroll: ScrollState) {
                         Text(b.desc,color=NeonSoft,fontSize=13.sp,lineHeight=16.sp)
                     }
                 }
-                Bar(completed.toFloat()/tasks.size.coerceAtLeast(1))
-                Text(if(won)"Нагороду отримано" else "За всі завдання",fontSize=13.sp,
-                    fontWeight=FontWeight.Bold,color=if(won)MintLife else Gold)
-                Text("+150 XP розвитку  ·  +150 золота  ·  +15 волі",color=Color.White,fontSize=13.sp,lineHeight=17.sp)
+                Milestones(completed,tasks.size,if(won)MintLife else Gold)
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                    Pic(if(won)R.drawable.gem_check else R.drawable.gem_trophy,30)
+                    Column(Modifier.weight(1f)){
+                        Text(if(won)"Нагороду отримано" else "За всі завдання",fontSize=13.sp,
+                            fontWeight=FontWeight.Bold,color=if(won)MintLife else Gold)
+                        Text("+150 XP розвитку · +150 золота · +15 волі",color=Ivory,fontSize=13.sp,lineHeight=17.sp)
+                    }
+                }
             }
             Text("Кожне завдання дає 1 із 5 балів до наступного пункту характеристики.",
                 color=Dim,fontSize=12.sp,lineHeight=16.sp)
@@ -573,7 +591,7 @@ private fun BossScreen(g: Game, scroll: ScrollState) {
                 val seconds=parseSeconds(q.title)
                 fun toggle(){if(done)g.undoBoss(q) else g.completeBoss(q)}
                 CompactQuestRow(q,icon,done,Gold,{detail=q.id},{toggle()}){
-                    if(!done && seconds!=null)QuestAction(R.drawable.ic_quest_timer,"Таймер",null){timer=q.id}
+                    if(!done && seconds!=null)QuestAction(R.drawable.gem_clock,"Таймер",null){timer=q.id}
                 }
                 if(!done && seconds!=null && timer==q.id)TimerDialog(q.title,seconds){timer=null}
                 if(detail==q.id)QuestDetails(b.name,{detail=null}){
@@ -589,22 +607,28 @@ private fun BossScreen(g: Game, scroll: ScrollState) {
 fun AchScreen(g: Game) {
     val entries=g.achievements()
     val earned=entries.count { it.third }
+    var filter by rememberSaveable { mutableStateOf(CompletionFilter.ALL) }
+    val visible=filter.achievements(entries)
     Column(Modifier.fillMaxSize().padding(10.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-        Row(verticalAlignment=Alignment.CenterVertically) {
-            Glow("Досягнення",21)
-            Spacer(Modifier.weight(1f))
-            Text("$earned / ${entries.size}",color=Gold,fontWeight=FontWeight.Bold)
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            CountSeal(earned,entries.size,60.dp)
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){
+                ChapterHeading(R.drawable.gem_trophy,"Досягнення")
+                ChoiceStrip(listOf("Усі","Закриті","Здобуті"),filter.ordinal){filter=CompletionFilter.values()[it]}
+            }
         }
-        Bar(earned.toFloat()/entries.size.coerceAtLeast(1))
-        BoxWithConstraints(Modifier.weight(1f)) {
+        if(visible.isEmpty())Text(if(filter==CompletionFilter.DONE)"Перші відзнаки ще попереду." else "Усі відзнаки здобуто!",color=Gold)
+        key(filter){BoxWithConstraints(Modifier.weight(1f)) {
             val cols=if(maxWidth>=520.dp)2 else 1
             Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                entries.chunked(cols).forEachIndexed { row,cards ->
+                visible.chunked(cols).forEach { cards ->
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                        cards.forEachIndexed { column,(name,desc,ok) ->
-                            val i=row*cols+column
+                        cards.forEach { (i,entry) ->
+                            val (name,desc,ok)=entry
                             Row(Modifier.weight(1f).folio(ok).padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
-                                Pic(if(ok && i<achImages.size)achImages[i] else R.drawable.ach_locked,48)
+                                Box(Modifier.size(54.dp).amethyst(),contentAlignment=Alignment.Center){
+                                    Pic(if(ok && i<achImages.size)achImages[i] else R.drawable.ach_locked,44)
+                                }
                                 Column(Modifier.weight(1f).padding(start=9.dp)) {
                                     Text(name,color=if(ok)Gold else NeonSoft,fontWeight=FontWeight.Bold,fontFamily=FontFamily.Serif)
                                     Text(desc,color=Dim,fontSize=13.sp,lineHeight=17.sp)
@@ -615,7 +639,7 @@ fun AchScreen(g: Game) {
                     }
                 }
             }
-        }
+        }}
     }
 }
 
@@ -632,14 +656,15 @@ fun App(g: Game) {
     } == true
     val cityPage = rememberSaveable(tab) { mutableStateOf("") }
     val items = listOf(
-        "Герой" to R.drawable.nav_hero,
-        "Квести" to R.drawable.nav_quests,
-        "Локації" to R.drawable.ic_atlas,
-        "Місто" to R.drawable.ic_shop,
-        "Ачівки" to R.drawable.nav_achievements
+        "Герой" to R.drawable.gem_hero,
+        "Квести" to R.drawable.gem_scroll,
+        "Локації" to R.drawable.gem_compass,
+        "Місто" to R.drawable.gem_castle,
+        "Ачівки" to R.drawable.gem_trophy
     )
     MaterialTheme(colorScheme = darkColorScheme(primary = NeonSoft, background = Bg1, surface = Bg2,
-        onPrimary=Bg1,secondary=Gold,outline=Color(0xFFAE906C))) {
+        onPrimary=Bg1,secondary=Gold,outline=AntiqueGold,onSurface=Ivory,onBackground=Ivory,
+        surfaceVariant=Bg2,onSurfaceVariant=Dim,tertiary=AmethystLight)) {
         val showNav=!inArena && (tab!=3 || cityPage.value!="chronicle" || world.inCity)
         Box(Modifier.fillMaxSize().background(Bg1)) {
             if(showNav) {

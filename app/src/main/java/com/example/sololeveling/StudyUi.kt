@@ -47,7 +47,7 @@ internal fun StudyPage(g:Game,start:String,close:()->Unit) {
                     EnglishRecord(g,currentPractice(g))
                     if(deck.isNotEmpty())Panel {
                         Row(verticalAlignment=Alignment.CenterVertically){
-                            Pic(R.drawable.ach_word_master,62)
+                            Pic(R.drawable.gem_book,52)
                             Column(Modifier.weight(1f).padding(start=9.dp)){
                                 Text("Засвоєно $learned із ${deck.size}",fontWeight=FontWeight.Bold,color=Color.White,fontSize=17.sp)
                                 Bar(learned.toFloat()/deck.size.coerceAtLeast(1))
@@ -118,7 +118,7 @@ private fun Dictionary(g:Game,deck:List<NoteCard>) {
     var search by rememberSaveable { mutableStateOf("") }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var filter by rememberSaveable {mutableIntStateOf(0)}
-    val results=remember(search,deck,filter){deck.filter {
+    val results=remember(search,deck,filter,g.epoch){deck.filter {
         (it.en.contains(search,true) || it.ua.contains(search,true) || it.topic.contains(search,true)) && when(filter){
             1 -> it.first==0L
             2 -> it.first>0 && it.due<=g.epoch
@@ -129,6 +129,11 @@ private fun Dictionary(g:Game,deck:List<NoteCard>) {
     Row(Modifier.fillMaxSize(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
     Column(Modifier.weight(.47f).verticalScroll(rememberScrollState())) {
     TopicBar(g){}
+    val mastered=deck.count { it.learned }
+    if(deck.isNotEmpty()){
+        ChapterHeading(R.drawable.gem_book,"Засвоєно","$mastered / ${deck.size}")
+        Bar(mastered.toFloat()/deck.size)
+    }
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
         OutlinedTextField(search,{search=it},Modifier.weight(1f),singleLine=true,label={Text("Пошук · ${results.size}")})
     }
@@ -146,11 +151,13 @@ private fun Dictionary(g:Game,deck:List<NoteCard>) {
     key(filter,search) {
         LazyColumn(Modifier.weight(.53f),verticalArrangement=Arrangement.spacedBy(6.dp),contentPadding=PaddingValues(bottom=20.dp)){
             items(results,key={it.cardKey}) { w->
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF241637))
+                Column(Modifier.fillMaxWidth().folio()
                     .clickable(role=Role.Button){editing=w.cardKey}.padding(10.dp)){
                     if(l.selectedTopic.isEmpty()) LifeCaption(w.topic,NeonSoft)
                     Text(w.en,color=Color.White,fontWeight=FontWeight.Bold)
                     LifeCaption(w.ua)
+                    Spacer(Modifier.height(5.dp))
+                    Milestones(w.stage.coerceIn(0,4),4,if(w.learned)Gold else AmethystLight)
                     LifeCaption(when {
                         w.first==0L -> "Нове"
                         w.due<=g.epoch -> "Повторити сьогодні"

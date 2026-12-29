@@ -11,12 +11,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
@@ -41,29 +37,24 @@ internal fun ArmoryHall(g:Game) {
     val active=a.skin==selected
     val full=pieces.size==8
     var slot by remember(selected) { mutableIntStateOf(-1) }
-    val res=LocalContext.current.resources
-    val art=remember(res,selected){ArenaArt().apply { preparePreview(res,selected.role) }}
+    val displayed=a.display(g.gear.items)
     ReadingPanes(.43f,first={
-        Box(Modifier.fillMaxWidth().aspectRatio(1.5f).pointerInput(index) {
+        Box(Modifier.fillMaxWidth().height(200.dp).pointerInput(index) {
             var dx=0f
             detectHorizontalDragGestures(onDragStart={dx=0f},onDragEnd={
                 if(kotlin.math.abs(dx)>48.dp.toPx())step(if(dx<0)1 else -1)
             }) { change,move->change.consume();dx+=move }
         }) {
-            Canvas(Modifier.matchParentSize().semantics{contentDescription=selected.title}) {
-                drawIntoCanvas { art.draw(it.nativeCanvas,selected.role,ArenaMotion.READY,size.width*.50f,
-                    size.height*.831f,size.height*.733f,if(pieces.isEmpty()).33f else 1f,0f) }
-            }
+            HeroStage(selected,Modifier.matchParentSize())
             for(dir in listOf(-1,1)){
                 Box(Modifier.align(if(dir<0) Alignment.CenterStart else Alignment.CenterEnd).padding(7.dp)
                     .size(44.dp).clip(tile).background(ink).border(1.dp,gilt.copy(alpha=.58f),tile)
                     .clickable(onClickLabel=if(dir<0)"Попередній комплект" else "Наступний комплект"){step(dir)},
                     contentAlignment=Alignment.Center){Text(if(dir<0)"‹" else "›",color=Gold,fontSize=28.sp)}
             }
-            Text("${selected.title}   ${pieces.size}/8",Modifier.align(Alignment.BottomCenter)
-                .padding(bottom=5.dp).background(ink,tile).padding(horizontal=14.dp,vertical=4.dp),
-                color=if(full)Gold else Color.White,fontSize=16.sp,fontWeight=FontWeight.Bold)
         }
+        ChapterHeading(if(displayed==selected)R.drawable.gem_check else R.drawable.gem_bag,selected.title,"${pieces.size}/8")
+        Milestones(pieces.size,8,if(full)Gold else AmethystLight)
         Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),horizontalArrangement=Arrangement.SpaceBetween){
             Text("Комплекти  ${counts.values.count { it==8 }}/${wardrobe.size}",color=Gold,fontSize=13.sp)
             Text("Варіанти  ${a.catalog.size}/${modelsByLook.values.sumOf { it.size }}",color=NeonSoft,fontSize=13.sp)
@@ -83,7 +74,7 @@ internal fun ArmoryHall(g:Game) {
         Column(Modifier.padding(horizontal=12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
                 Text("${if(selected.family!=null)GearCatalog.familyName(selected.family!!) else if(selected.tier!=null)"Класичний" else "Універсальний"} · ${models.count { it.modelKey in a.catalog }}/${models.size} варіантів",color=NeonSoft,fontSize=13.sp)
-                Text(if(active)"Обрано" else if(full)"Відкрито" else "Ще ${8-pieces.size} з 8",color=Gold,fontSize=12.sp)
+                Text(when { active->"Закріплено";displayed==selected->"На герої";full->"Відкрито";else->"Ще ${8-pieces.size} з 8" },color=Gold,fontSize=12.sp)
             }
             for(row in listOf(listOf(0,1,2,3),listOf(7,4,5,6))){
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){

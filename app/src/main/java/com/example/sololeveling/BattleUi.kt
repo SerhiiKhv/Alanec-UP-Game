@@ -435,11 +435,17 @@ internal fun SkillsScreen(g: Game, back: () -> Unit) {
     val graph=remember(b,hero) { atlasGraph(b,hero) }
     var selectedSkill by remember { mutableStateOf("") }
     var showDetails by remember { mutableStateOf(false) }
+    var loadout by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(horizontal=10.dp,vertical=4.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-            TextButton(onClick=back) { Text("‹  Герой",color=Gold) }
+            HeroBack(back)
             Box(Modifier.weight(1f)) { Glow("Навички",18) }
-            Text("${b.points(g.combatLevel)} SP",color=Gold,fontSize=15.sp,fontWeight=FontWeight.Bold)
+            TextButton(onClick={loadout=true}){
+                Pic(R.drawable.gem_swords,21)
+                Text("  Споряджено · ${b.equipped.size}/${SkillKind.values().sumOf { it.capacity }}",color=Ivory,fontSize=13.sp)
+            }
+            Text("${b.points(g.combatLevel)} SP",Modifier.folio().padding(horizontal=9.dp,vertical=5.dp),
+                color=Gold,fontSize=15.sp,fontWeight=FontWeight.Bold)
         }
         SkillTree(graph,selectedSkill,Modifier.fillMaxWidth().weight(1f),g.battleWorld.activeTitle,{forms=true}) { id ->
             selectedSkill=id
@@ -447,6 +453,32 @@ internal fun SkillsScreen(g: Game, back: () -> Unit) {
         }
         if (g.battleWorld.battle != null) Text("Змінити навички можна після бою.",color=Gold,fontSize=13.sp)
         Text("✓ Споряджена   ·   + Доступна   ·   ◇ Закрита",color=Color(0xFFE0D4EE),fontSize=12.sp)
+    }
+    if(loadout) LandscapeDialog("Споряджені навички",{loadout=false},568.dp){
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(7.dp)){
+            SkillKind.values().forEach { kind->
+                val skills=b.equipped.mapNotNull { SkillBook.byId[it] }.filter { it.kind==kind }
+                val title=when(kind){
+                    SkillKind.ACTIVE->"Активні"
+                    SkillKind.PASSIVE->"Пасивні"
+                    SkillKind.ULTIMATE->"Ультимативна"
+                }
+                ChapterHeading(R.drawable.gem_swords,title,"${skills.size}/${kind.capacity}")
+                if(skills.isEmpty())Text("Вибери вивчену навичку в дереві.",color=Dim,fontSize=13.sp)
+                skills.forEach { skill->
+                    Row(Modifier.fillMaxWidth().folio().clickable {
+                        selectedSkill=skill.id
+                        loadout=false
+                        showDetails=true
+                    }.padding(7.dp),horizontalArrangement=Arrangement.spacedBy(9.dp),verticalAlignment=Alignment.CenterVertically){
+                        Pic(skillIconResource(skill.id),36)
+                        Text(skill.name,Modifier.weight(1f),color=Ivory,fontSize=14.sp)
+                        Box(Modifier.width(74.dp)){Milestones(b.learned[skill.id] ?: 0,5,colorFor(skill.tier))}
+                        Text("›",color=Gold,fontSize=18.sp)
+                    }
+                }
+            }
+        }
     }
     val s=SkillBook.byId[selectedSkill]
     if(showDetails && s!=null && b.visible(s)) {
@@ -462,17 +494,21 @@ internal fun SkillsScreen(g: Game, back: () -> Unit) {
                         Spacer(Modifier.width(8.dp))
                         Column {
                             Text("${s.branch.label} · ${s.kind.label}",color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Bold)
-                            Text("${listOf("COMMON","RARE","EPIC","LEGENDARY","MYTHIC")[s.tier]} · ${if(level==0) "Не вивчено" else "Lv. $level/5"}",color=NeonSoft,fontSize=12.sp)
+                            Text("${listOf("Звичайна","Рідкісна","Епічна","Легендарна","Міфічна")[s.tier]} · ${if(level==0) "Не вивчено" else "Рівень $level/5"}",color=NeonSoft,fontSize=12.sp)
+                            Spacer(Modifier.height(5.dp))
+                            Milestones(level,5,colorFor(s.tier))
                         }
                     }
                     Text(s.description(level.coerceAtLeast(1)),color=Color.White,fontSize=13.sp)
                     if(level in 1..4) Text("Наступний рівень: ${s.description(level+1)}",color=Color(0xFFD7C6EA),fontSize=12.sp)
                     Text("Доступно: ${b.points(g.combatLevel)} SP",color=Gold,fontSize=13.sp)
-                    Text("Активні ${b.equipped.count { SkillBook.byId[it]?.kind==SkillKind.ACTIVE }}/4 · Пасивні ${b.equipped.count { SkillBook.byId[it]?.kind==SkillKind.PASSIVE }}/2 · Ульт. ${b.equipped.count { SkillBook.byId[it]?.kind==SkillKind.ULTIMATE }}/1",color=NeonSoft,fontSize=12.sp)
+                    Text(SkillKind.values().joinToString(" · ") { kind->
+                        "${kind.label} ${b.equipped.count { SkillBook.byId[it]?.kind==kind }}/${kind.capacity}"
+                    },color=NeonSoft,fontSize=12.sp)
                     if(reason!=null && level<5) Text(reason,color=Gold,fontSize=12.sp)
                     if(level<5) FightButton("${if(level==0)"Вивчити" else "Покращити"} · ${if(level==0)s.cost else s.upgradeCost(level)} SP",reason==null && g.battleWorld.battle==null,Modifier.fillMaxWidth()) { g.learnSkill(s.id) }
                     if(level>0) {
-                        val cap=when(s.kind){SkillKind.ACTIVE->4;SkillKind.PASSIVE->2;SkillKind.ULTIMATE->1}
+                        val cap=s.kind.capacity
                         FightButton(if(equipped)"Зняти" else "Спорядити",g.battleWorld.battle==null && equippedOrSpace(equipped,b,s.kind,cap),Modifier.fillMaxWidth(),Color(0xFF305F85)) { g.equipSkill(s.id) }
                     }
                 }

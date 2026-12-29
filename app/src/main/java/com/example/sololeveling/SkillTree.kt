@@ -51,6 +51,8 @@ internal fun SkillTree(graph:AtlasGraph,selected:String,modifier:Modifier,form:S
                     Column(Modifier.weight(1f)){
                         Text(option.branch.label,color=tone,fontSize=14.sp,lineHeight=16.sp,fontWeight=FontWeight.Bold)
                         Text("$learned / ${option.nodes.size}",color=Color(0xffe3d8f1),fontSize=11.sp,lineHeight=13.sp)
+                        Spacer(Modifier.height(3.dp))
+                        Milestones(learned,option.nodes.size,tone)
                     }
                 }
             }
@@ -58,7 +60,8 @@ internal fun SkillTree(graph:AtlasGraph,selected:String,modifier:Modifier,form:S
         key(group.branch){
             val color=Color(group.color)
             Box(Modifier.weight(1f,fill=false).widthIn(max=420.dp).fillMaxSize()
-                .clip(RoundedCornerShape(14.dp)).background(Color(0xe3100c20))
+                .clip(RoundedCornerShape(14.dp)).background(Color(0xff100c20))
+                .background(Brush.radialGradient(listOf(color.copy(.19f),Color.Transparent)))
                 .border(1.dp,color.copy(.54f),RoundedCornerShape(14.dp))
                 .verticalScroll(rememberScrollState())){
                 Canvas(Modifier.matchParentSize()) {
@@ -68,6 +71,11 @@ internal fun SkillTree(graph:AtlasGraph,selected:String,modifier:Modifier,form:S
                     }
                 }
                 Column(Modifier.fillMaxWidth().padding(bottom=10.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=6.dp),
+                        verticalAlignment=Alignment.CenterVertically){
+                        Text(group.branch.label,Modifier.weight(1f),fontWeight=FontWeight.Bold,color=color,fontSize=14.sp)
+                        Text("Доступно · ${group.nodes.count { it.level==0 && it.ready }}",color=Ivory,fontSize=12.sp)
+                    }
                     group.paths.chunked(3).forEach { paths ->
                         // Independent discoveries have no invented prerequisites.
                         if(group.branch!=Branch.SECRET) Fork(paths.size,color)

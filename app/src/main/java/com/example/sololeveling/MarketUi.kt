@@ -216,14 +216,27 @@ private fun MarketOffer(g:Game,o:Offer,accent:Color,icon:Dp,gap:Dp) {
         onDismissRequest={open=false},containerColor=shopInk,
         title={Text(item.name,color=parchment,fontSize=18.sp,fontWeight=FontWeight.Bold)},
         text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-            GearArt(item,Modifier.size(104.dp).align(Alignment.CenterHorizontally))
-            Text("${GearInfo.tierNames[o.tier]} · ${GearInfo.slotNames[o.slot]} · Якість 100%",color=subtext,fontSize=13.sp)
+            Row(Modifier.fillMaxWidth().folio().padding(8.dp),verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                Box(Modifier.size(76.dp).border(1.dp,tierColors[o.tier],RoundedCornerShape(10.dp))){
+                    GearArt(item,Modifier.fillMaxSize())
+                }
+                Column(Modifier.weight(1f)){
+                    Text(GearInfo.tierNames[o.tier],color=tierColors[o.tier],fontWeight=FontWeight.Bold)
+                    Text("${GearInfo.slotNames[o.slot]} · Якість 100%",color=Ivory,fontSize=13.sp)
+                    Row(verticalAlignment=Alignment.CenterVertically){
+                        Pic(R.drawable.gem_coin,18)
+                        Text(" $price",color=Gold,fontWeight=FontWeight.Bold)
+                    }
+                }
+            }
             if(o.vendor!=4)Text("Оновлення товару · "+restock(LocalDate.parse(g.day),o.key.startsWith("mw")),
                 color=Gold,fontSize=13.sp)
             Text(item.statText(),color=Color.White,fontWeight=FontWeight.Bold)
             SetDescription(g,item)
             item.passiveText()?.let { Text(it,color=NeonSoft,fontSize=13.sp) }
             if(g.level<GearInfo.minLevel[o.tier]) Text("Екіпірувати можна з рівня ${GearInfo.minLevel[o.tier]}.",color=Gold,fontSize=13.sp)
+            Text("У гаманці · ${g.gear.gold} золота",color=Gold,fontSize=13.sp)
             Text(when {
                 sold -> "Цей товар уже продано."
                 locked -> "Купівля з рівня ${o.minLevel}."

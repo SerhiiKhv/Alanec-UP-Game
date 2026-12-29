@@ -85,7 +85,7 @@ internal data class CombatBuild(
         val s = SkillBook.byId[id] ?: return this
         if(id !in learned || !visible(s)) return this
         if(id in equipped) return copy(equipped=equipped-id)
-        val cap = when(s.kind) { SkillKind.ACTIVE->4; SkillKind.PASSIVE->2; SkillKind.ULTIMATE->1 }
+        val cap = s.kind.capacity
         return if(equipped.count { SkillBook.byId[it]?.kind==s.kind } >= cap) this else copy(equipped=equipped+id)
     }
     fun discover(hero: HeroSource, r: CombatRecords): CombatBuild {

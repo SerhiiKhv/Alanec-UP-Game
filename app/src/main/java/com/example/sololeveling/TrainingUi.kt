@@ -24,7 +24,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.delay
 
 internal val MintLife=Color(0xFF8FE7CA)
-internal val LilacLife=Color(0xFFCBBDDD)
+internal val LilacLife=Dim
 internal fun practiceLabel(g:Game,key:String):String? {
     val e=allEx[key]?:return null
     val label=when {
@@ -71,18 +71,23 @@ internal fun LifeTitle(title:String,back:()->Unit){
     }
 }
 @Composable
-internal fun LifeButton(label:String,mod:Modifier=Modifier,enabled:Boolean=true,action:()->Unit) {
-    Button(action,mod.heightIn(min=46.dp),enabled=enabled,border=gameEdge(enabled),shape=RoundedCornerShape(10.dp),
-        colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF583475),contentColor=Color.White),
-        contentPadding=PaddingValues(9.dp,7.dp)){Text(label,fontSize=14.sp,fontWeight=FontWeight.SemiBold)}
+internal fun LifeButton(label:String,mod:Modifier=Modifier,enabled:Boolean=true,icon:Int?=null,action:()->Unit) {
+    Button(action,mod.heightIn(min=46.dp).folio(enabled),enabled=enabled,shape=RoundedCornerShape(12.dp),
+        colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent,contentColor=Ivory,
+            disabledContainerColor=Color.Transparent,disabledContentColor=Dim),
+        contentPadding=PaddingValues(9.dp,7.dp)){
+        if(icon!=null) {
+            Pic(icon,23)
+            Spacer(Modifier.width(7.dp))
+        }
+        Text(label,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+    }
 }
 @Composable
 internal fun LifeCaption(s:String,color:Color=LilacLife)=Text(s,fontSize=13.sp,lineHeight=18.sp,color=color)
 @Composable
 internal fun LifeOption(label:String,selected:Boolean,mod:Modifier,action:()->Unit) {
-    val shape=RoundedCornerShape(10.dp)
-    Box(mod.heightIn(min=44.dp).clip(shape).background(if(selected)Color(0xFF563284) else Color(0xFF271B39))
-        .border(gameEdge(selected),shape).clickable(role=Role.Button,onClick=action).padding(6.dp),contentAlignment=Alignment.Center){
+    Box(mod.heightIn(min=44.dp).folio(selected).clickable(role=Role.Button,onClick=action).padding(6.dp),contentAlignment=Alignment.Center){
         Text(label,color=if(selected)Color.White else LilacLife,fontSize=13.sp,lineHeight=16.sp)
     }
 }
@@ -137,6 +142,14 @@ internal fun TrainingPage(g:Game,start:String,close:()->Unit){
         Row(Modifier.fillMaxSize(),horizontalArrangement=Arrangement.spacedBy(9.dp)) {
         Column(Modifier.weight(.44f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(9.dp)){
             if(run==null){
+                val finished=todayKeys.count { it in g.done }
+                Column(Modifier.fillMaxWidth().folio().padding(10.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                    ChapterHeading(R.drawable.gem_body,"Сьогодні","Підходів · ${l.sets.count { it.date==today }}")
+                    if(todayKeys.isNotEmpty()){
+                        Milestones(finished,todayKeys.size,MintLife)
+                        LifeCaption("Виконано вправ · $finished із ${todayKeys.size}")
+                    }
+                }
                 TrainingHub(g,{
                     selected=0
                     page=if(l.book.plans.isEmpty())"edit" else "plans"
@@ -157,7 +170,7 @@ internal fun TrainingPage(g:Game,start:String,close:()->Unit){
             items(rows,key={it.key}){ e->
                 val total=l.count(e.key,today)
                 val assigned=e.key in todayKeys
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(PanelBg)
+                Row(Modifier.fillMaxWidth().folio(assigned && e.key in g.done)
                     .clickable(role=Role.Button){key=e.key}.padding(10.dp),verticalAlignment=Alignment.CenterVertically){
                     Pic(questIcon(g.dailyQuest(e.key)),48)
                     Column(Modifier.weight(1f).padding(horizontal=9.dp)){
