@@ -92,7 +92,9 @@ def check_human_art(entry):
         assert (width,height)==(1536,1024) and data[25]==6,entry
     elif "/actor_" in entry:
         assert (width,height)==(1068,712) and b"ALPH" in data,entry
-    elif "face" in entry or "avatar" in entry:
+    elif "/dress_" in entry:
+        assert 200 <= width <= 480 and 800 <= height <= 1024 and b"ALPH" in data,entry
+    elif "face" in entry or "avatar" in entry or "/portrait_" in entry:
         assert width==height and width>=120,entry
     else:
         assert width>=400 and 1.45 < height/width < 1.55,entry
@@ -219,6 +221,11 @@ for role,face in roles:
     matches=[s for s in sheets if s[0]==role]
     assert len(matches)==1,role
     _,art,heights,pivots=matches[0]
+    if role!="PLAIN":
+        outfit=face.removeprefix("portrait_")
+        assert face=="portrait_"+outfit and art=="actor_up_"+outfit,role
+        assert f'"{role}",R.drawable.{face},R.drawable.dress_{outfit},' in looks, role
+        check_human_art("app/src/main/res/drawable-nodpi/dress_"+outfit+".webp")
     assert art not in seen,role
     seen.add(art)
     assert len(heights.split(','))==len(pivots.split(','))==6

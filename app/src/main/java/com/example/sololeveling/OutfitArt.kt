@@ -27,8 +27,6 @@ internal fun rememberPortrait(look:SetLook,day:Boolean,form:PathForm?):ImageBitm
 
 private fun terrace(res:Resources,look:SetLook,day:Boolean,form:PathForm?):Bitmap {
     fun art(id:Int)=BitmapFactory.decodeResource(res,id)
-    look.scene?.let { return art(it.scene(day)) }
-    if(look==SetLook.NOVICE) return art(if(day) R.drawable.hero_balcony_day else R.drawable.hero_balcony)
     val output=Bitmap.createBitmap(720,1080,Bitmap.Config.ARGB_8888)
     val canvas=Canvas(output)
     val ink=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)

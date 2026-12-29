@@ -1,17 +1,14 @@
 package com.example.sololeveling
 
-import androidx.compose.ui.res.imageResource
 import androidx.compose.animation.core.animateFloatAsState
 
+import androidx.compose.ui.res.imageResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -276,11 +273,8 @@ private fun HeroStats(g:Game,onDaily:()->Unit,small:Boolean,showQuest:Boolean=tr
     }
 }
 
-// The novice has a dedicated transparent illustration. Awakened looks without
-// standalone art retain the correct standing pose from their combat sheets.
 @Composable
 private fun HeroFigure(look:SetLook,form:PathForm?) {
-    val res=LocalContext.current.resources
     Box(Modifier.fillMaxSize().drawWithCache {
         val mid=Offset(size.width*.5f,size.height*.52f)
         val halo=form?.let { Brush.radialGradient(listOf(Color(it.color).copy(alpha=.21f),
@@ -292,21 +286,9 @@ private fun HeroFigure(look:SetLook,form:PathForm?) {
             scale(1f,.11f,foot){drawCircle(shade,size.minDimension*.235f,foot)}
         }
     },contentAlignment=Alignment.BottomCenter) {
-        if(look==SetLook.NOVICE) {
-            Image(androidx.compose.ui.graphics.ImageBitmap.imageResource(R.drawable.alanec_hero),"Герой на терасі міста",
-                Modifier.fillMaxSize(),contentScale=ContentScale.Fit,alignment=Alignment.BottomCenter,
-                filterQuality=androidx.compose.ui.graphics.FilterQuality.High)
-        }else if(look.idle!=0) {
-            Image(androidx.compose.ui.graphics.ImageBitmap.imageResource(look.idle),"Герой на терасі міста",Modifier.fillMaxSize(),
-                contentScale=ContentScale.Fit,alignment=Alignment.BottomCenter,
-                filterQuality=androidx.compose.ui.graphics.FilterQuality.High)
-        }else{
-            val sprite=remember(look,res){ArenaArt().apply {preparePreview(res,look.role)}}
-            Canvas(Modifier.fillMaxSize().semantics { contentDescription="Герой на терасі міста" }) {
-                val h=minOf(size.height,size.width*.94f)
-                drawIntoCanvas { sprite.draw(it.nativeCanvas,look.role,ArenaMotion.READY,size.width*.5f,size.height,h,1f,0f) }
-            }
-        }
+        Image(androidx.compose.ui.graphics.ImageBitmap.imageResource(look.idle),look.title,Modifier.fillMaxSize(),
+            contentScale=ContentScale.Fit,alignment=Alignment.BottomCenter,
+            filterQuality=androidx.compose.ui.graphics.FilterQuality.High)
     }
 }
 
@@ -421,11 +403,7 @@ private fun Terrace(
             .amethyst(RoundedCornerShape(40,18,18,40)).clickable(role=Role.Button,
                 onClickLabel="Профіль героя"){details=true},verticalAlignment=Alignment.CenterVertically) {
             Box(Modifier.size(side).amethyst()) {
-                if(look==SetLook.NOVICE) {
-                    Image(painterResource(R.drawable.alanec_hero),null,Modifier.fillMaxSize()
-                        .wrapContentSize(Alignment.TopCenter,unbounded=true).width(side*2.8f).height(side*4.2f),
-                        contentScale=ContentScale.FillWidth)
-                } else Image(painterResource(look.face),null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
+                Image(painterResource(look.face),null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
             }
             Column(Modifier.weight(1f).padding(horizontal=6.dp,vertical=4.dp),
                 verticalArrangement=Arrangement.spacedBy(3.dp)) {

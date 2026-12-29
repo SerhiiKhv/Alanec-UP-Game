@@ -29,11 +29,7 @@ internal val DamageType.tint get()=when(this){
     DamageType.POISON -> 0xffabed72
     else -> 0xffe1d4ff
 }.toInt()
-private val faces=intArrayOf(R.drawable.rise_face_0,R.drawable.rise_face_1,R.drawable.rise_face_2,R.drawable.rise_face_3,R.drawable.rise_face_4,R.drawable.rise_face_5)
-private val nightForms=intArrayOf(R.drawable.rise_0,R.drawable.rise_1,R.drawable.rise_2,R.drawable.rise_3,R.drawable.rise_4,R.drawable.rise_5)
-private val dayForms=intArrayOf(R.drawable.rise_day_0,R.drawable.rise_day_1,R.drawable.rise_day_2,R.drawable.rise_day_3,R.drawable.rise_day_4,R.drawable.rise_day_5)
-internal val PathForm.face get()=faces[ordinal]
-internal fun PathForm.scene(day:Boolean)=(if(day)dayForms else nightForms)[ordinal]
+private val PathForm.outfit get()=SetLook.values().first { it.scene==this }
 internal val BattleWorld.stage get()=artisan.form?.stage(build,records) ?: 0
 internal val BattleWorld.activeTitle get()=if(stage==2)artisan.form?.finalTitle else artisan.form?.title
 
@@ -58,14 +54,14 @@ internal fun FormsScreen(g:Game,back:()->Unit) {
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){
             forms.forEachIndexed { i,form ->
                 val border=when(form){ f->tone;active->Gold;else->Color(0xff564367) }
-                Image(painterResource(form.face),form.branch.label,
+                Image(painterResource(form.outfit.face),form.branch.label,
                     Modifier.weight(1f).aspectRatio(1f).clip(shape).border(if(i==selected)3.dp else 1.dp,border,shape)
                         .clickable { selected=i },contentScale=ContentScale.Crop)
             }
         }
             Box(Modifier.fillMaxWidth().height(198.dp).clip(shape).background(Brush.horizontalGradient(
                 listOf(Color(0xff10091d),tone.copy(alpha=.35f),Color(0xff10091d)))),contentAlignment=Alignment.Center) {
-                Image(painterResource(f.scene(climate(LocalWorldTime.current).daylight)),f.title,
+                Image(painterResource(f.outfit.idle),f.title,
                     Modifier.fillMaxHeight(),contentScale=ContentScale.FillHeight)
                 Text(f.branch.label,Modifier.align(Alignment.TopStart).padding(9.dp)
                     .background(Color(0xdf130e20),shape).padding(9.dp),color=tone,fontWeight=FontWeight.Bold)
