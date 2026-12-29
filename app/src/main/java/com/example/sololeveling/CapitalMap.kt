@@ -31,12 +31,14 @@ private val cameraSaver=listSaver<CityCamera,Float>(
 private val ink=Color(0xf7110d20)
 private val brass=Color(0xffefca8a)
 private val leaf=Color(0xff9df783)
-internal val nightFilter=ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(
-    .74f,0f,0f,0f,1f, 0f,.71f,0f,0f,2f, 0f,0f,.95f,0f,9f, 0f,0f,0f,1f,0f
+private fun eveningFilter(d:Float)=ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(
+    1f-.26f*d,0f,0f,0f,d, 0f,1f-.29f*d,0f,0f,2f*d,
+    0f,0f,1f-.05f*d,0f,9f*d, 0f,0f,0f,1f,0f
 )))
+internal val nightFilter=eveningFilter(1f)
 
 @Composable
-private fun CapitalScene(plan:CapitalPlan,cam:CityCamera,day:Boolean,home:HomeTier){
+private fun CapitalScene(plan:CapitalPlan,cam:CityCamera,light:Float,home:HomeTier){
     if(plan.wide) {
         val panorama=ImageBitmap.imageResource(R.drawable.wide_capital)
         val house=ImageBitmap.imageResource(when(home) {
@@ -45,11 +47,11 @@ private fun CapitalScene(plan:CapitalPlan,cam:CityCamera,day:Boolean,home:HomeTi
             HomeTier.HOUSE -> R.drawable.wide_house2
             HomeTier.MANOR -> R.drawable.wide_house3
         })
+        val filter=remember(light){if(light==1f)null else eveningFilter(1f-light)}
         Canvas(Modifier.fillMaxSize()) {
             val origin=plan.point(cam,0f,0f)
             val w=plan.width*density*cam.scale
             val h=w*.5f
-            val filter=if(day)null else nightFilter
             drawImage(panorama,dstOffset=IntOffset((origin.x*density).roundToInt(),(origin.y*density).roundToInt()),
                 dstSize=IntSize(w.roundToInt(),h.roundToInt()),colorFilter=filter)
             val foot=plan.point(cam,.618f,.770f)
@@ -62,6 +64,12 @@ private fun CapitalScene(plan:CapitalPlan,cam:CityCamera,day:Boolean,home:HomeTi
         }
         return
     }
+    if(light<1f)CapitalPainting(plan,cam,false,home,Modifier)
+    if(light>0f)CapitalPainting(plan,cam,true,home,if(light==1f)Modifier else Modifier.graphicsLayer { alpha=light })
+}
+
+@Composable
+private fun CapitalPainting(plan:CapitalPlan,cam:CityCamera,day:Boolean,home:HomeTier,modifier:Modifier){
     val art=ImageBitmap.imageResource(if(day)R.drawable.capital_day else R.drawable.capital)
     val plot=when(home) {
         HomeTier.HUT -> if(day)R.drawable.plot_1 else R.drawable.plot_0
@@ -75,7 +83,7 @@ private fun CapitalScene(plan:CapitalPlan,cam:CityCamera,day:Boolean,home:HomeTi
         "tavern" to ImageBitmap.imageResource(R.drawable.plaza_tavern),
         "bank" to ImageBitmap.imageResource(R.drawable.plaza_bank))
     val sky=if(day)Color(0xff3967a6) else Color(0xff180f36)
-    Canvas(Modifier.fillMaxSize().background(sky)) {
+    Canvas(modifier.fillMaxSize().background(sky)) {
         val top=plan.point(cam,0f,0f)
         val start=top.y*density
         val width=plan.width*cam.scale*density
@@ -214,7 +222,8 @@ internal fun Capital(g:Game,open:(String)->Unit,header:@Composable ()->Unit){
                 if(plan.reachesMarket(camera,if(factor>1f) CityPoint(focus.x/density,focus.y/density) else null)) market=true
             }
         }){
-            CapitalScene(plan,cam,air.daylight,e.home)
+            CapitalScene(plan,cam,air.lighting.light,e.home)
+            Horizon(air.lighting,Modifier.matchParentSize())
             WorldSky(air,Modifier.matchParentSize())
             fun visit(id:String){
                 if(transitioning)return

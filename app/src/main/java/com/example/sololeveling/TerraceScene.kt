@@ -21,7 +21,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.isActive
-import kotlin.math.min
+import kotlin.math.*
 
 @Composable
 private fun terraceTime(paused:Boolean):LongState {
@@ -45,23 +45,22 @@ private fun terraceTime(paused:Boolean):LongState {
 @Composable
 private fun TerraceActor(look:SetLook,form:PathForm?,air:Climate,time:LongState,modifier:Modifier){
     val art=ImageBitmap.imageResource(look.idle).asAndroidBitmap()
-    val pose=remember(look){TerracePose(art.width.toFloat()/art.height,look==SetLook.PLAIN)}
-    val ink=remember(air.sun){
+    val face=remember(look){look.landmarks()}
+    val pose=remember(look){TerracePose(art.width.toFloat()/art.height,look==SetLook.PLAIN,face)}
+    val sun=air.lighting
+    val ink=remember(sun){
         Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply {
-            colorFilter=when(air.sun){
-                Sun.DAY->null
-                Sun.DAWN->LightingColorFilter(0xfff9e7,0x040200)
-                Sun.DUSK->LightingColorFilter(0xffdecf,0x060106)
-                Sun.NIGHT->LightingColorFilter(0xc2c4ee,0x080315)
-            }
+            val base=lerp(Color(0xffc2c4ee),Color.White,sun.light)
+            val tint=lerp(base,Color(0xffffd6b5),sun.gold*.74f)
+            val glow=lerp(Color(0xff080315),Color.Black,sun.light)
+            colorFilter=LightingColorFilter(tint.toArgb(),glow.toArgb())
         }
     }
     Canvas(modifier.semantics { contentDescription=look.title }){
         val timeS=time.longValue/1000f
         val height=min(size.height,size.width/pose.aspect)
         val floor=Offset(size.width/2,size.height)
-        val light=if(air.daylight)-1f else 1f
-        val shadow=floor+Offset(-light*.115f*height,-.012f*height)
+        val shadow=floor+Offset(sun.shadow*height,-.012f*height)
         scale(1f,.115f,shadow){
             val r=height*.31f
             drawCircle(Brush.radialGradient(listOf(Color(0xAA140B22),Color.Transparent),shadow,r),r,shadow)
@@ -85,17 +84,46 @@ private fun TerraceActor(look:SetLook,form:PathForm?,air:Climate,time:LongState,
             native.drawBitmapMesh(art,TerracePose.COLS,TerracePose.ROWS,pose.points,0,null,0,ink)
             native.restoreToCount(save)
         }
+        fun anchor(u:Float,v:Float)=floor+Offset(pose.project(u,v,0),pose.project(u,v,1)-1f)*height
+        val eye=anchor(face.eyeU,face.eyeV)
+        val glance=gaze(timeS+.18f)
+        val iris=eye+Offset(-.0016f,.0011f)*(height*glance)
+        val blink=(1f-abs((timeS%5.7f)-2.04f)/.105f).coerceAtLeast(0f)
+        val r=height*.0025f
+        drawCircle(Color(0xbd230f0a),r,iris)
+        drawCircle(Color.White.copy((1f-blink)*(.43f+.4f*sun.light)),r*.42f,iris-Offset(r*.4f,r*.4f))
+        if(blink>0f){
+            drawLine(Color(0xff9f6046).copy(blink),eye-Offset(2.6f*r,0f),eye+Offset(1.7f*r,0f),2.7f*r)
+            drawLine(Color(0xff301918).copy(blink),eye+Offset(-2.6f*r,r),eye+Offset(1.7f*r,r),r)
+        }
+        val phase=(timeS%7.6f-1.65f)/.58f
+        if(abs(phase)<1f){
+            val center=anchor(face.metalU,face.metalV)+Offset(.006f,-.003f)*(phase*height)
+            val shine=lerp(Color(0xffb9dfff),Color(0xffffedb3),sun.light)
+            val strength=(1f-phase*phase).pow(3)*(.67f+.33f*sun.light)
+            val radius=.032f*height
+            drawCircle(Brush.radialGradient(listOf(shine.copy(.6f*strength),Color.Transparent),center,radius),radius,center)
+            rotate(-21f,center){
+                val ray=Offset(radius*strength,0f)
+                drawLine(shine.copy(.84f*strength),center-ray,center+ray,r*.75f)
+                drawCircle(Color.White.copy(strength),r*1.7f,center)
+            }
+        }
     }
 }
 
 @Composable
-internal fun TerraceScene(air:Climate,look:SetLook,form:PathForm?,display:Int?,paused:Boolean,
-                          viewing:Boolean,telescope:Boolean,exitView:()->Unit){
+internal fun TerraceScene(air:Climate,look:SetLook,form:PathForm?,display:Int?,flags:List<Pennant>,paused:Boolean,
+                          viewing:Boolean,telescope:Boolean,preview:Boolean,exitView:()->Unit){
     val time=terraceTime(paused)
     val camera=remember { mutableStateOf(TerraceLens.overlook) }
     val reveal=animateFloatAsState(if(viewing)1f else 0f,tween(280),label="Огляд тераси")
-    LaunchedEffect(viewing,telescope){
-        if(viewing)camera.value=if(telescope)TerraceLens.castle else TerraceLens.overlook
+    LaunchedEffect(viewing,telescope,preview){
+        if(viewing)camera.value=when {
+            preview->TerraceLens.portrait
+            telescope->TerraceLens.castle
+            else->TerraceLens.overlook
+        }
     }
     BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()){
         val w=maxWidth
@@ -108,10 +136,15 @@ internal fun TerraceScene(air:Climate,look:SetLook,form:PathForm?,display:Int?,p
             translationX=lens.x*size.width*t
             translationY=lens.y*size.height*t
         }){
-            Image(painterResource(if(air.daylight)R.drawable.alanec_day else R.drawable.alanec_night),
+            val light=air.lighting.light
+            if(light<1f)Image(painterResource(R.drawable.alanec_night),
                 null,Modifier.matchParentSize(),contentScale=ContentScale.FillBounds)
+            if(light>0f)Image(painterResource(R.drawable.alanec_day),
+                null,Modifier.matchParentSize(),contentScale=ContentScale.FillBounds,alpha=light)
+            Horizon(air.lighting,Modifier.matchParentSize())
             ValleyAir(air,time)
             WorldSky(air,Modifier.matchParentSize(),time)
+            TerraceHeraldry(air,time,flags)
             TerraceActor(look,form,air,time,Modifier.offset(w*.19f,h*.09f).size(w*.36f,h*.82f)
                 .graphicsLayer { translationX=camera.value.x*size.width*.065f*reveal.value })
             TerraceForeground(air,time,display!=null)
@@ -126,7 +159,10 @@ internal fun TerraceScene(air:Climate,look:SetLook,form:PathForm?,display:Int?,p
                     if(size.width>0 && size.height>0)camera.value=camera.value.move(
                         focus.x/size.width,focus.y/size.height,pan.x/size.width,pan.y/size.height,zoom)
                 }
-            }.clickable(role=Role.Button,onClickLabel="Повернути інтерфейс",onClick=exitView))
+            }.clickable(role=Role.Button,onClickLabel=if(preview)"Змінити масштаб" else "Повернути інтерфейс"){
+                if(preview)camera.value=if(camera.value.zoom>1.5f)TerraceLens() else TerraceLens.portrait
+                else exitView()
+            })
         }
     }
 }

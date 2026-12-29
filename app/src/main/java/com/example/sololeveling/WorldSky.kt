@@ -41,6 +41,18 @@ internal fun WorldClock(paused:Boolean=false,content:@Composable ()->Unit) {
 
 internal val LocalMovingSky=compositionLocalOf { true }
 
+@Composable
+internal fun Horizon(light:Sunlight,modifier:Modifier){
+    if(light.gold==0f && light.violet==0f)return
+    val tint=remember(light){
+        val glow=if(light.phase==Sun.DAWN || light.phase==Sun.MORNING || light.shadow>0f)Color(0xffffbc67) else Color(0xffff7140)
+        Brush.verticalGradient(0f to Color(0xff743ad7).copy(.33f*light.violet),
+            .24f to glow.copy(.34f*light.gold),.59f to Color(0xffcb5c93).copy(.11f*light.violet),
+            1f to Color.Transparent)
+    }
+    Canvas(modifier){drawRect(tint)}
+}
+
 // Transparent, input-free foreground. Only the canvas reads the animation clock.
 @Composable
 internal fun WorldSky(weather:Climate,modifier:Modifier=Modifier,sceneTime:LongState?=null) {
@@ -80,6 +92,7 @@ internal fun WorldSky(weather:Climate,modifier:Modifier=Modifier,sceneTime:LongS
             }
         }
         val wet=weather.sky==Sky.RAIN || weather.sky==Sky.THUNDER
+        val drift=.125f+.17f*breeze(s,weather.sky)
         if(wet) drawRect(Color(0x12303c58))
         if(weather.sky==Sky.THUNDER) {
             val pulse=(1f-abs(s%11f-4f)*1.6f).coerceIn(0f,1f)
@@ -96,9 +109,9 @@ internal fun WorldSky(weather:Climate,modifier:Modifier=Modifier,sceneTime:LongS
         repeat(count) { i ->
             val f=(i*37%61)/61f
             val y=((i*.61803f+s*(.64f+.53f*f)*(if(wet).81f else if(snow).089f else .035f))%1f)
-            val x=(1.2f+i*.4863f+(if(wet)-y*.19f else .052f*sin(2*i+s*.68f)))%1f
+            val x=(1.5f+i*.4863f+(if(wet)-y*drift*h/w.coerceAtLeast(1f) else .052f*sin(2*i+s*.68f)-y*.17f))%1f
             val point=Offset(w*x,h*y)
-            if(wet) drawLine(Color(0x6cc1dafa),point,point+Offset(-2.dp.toPx(),10.dp.toPx()),.75.dp.toPx())
+            if(wet) drawLine(Color(0x6cc1dafa),point,point+Offset(-drift*10.dp.toPx(),10.dp.toPx()),.75.dp.toPx())
             else if(snow || weather.season!=0) {
                 val r=(.65f+f*1.2f)*density
                 drawCircle(seasonal,r,point)

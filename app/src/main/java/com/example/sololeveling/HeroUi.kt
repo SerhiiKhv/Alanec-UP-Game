@@ -49,13 +49,13 @@ private val gilded = Gold
 private enum class HeroPage { HOME, ATTRIBUTES, INVENTORY, PROGRESS, JOURNAL, SKILLS, PERSONAL }
 
 @Composable
-internal fun HeroScreen(g: Game, onDaily: () -> Unit, settings:()->Unit, report:()->Unit, navigate:(Int)->Unit) {
+internal fun HeroScreen(g: Game, onDaily: () -> Unit, settings:()->Unit, report:()->Unit, manor:()->Unit, navigate:(Int)->Unit) {
     var page by rememberSaveable { mutableStateOf(HeroPage.HOME) }
     val home: () -> Unit = { page = HeroPage.HOME }
     BackHandler(enabled = page != HeroPage.HOME, onBack = home)
     Box(Modifier.fillMaxSize().sceneChange(page)){
     when (page) {
-        HeroPage.HOME -> HeroHome(g, onDaily, { page = it }, settings, report, navigate)
+        HeroPage.HOME -> HeroHome(g, onDaily, { page = it }, settings, report, manor, navigate)
         HeroPage.SKILLS -> SkillsScreen(g,home)
         HeroPage.INVENTORY -> InventoryScreen(g, home)
         HeroPage.JOURNAL -> JournalScreen(g, home)
@@ -137,7 +137,7 @@ private fun ProgressEntry(icon: Int, label: String, value: String) {
 @Composable
 private fun HeroHome(
     g: Game, onDaily: () -> Unit, open: (HeroPage) -> Unit,
-    onSettings: () -> Unit, onReport: () -> Unit, navigate:(Int)->Unit
+    onSettings: () -> Unit, onReport: () -> Unit, manor:()->Unit, navigate:(Int)->Unit
 ) {
     // Use the same day rollover as the market when the app stays open past midnight.
     LaunchedEffect(g) {
@@ -152,7 +152,7 @@ private fun HeroHome(
     val title=world.activeTitle
     BoxWithConstraints(Modifier.fillMaxSize().background(midnight)) {
         if(maxWidth>maxHeight && maxWidth>=436.dp) {
-            Terrace(g,air,look,open,onDaily,onSettings,onReport,navigate)
+            Terrace(g,air,look,open,onDaily,onSettings,onReport,manor,navigate)
             return@BoxWithConstraints
         }
         val small=maxWidth.value / LocalDensity.current.fontScale < 315f
@@ -349,17 +349,50 @@ private fun HeroLink(label: String, icon: Int, modifier: Modifier, click: () -> 
 }
 
 @Composable
+private fun TerracePreview(look:SetLook,sun:Sun,show:(SetLook)->Unit,light:(Sun)->Unit,
+                           close:()->Unit,modifier:Modifier){
+    val looks=SetLook.values()
+    val phases=Sun.values()
+    Column(modifier.amethyst(RoundedCornerShape(17.dp)).verticalScroll(rememberScrollState())
+        .padding(vertical=8.dp),horizontalAlignment=Alignment.CenterHorizontally){
+        Text("Огляд  ·  ${look.ordinal+1} / ${looks.size}",color=gilded,fontSize=14.sp)
+        Text("Без зміни спорядження",color=Ivory,fontSize=11.sp)
+        Text("Торкнись сцени для зміни масштабу",Modifier.padding(horizontal=8.dp),
+            color=Ivory,fontSize=11.sp,lineHeight=13.sp,textAlign=TextAlign.Center)
+        @Composable fun picker(label:String,kind:String,step:(Int)->Unit){
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+                @Composable fun arrow(delta:Int){
+                    val hint=if(delta<0)"Назад · $kind" else "Далі · $kind"
+                    IconButton({step(delta)},Modifier.semantics { contentDescription=hint }){
+                        Text(if(delta<0)"‹" else "›",color=gilded,fontSize=26.sp)
+                    }
+                }
+                arrow(-1)
+                Text(label,Modifier.weight(1f),color=Ivory,fontSize=13.sp,lineHeight=16.sp,textAlign=TextAlign.Center)
+                arrow(1)
+            }
+        }
+        picker(look.title,"образ"){show(looks[(look.ordinal+it+looks.size)%looks.size])}
+        picker(sun.label,"час доби"){light(phases[(sun.ordinal+it+phases.size)%phases.size])}
+        TextButton(close){Text("Завершити огляд",color=gilded,fontSize=13.sp)}
+    }
+}
+
+@Composable
 private fun Terrace(
     g:Game, air:Climate, look:SetLook, open:(HeroPage)->Unit, daily:()->Unit,
-    settings:()->Unit, report:()->Unit, navigate:(Int)->Unit
+    settings:()->Unit, report:()->Unit, manor:()->Unit, navigate:(Int)->Unit
 ) {
     var viewing by rememberSaveable { mutableStateOf(false) }
     var telescope by rememberSaveable { mutableStateOf(false) }
     var gallery by rememberSaveable { mutableStateOf(false) }
     var hints by rememberSaveable { mutableStateOf(false) }
     var details by rememberSaveable { mutableStateOf(false) }
-    BackHandler(!details && !gallery && (viewing || hints)) {
-        if(viewing)viewing=false else hints=false
+    var heraldry by rememberSaveable { mutableStateOf(false) }
+    var preview by remember { mutableStateOf<SetLook?>(null) }
+    var phase by remember { mutableStateOf<Sun?>(null) }
+    BackHandler(!details && !gallery && !heraldry && (viewing || hints || preview!=null)) {
+        if(preview!=null)preview=null else if(viewing)viewing=false else hints=false
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val w=maxWidth
@@ -367,7 +400,16 @@ private fun Terrace(
         val world=g.battleWorld
         val display=world.estate.display?.takeIf { it in keepsakes.indices &&
             (it in world.estate.relics || world.estate.hasTrophy(it,world.records)) }
-        TerraceScene(air,look,world.artisan.form,display,details || gallery,viewing,telescope){viewing=false}
+        val flags=earnedPennants(world.estate,world.records,g.perfectDays)
+        val sample=preview
+        val weather=if(sample==null)air else phase?.let { air.copy(lighting=sunlight(it.previewHour)) } ?: air
+        TerraceScene(weather,sample ?: look,world.artisan.form,display,flags,details || gallery || heraldry,
+            viewing || sample!=null,telescope,sample!=null){viewing=false}
+        if(sample!=null){
+            TerracePreview(sample,weather.sun,{preview=it},{phase=it},{preview=null},
+                Modifier.align(Alignment.CenterEnd).padding(8.dp).width((w*.31f).coerceIn(170.dp,250.dp)))
+            return@BoxWithConstraints
+        }
         if(viewing)return@BoxWithConstraints
         // Positions are fractions of the artwork, independent of screen density.
         @Composable fun spot(x:Float,y:Float,width:Float,height:Float,label:String,action:()->Unit) {
@@ -385,11 +427,14 @@ private fun Terrace(
         }
         spot(.25f,.13f,.23f,.77f,"Профіль героя"){details=true}
         spot(.02f,.49f,.19f,.20f,"Книга завдань",daily)
-        spot(.01f,.29f,.12f,.20f,"Стійка зі зброєю"){open(HeroPage.INVENTORY)}
+        spot(.01f,.33f,.12f,.16f,"Стійка зі зброєю"){open(HeroPage.INVENTORY)}
+        spot(.063f,.184f,.077f,.146f,"Двері до маєтку",manor)
         spot(.14f,.22f,.09f,.23f,"Герб і досягнення"){navigate(4)}
         spot(.67f,.73f,.25f,.26f,"Карта світу"){navigate(2)}
         spot(.71f,.16f,.19f,.33f,"Столиця"){navigate(3)}
         spot(.526f,.383f,.101f,.179f,"Підзорна труба · огляд столиці"){telescope=true;viewing=true}
+        spot(.82f,.57f,.068f,.16f,"Ліхтар · огляд образів та освітлення"){phase=null;preview=look}
+        if(flags.isNotEmpty())spot(.484f,.568f,.124f,.137f,"Здобуті прапори"){heraldry=true}
         if(display!=null)spot(.683f,.647f,.074f,.14f,"Зала трофеїв · ${keepsakeNames[display]}"){gallery=true}
 
         val quests=g.quests()
@@ -456,6 +501,20 @@ private fun Terrace(
                 contentDescription=if(hints)"Сховати підсвічування" else "Підсвітити інтерактивні об’єкти"
             }.jewelTap{hints=!hints},contentAlignment=Alignment.Center) {
             Pic(R.drawable.gem_spark,if(hints)29 else 23)
+        }
+        if(heraldry) LandscapeDialog("Прапори тераси",{heraldry=false},440.dp){
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(10.dp),
+                verticalArrangement=Arrangement.spacedBy(12.dp)){
+                Pennant.values().forEach { flag->
+                    Row(verticalAlignment=Alignment.CenterVertically){
+                        Box(Modifier.size(17.dp).background(flag.silk,CircleShape).border(1.dp,gilded,CircleShape))
+                        Column(Modifier.weight(1f).padding(start=10.dp)){
+                            Text(flag.title+if(flag in flags)"  ·  Здобуто" else "",color=gilded,fontSize=16.sp)
+                            Text(flag.goal,color=Ivory,fontSize=13.sp)
+                        }
+                    }
+                }
+            }
         }
         if(gallery)InteriorSheet("Зала трофеїв",{gallery=false}){Gallery(g)}
         if(details) LandscapeDialog("Профіль героя",{details=false}) {

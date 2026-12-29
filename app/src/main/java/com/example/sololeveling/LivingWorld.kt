@@ -25,15 +25,42 @@ internal fun worldCycle(now:Long):WorldCycle {
     return WorldCycle(slot,if(active)at(slot) else null,at(slot+1),start+if(active)48*HOUR else CYCLE)
 }
 internal enum class Sky(val label:String) { CLEAR("Ясно"), RAIN("Дощ"), SNOW("Сніг"), FOG("Туман"), THUNDER("Гроза") }
-internal enum class Sun(val label:String) { DAWN("Світанок"), DAY("День"), DUSK("Сутінки"), NIGHT("Ніч") }
-internal data class Climate(val sun:Sun,val sky:Sky,val season:Int,val cycle:WorldCycle) {
-    val daylight get()=sun==Sun.DAWN || sun==Sun.DAY
+internal enum class Sun(val label:String,val previewHour:Float) {
+    DAWN("Світанок",6.25f), MORNING("Ранок",7.75f), DAY("День",13f),
+    DUSK("Захід сонця",18.25f), EVENING("Вечір",19.75f), NIGHT("Ніч",23f)
+}
+internal data class Sunlight(val phase:Sun,val light:Float,val gold:Float,val violet:Float,val shadow:Float)
+
+// Sample local wall time. All lighting channels meet continuously, including at midnight.
+internal fun sunlight(hour:Float):Sunlight {
+    fun ramp(begin:Float,end:Float):Float {
+        val x=((hour-begin)/(end-begin)).coerceIn(0f,1f)
+        return x*x*(3f-2f*x)
+    }
+    val phase=when {
+        hour<5f -> Sun.NIGHT
+        hour<7f -> Sun.DAWN
+        hour<9f -> Sun.MORNING
+        hour<17f -> Sun.DAY
+        hour<19f -> Sun.DUSK
+        hour<21f -> Sun.EVENING
+        else -> Sun.NIGHT
+    }
+    val light=ramp(5f,8.5f)-ramp(17f,20.75f)
+    val gold=.8f*(ramp(5f,6.5f)-ramp(6.5f,9.5f))+ramp(16f,18.25f)-ramp(18.25f,19.75f)
+    val violet=ramp(17.5f,19.5f)-ramp(19.5f,21f)
+    val shadow=-.09f+light*(.24f-.30f*ramp(7f,18f))
+    return Sunlight(phase,light,gold,violet,shadow)
+}
+internal data class Climate(val lighting:Sunlight,val sky:Sky,val season:Int,val cycle:WorldCycle) {
+    val sun get()=lighting.phase
+    val daylight get()=lighting.light>=.5f
 }
 internal fun climate(now:Long,zone:ZoneId=ZoneId.systemDefault()):Climate {
     val t=Instant.ofEpochMilli(now).atZone(zone)
     val season=t.monthValue%12/3
     val cycle=worldCycle(now)
-    val sun=when(t.hour){ in 6..8->Sun.DAWN; in 9..17->Sun.DAY; in 18..20->Sun.DUSK;else->Sun.NIGHT }
+    val sun=sunlight(t.toLocalTime().toSecondOfDay()/3600f)
     val roll=Random((t.toLocalDate().toEpochDay()*8+t.hour/3)*104729L).nextInt(100)
     val sky=when {
         cycle.event==Omen.MIST -> Sky.FOG

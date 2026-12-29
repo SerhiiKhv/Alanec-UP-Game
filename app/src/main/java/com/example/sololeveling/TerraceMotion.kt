@@ -15,6 +15,7 @@ internal data class TerraceLens(val zoom:Float=1f,val x:Float=0f,val y:Float=0f)
     companion object {
         val overlook=TerraceLens(1.12f)
         val castle=TerraceLens(2.2f,-.59f,.50f)
+        val portrait=TerraceLens(2.15f,.12f,.575f)
     }
 }
 
@@ -53,9 +54,21 @@ internal class Mantle {
 
 /** Positions are in units of figure height. The head moves with the spine,
  * the belt is the pivot, and the right-hand weapon and planted boots stay put. */
-internal class TerracePose(val aspect:Float,val plain:Boolean) {
+internal class TerracePose(val aspect:Float,val plain:Boolean,private val face:FaceLight?=null) {
     companion object { const val COLS=24;const val ROWS=32 }
     val points=FloatArray(2*(COLS+1)*(ROWS+1))
+    // Linear interpolation keeps details attached to the original painted surface.
+    fun project(u:Float,v:Float,axis:Int):Float {
+        val x=u*COLS
+        val y=v*ROWS
+        val col=x.toInt().coerceIn(0,COLS-1)
+        val row=y.toInt().coerceIn(0,ROWS-1)
+        val step=2*(COLS+1)
+        val a=row*step+col*2+axis
+        val top=points[a]+(points[a+2]-points[a])*(x-col)
+        val bottom=points[a+step]+(points[a+step+2]-points[a+step])*(x-col)
+        return top+(bottom-top)*(y-row)
+    }
     private val mantle=Mantle()
     private fun smooth(a:Float,b:Float,x:Float):Float {
         val t=((x-a)/(b-a)).coerceIn(0f,1f)
@@ -66,12 +79,16 @@ internal class TerracePose(val aspect:Float,val plain:Boolean) {
         val breath=.5f-.5f*cos(t*1.53f+.12f*sin(t*.87f))
         val lean=.006f*sin(t*.72f)+.002f*sin(t*1.17f)
         val hair=sin(t*3.7f)*wind*.002f
+        val tilt=gaze(t)*.055f
+        val neckY=(face?.eyeV ?: .058f)+.063f
+        val neckX=((face?.eyeU ?: .60f)-.5f)*aspect-.034f
         val left=if(plain).39f else .28f
         val right=if(plain).635f else .69f
         var index=0
         for(row in 0..ROWS){
             val y=row.toFloat()/ROWS
             val spine=1f-smooth(.22f,.47f,y)
+            val pitch=tilt*(1f-smooth(neckY-.03f,neckY+.025f,y))
             val length=smooth(.38f,.86f,y)*(1f-smooth(.87f,.97f,y))
             val angle=mantle.bend(length)
             val swing=length*sin(angle)*.11f
@@ -80,13 +97,14 @@ internal class TerracePose(val aspect:Float,val plain:Boolean) {
             for(col in 0..COLS){
                 val u=col.toFloat()/COLS
                 val x=(u-.5f)*aspect
+                val turn=pitch*(1f-smooth(.061f,.091f,abs(x-neckX)))
                 val body=spine*(1f-smooth(right,right+.11f,u))
                 val cloth=1f-smooth(left-.16f,left,u)
                 val locks=(1f-smooth(.05f,.13f,y))*(1f-smooth(.34f,.48f,u))
                 val z=depth*cloth+.007f*breath*body*smooth(.12f,.2f,y)
                 val perspective=3f/(3f-z)
-                points[index++]=(x+(y-.39f)*lean*body-swing*cloth+hair*locks)*perspective
-                points[index++]=.39f+(y-.39f-(.0045f*breath+x*lean)*body-lift*cloth)*perspective
+                points[index++]=(x+(y-.39f)*lean*body-swing*cloth+hair*locks-(y-neckY)*turn)*perspective
+                points[index++]=.39f+(y-.39f-(.0045f*breath+x*lean)*body-lift*cloth+(x-neckX)*turn)*perspective
             }
         }
     }

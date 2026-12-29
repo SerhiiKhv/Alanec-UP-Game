@@ -70,7 +70,7 @@ private fun DrawScope.birds(t:Float,wing:Path){
 private fun DrawScope.chimney(t:Float,x:Float,y:Float,wind:Float,day:Boolean){
     repeat(9){i->
         val p=(t*.16f+i/9f)%1f
-        val dx=p*(17f+wind*19f)+sin(7f*p+t)*p*6f
+        val dx=-p*(17f+wind*19f)+sin(7f*p+t)*p*6f
         glow(Offset(x+dx,y-59f*p),4f+13f*p,if(day)daySmoke else nightSmoke,
             .25f*(1-p),1.45f)
     }
@@ -79,34 +79,28 @@ private fun DrawScope.chimney(t:Float,x:Float,y:Float,wind:Float,day:Boolean){
 @Composable
 internal fun ValleyAir(air:Climate,time:LongState) {
     val wing=remember { Path() }
-    val dusk=remember(air.sun){Brush.verticalGradient(listOf(
-        when(air.sun){
-            Sun.DAWN->Color(0x32FFA250)
-            Sun.DUSK->Color(0x3FE05C72)
-            else->Color.Transparent
-        },Color.Transparent),0f,550f)}
+    val dark=1f-air.lighting.light
     Canvas(Modifier.fillMaxSize()){
         val t=time.longValue/1000f
         val wind=breeze(t,air.sky)
         val day=air.daylight
         scale(size.width/1774f,size.height/887f,Offset.Zero){
-            if(air.sun==Sun.DAWN || air.sun==Sun.DUSK)drawRect(dusk,size=Size(1774f,887f))
             val clear=air.sky==Sky.CLEAR
             if(clear && day)birds(t,wing)
             clipRect(540f,0f,1774f,148f){
                 repeat(4){i->
                     val p=(t*.008f+i*.251f+.18f)%1f
                     val opacity=(min(p,1-p)*6f).coerceAtMost(1f)
-                    val x=420f+1510f*p
+                    val x=1930f-1510f*p
                     val y=48f+19f*i
                     glow(Offset(x,y),221f,if(day)Color.White else mist,.17f*opacity,.155f)
                     glow(Offset(x+58f,y-12f),118f,if(day)Color.White else mist,.12f*opacity,.31f)
                 }
             }
-            if(!day){
-                glow(Offset(1215f,119f),92f,moonlight,.09f+.03f*sin(t*.87f))
+            if(dark>0f){
+                glow(Offset(1215f,119f),92f,moonlight,dark*(.09f+.03f*sin(t*.87f)))
                 windows.forEachIndexed { i,p->
-                    val f=(.5f+.5f*sin(i*11f+t*(.61f+i*.047f))).pow(3)
+                    val f=dark*(.5f+.5f*sin(i*11f+t*(.61f+i*.047f))).pow(3)
                     glow(p,13f,beams,.47f*f,1.23f)
                     drawLine(beams.copy(.86f*f),p-Offset(0f,2.6f),p+Offset(0f,2.6f),2.7f)
                 }
@@ -202,16 +196,17 @@ internal fun TerraceForeground(air:Climate,time:LongState,trophy:Boolean){
             telescope(day)
             val flicker=.79f+.1f*sin(5.3f*t)+.065f*sin(9.7f*t)+.04f*sin(17f*t)
             val fire=Offset(1511f+2f*sin(6f*t),633f-6f*flicker)
-            glow(fire,if(day)42f else 137f,flame,(if(day).35f else .47f)*flicker)
+            val dark=1f-air.lighting.light
+            glow(fire,42f+95f*dark,flame,(.35f+.12f*dark)*flicker)
             glow(fire,16f,wick,flicker,1.72f)
-            if(!day){
-                glow(Offset(1502f,703f),203f,flame,.31f*flicker,.36f)
-                glow(Offset(169f,510f),180f,flame,.19f*flicker,.67f)
+            if(dark>0f){
+                glow(Offset(1502f,703f),203f,flame,.31f*flicker*dark,.36f)
+                glow(Offset(169f,510f),180f,flame,.19f*flicker*dark,.67f)
                 repeat(13){i->
                     val p=(i*.618f+t*.147f)%1f
                     val x=(if(i%2==0)1515f else 204f)+46f*sin(i*54f+t*.7f)
                     val pos=Offset(x,(if(i%2==0)604f else 491f)-145f*p)
-                    val light=sin(p*PI.toFloat())
+                    val light=dark*sin(p*PI.toFloat())
                     glow(pos,8f,beams,.58f*light)
                     drawCircle(beams.copy(light),1.8f,pos)
                 }

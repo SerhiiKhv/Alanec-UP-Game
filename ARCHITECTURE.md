@@ -10,7 +10,7 @@
 |---|---|---|
 | Горизонтальний режим, бічна навігація, панорами | AndroidManifest.xml, MainActivity, RealmUi, GameWindows, CapitalMap, CapitalPlan, IllustratedMap | WideWorldTest, CapitalPlanTest |
 | Спільні панелі, сцена героя, шкали, фільтри квестів і досягнень | Amethyst, ChapterUi, CompletionFilter, RealmUi | ChapterTest |
-| Жива тераса, камера, вітер, світло та трофеї | HeroUi, TerraceScene, TerraceMotion, TerraceAir, WorldSky, EstateUi | TerraceMotionTest, LivingWorldTest, HeroFrameTest |
+| Жива тераса, камера, вітер, світло та трофеї | HeroUi, TerraceScene, TerraceMotion, FaceLight, TerraceAir, TerraceHeraldry, WorldSky, LivingWorld, EstateUi | TerraceMotionTest, LivingWorldTest, HeroFrameTest |
 | Переходи, відгук кнопок, показ нагород | AlanecMotion, GameWindows, RewardPresentation, RewardUi, Game, BattleUi | RewardPresentationTest, ProgressionTest, WillTest |
 | Профіль, звіт, налаштування | HeroUi, FeaturesUi, SettingsUi, RealmUi | HeroFrameTest, ProgressionTest |
 | Навігація, щоденні та тижневі завдання | MainActivity, Game, QuestAlternatives, QuestIcons, ExerciseGroups | ExercisePickerTest, QuestGearUpdateTest |
@@ -52,7 +52,9 @@
 
 ## Жива тераса
 
-У горизонтальній сцені `TerraceScene` розміщує героя, панораму й атмосферні ефекти. Координати світла та об’єктів у `TerraceAir` відповідають малюнку 1774 × 887. Області дотику в `HeroUi` задано частками екрана. У режимі огляду доступні лише жести камери й вихід. Зображення експоната бере індекс із `Estate.display` після перевірки права на трофей.
+У горизонтальній сцені `TerraceScene` розміщує героя, панораму й атмосферні ефекти. Координати в `TerraceAir` і `TerraceHeraldry` відповідають малюнку 1774 × 887. Області дотику в `HeroUi` задано частками екрана. Прапори залежать від `Estate.hasTrophy` та `Game.perfectDays`. Експонат бере індекс із `Estate.display` після перевірки права на трофей.
+
+`FaceLight` задає координати ока та застібки на кожній текстурі. Після заміни малюнка звір їх із новим файлом. `TerracePose.project` переносить точки на рухому сітку. Ліхтар тимчасово підставляє образ і освітлення лише для малювання. Вибір не записується у збереження. `sunlight` задає освітлення тераси й столиці незалежно від циклу подій.
 
 Час сцени читають шари малювання. Анімація зупиняється у фоні, під вікнами профілю, колекції та системних повідомлень. `TerracePose` проєктує позу на наявну текстуру комплекту. `Mantle` обмежує крок інтегрування, щоб після паузи плащ не смикався. Позу й камеру не записуємо в прогрес.
 

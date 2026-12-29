@@ -6,6 +6,30 @@ import java.time.ZoneId
 import java.util.Random
 
 class LivingWorldTest {
+    @Test fun localLightAndPreviewCoverSixPhasesContinuously(){
+        val phases=Sun.values().toList()
+        assertEquals(phases,phases.map { sunlight(it.previewHour).phase })
+        val now=java.time.Instant.parse("2026-06-01T06:00:00Z").toEpochMilli()
+        val dawn=climate(now,ZoneId.of("UTC"))
+        val morning=climate(now,ZoneId.of("+02:00"))
+        assertEquals(Sun.DAWN,dawn.sun)
+        assertEquals(Sun.MORNING,morning.sun)
+        assertEquals(dawn.cycle,morning.cycle)
+        var prev=sunlight(0f)
+        for(i in 1..8640){
+            val s=sunlight(i/360f)
+            assertTrue(s.light in 0f..1f && s.gold in 0f..1f && s.violet in 0f..1f)
+            assertEquals(prev.light,s.light,.004f)
+            assertEquals(prev.gold,s.gold,.004f)
+            assertEquals(prev.violet,s.violet,.004f)
+            assertEquals(prev.shadow,s.shadow,.004f)
+            prev=s
+        }
+        assertEquals(sunlight(0f),prev)
+        assertEquals(1f,sunlight(12f).light,0f)
+        assertEquals(0f,sunlight(22f).light,0f)
+    }
+
     private val hero=HeroSource(4,0,0,0,0,CombatAttributes(),1,"E")
     private val families=intArrayOf(2,3,4,5,6,7)
     private fun fight(type:RiftType=RiftType.NORMAL,event:Omen?=null,book:Map<String,Int> = emptyMap()) =

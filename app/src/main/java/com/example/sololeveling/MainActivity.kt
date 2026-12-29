@@ -656,7 +656,11 @@ fun App(g: Game) {
     val inArena = world.battle?.let { fight ->
         (tab == 2 && !world.inCity && !fight.inChamber) || (tab == 3 && world.inCity)
     } == true
-    val cityPage = rememberSaveable(tab) { mutableStateOf("") }
+    val cityPage = rememberSaveable { mutableStateOf("") }
+    fun selectTab(next:Int,entry:String=""){
+        if(tab!=next || entry.isNotEmpty())cityPage.value=entry
+        tab=next
+    }
     val items = listOf(
         "Герой" to R.drawable.gem_hero,
         "Квести" to R.drawable.gem_scroll,
@@ -687,14 +691,14 @@ fun App(g: Game) {
                     Box(Modifier.weight(1f).fillMaxHeight().then(if(rail)Modifier.absolutePadding(left=10.dp) else Modifier)
                         .sceneChange(tab)) {
                         WorldClock(paused=overlay || g.banner!=null) { when(tab) {
-                            0 -> HeroScreen(g,{tab=1},{settings=true},{report=true}) { tab=it }
+                            0 -> HeroScreen(g,{selectTab(1)},{settings=true},{report=true},{selectTab(3,"home")}) { selectTab(it) }
                             1 -> QuestScreen(g)
                             2 -> LocationsHub(g)
                             3 -> CityScreen(g,cityPage)
                             else -> AchScreen(g)
                         } }
                     }
-                    if(rail) RealmRail(items,tab){tab=it}
+                    if(rail) RealmRail(items,tab){selectTab(it)}
                 }
             }
             if(settings) SettingsDialog(g){settings=false}
