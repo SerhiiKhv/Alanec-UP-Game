@@ -52,13 +52,14 @@ internal fun CityScreen(g:Game, cityPage:MutableState<String>) {
     }
     var listOpen by rememberSaveable { mutableStateOf(false) }
     if(listOpen)CityDirectory({listOpen=false}){listOpen=false;page=it}
-    if(page=="chronicle") { ChronicleScreen(g,up); return }
-    districts[page]?.let { DistrictView(g,page,it,up){ page="chronicle" }; return }
-    if(page=="guild"){GuildHall(g,up);return}
-    if(page=="home"){GreatHall(g.battleWorld.estate,{page=it},up){quote=home};return}
+    Box(Modifier.fillMaxSize().sceneChange(page)) city@{
+    if(page=="chronicle") { ChronicleScreen(g,up); return@city }
+    districts[page]?.let { DistrictView(g,page,it,up){ page="chronicle" }; return@city }
+    if(page=="guild"){GuildHall(g,up);return@city}
+    if(page=="home"){GreatHall(g.battleWorld.estate,{page=it},up){quote=home};return@city}
     if(page=="caravan" || page.startsWith("stall")) {
         MarketScreen(g,up,if(page=="caravan")4 else stallSites.indexOfFirst { it.id==page })
-        return
+        return@city
     }
     if(page.isNotEmpty()){
         Box(Modifier.fillMaxSize()){
@@ -85,7 +86,7 @@ internal fun CityScreen(g:Game, cityPage:MutableState<String>) {
                 }
             }
         }
-        return
+        return@city
     }
     mapState.SaveableStateProvider("capital"){
         Capital(g,{page=it}){
@@ -97,6 +98,7 @@ internal fun CityScreen(g:Game, cityPage:MutableState<String>) {
                 FightButton("Місця",tone=plum){listOpen=true}
             }
         }
+    }
     }
 }
 

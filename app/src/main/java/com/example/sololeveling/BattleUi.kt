@@ -61,7 +61,8 @@ private fun Meter(value:Int,max:Int,color:Color) {
 }
 @Composable
 internal fun FightButton(label:String, enabled:Boolean=true, modifier:Modifier=Modifier, tone:Color=Color(0xFF6931A9), icon:Int?=null, click:()->Unit) {
-    Button(onClick=click,enabled=enabled,modifier=modifier.heightIn(min=44.dp),
+    val touch=remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Button(onClick=click,enabled=enabled,interactionSource=touch,modifier=modifier.heightIn(min=44.dp).pressResponse(touch),
         border=gameEdge(enabled), shape=RoundedCornerShape(10.dp), contentPadding=PaddingValues(horizontal=9.dp,vertical=8.dp),
         colors=ButtonDefaults.buttonColors(containerColor=tone, contentColor=Color.White,
             disabledContainerColor=Color(0xFF30283F),disabledContentColor=Color(0xFFBDB3CA))) {
@@ -96,6 +97,7 @@ internal fun LocationsHub(g: Game) {
     val events = world.events.filter { it.born <= now && it.ends > now && it.attempts > 0 }
     val dungeon = events.firstOrNull { it.isDepths && page == "depth:" + it.id }
     val place = if(page.startsWith("depth:")) Region.RUINS else Region.values().firstOrNull { it.name == page }
+    Box(Modifier.fillMaxSize().sceneChange(page)){
     when {
         page=="will" -> WillPage(g,back){page=Region.RUINS.name}
         page=="far" -> FrontierMap(world.estate,g.combatLevel,back) { page="path_"+it.name }
@@ -103,6 +105,7 @@ internal fun LocationsHub(g: Game) {
         dungeon != null -> DepthEntrance(g,dungeon,now,back) { page = Region.RUINS.name }
         place != null -> RegionView(g,place,events.filter { it.region == place },now,back) { page="depth:"+it.id }
         else -> AtlasMap(g,events) { page=it }
+    }
     }
 }
 @Composable
@@ -388,12 +391,19 @@ private fun CombatSheet(title:String,subtitle:String,onClose:()->Unit,content:@C
 @Composable
 internal fun ResultScreen(g: Game,r: BattleResult) {
     androidx.activity.compose.BackHandler { g.dismissBattleResult() }
-    Box(Modifier.fillMaxSize().padding(10.dp)) {
+    Box(Modifier.fillMaxSize().padding(10.dp).windowArrival()) {
     ReadingPanes(.53f,first={
         Panel {
-            Glow(if(r.won)"ПЕРЕМОГА" else "БИТВУ ЗАВЕРШЕНО",26,if(r.won)Gold else Danger)
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(7.dp)){
+                if(r.won)AwardSeal(R.drawable.gem_trophy,68.dp)
+                else Pic(R.drawable.gem_swords,36)
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                    Glow(if(r.won)"Перемога" else "Битву завершено",21,if(r.won)Gold else Ivory)
+                    RewardValues(r.xp,r.gold,r.shards,combat=true)
+                }
+            }
             if(r.eventName.isNotBlank()) Text(r.eventName,color=Gold)
-            if(r.shards>0) Text("Уламки +${r.shards}",color=NeonSoft)
             r.artifact?.let { item ->
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     GearArt(item,Modifier.size(59.dp))
@@ -405,16 +415,14 @@ internal fun ResultScreen(g: Game,r: BattleResult) {
             }
             Text("Ходів героя: ${r.turns}",color=Dim)
             Text("Завдано ${r.dealt} · Отримано ${r.taken} шкоди",color=Dim)
-            if(r.training && r.eventName.startsWith("Колізей")) {
-                if(r.gold>0)Text("Золото +${r.gold}",color=Gold)
-            } else if(r.training) Text("Тренування без нагород",color=Dim)
+            if(r.training) {
+                if(!r.eventName.startsWith("Колізей"))Text("Тренування без нагород",color=Dim)
+            }
             else if(r.won && r.invasion) {
                 Glow("Нашестя відбито",19,Gold)
                 MaterialList(r.materials,onlyDrops=true)
                 Text("Здобич у розділі «Герой → Інвентар → Матеріали».",color=NeonSoft,fontSize=13.sp)
             } else if(r.won) {
-                if(!r.patrol) Glow("+${r.xp} бойового XP",20,Mana)
-                Glow("+${r.gold} золота",20,Gold)
                 MaterialList(r.materials,onlyDrops=true)
                 if(r.droppedHint>=0) Text("Знайдено новий фрагмент Кодексу!",color=Gold)
                 Text("Основний XP не змінено.",color=Dim,fontSize=12.sp)
@@ -422,6 +430,12 @@ internal fun ResultScreen(g: Game,r: BattleResult) {
             FightButton("Повернутися",modifier=Modifier.fillMaxWidth()) { g.dismissBattleResult() }
         }
     }) {
+        r.previousCombatLevel(g.combatXp)?.let { before->
+            Panel {
+                ChapterHeading(R.drawable.gem_swords,"Новий бойовий рівень")
+                Glow("$before  →  ${g.combatLevel}",23)
+            }
+        }
         CombatLevelPanel(g)
     }
     }

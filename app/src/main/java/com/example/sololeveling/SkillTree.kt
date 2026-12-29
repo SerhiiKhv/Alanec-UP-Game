@@ -59,7 +59,7 @@ internal fun SkillTree(graph:AtlasGraph,selected:String,modifier:Modifier,form:S
         }
         key(group.branch){
             val color=Color(group.color)
-            Box(Modifier.weight(1f,fill=false).widthIn(max=420.dp).fillMaxSize()
+            Box(Modifier.weight(1f,fill=false).widthIn(max=420.dp).fillMaxSize().windowArrival()
                 .clip(RoundedCornerShape(14.dp)).background(Color(0xff100c20))
                 .background(Brush.radialGradient(listOf(color.copy(.19f),Color.Transparent)))
                 .border(1.dp,color.copy(.54f),RoundedCornerShape(14.dp))

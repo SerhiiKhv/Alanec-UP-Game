@@ -215,7 +215,7 @@ private fun QuestAction(icon: Int, description: String, label: String?, onClick:
     val shape = RoundedCornerShape(24.dp)
     Box(Modifier.heightIn(min = 48.dp).clip(shape)
         .semantics { contentDescription = description }
-        .clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+        .jewelTap(action=onClick), contentAlignment = Alignment.Center) {
         Row(Modifier.heightIn(min = 40.dp).background(Color(0xFF301743), shape)
             .border(1.dp, Color(0xFFB89168), shape)
             .padding(horizontal = if (label == null) 13.dp else 11.dp, vertical = 6.dp),
@@ -328,14 +328,15 @@ fun QuestScreen(g: Game) {
     val dailyScroll = rememberScrollState()
     val weeklyScroll = rememberScrollState()
     var mode by rememberSaveable(g.day) { mutableStateOf("") }
-    if(mode=="will"){WillPage(g,{mode=""});return}
-    if(mode=="goals"){PersonalPage(g){mode=""};return}
+    Box(Modifier.fillMaxSize().sceneChange(mode)) quests@{
+    if(mode=="will"){WillPage(g,{mode=""});return@quests}
+    if(mode=="goals"){PersonalPage(g){mode=""};return@quests}
     if(mode.isNotEmpty()){
         androidx.compose.runtime.key(g.day,mode) {
             if(mode=="train" || allEx[mode]?.physical==true) TrainingPage(g,mode){mode=""}
             else StudyPage(g,mode){mode=""}
         }
-        return
+        return@quests
     }
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -358,11 +359,12 @@ fun QuestScreen(g: Game) {
             }
             SmallBtn("Таймер", Modifier.width(76.dp).heightIn(min = 46.dp)) { showTimer = true }
         }
-        Box(Modifier.fillMaxWidth().weight(1f)) {
+        Box(Modifier.fillMaxWidth().weight(1f).sceneChange(weekly)) {
             if (weekly) BossScreen(g, weeklyScroll) else DailyQuests(g, dailyScroll){mode=it}
         }
     }
     if (showTimer) TimerDialog("Відпочинок або власна вправа", 60) { showTimer = false }
+    }
 }
 
 @Composable
@@ -683,7 +685,8 @@ fun App(g: Game) {
                 val rail=showNav && !(tab==0 && maxWidth>maxHeight && maxWidth>=436.dp)
                 Row(Modifier.fillMaxSize()) {
                     if(rail) RealmRail(items,tab){tab=it}
-                    Box(Modifier.weight(1f).fillMaxHeight().then(if(rail)Modifier.padding(end=10.dp) else Modifier)) {
+                    Box(Modifier.weight(1f).fillMaxHeight().then(if(rail)Modifier.padding(end=10.dp) else Modifier)
+                        .sceneChange(tab)) {
                         WorldClock { when(tab) {
                             0 -> HeroScreen(g,{tab=1},{settings=true},{report=true}) { tab=it }
                             1 -> QuestScreen(g)
@@ -702,35 +705,7 @@ fun App(g: Game) {
                     g.save()
                 }
             }
-        }
-        val b = g.banner
-        if (b != null) {
-            GameAlertDialog(
-                onDismissRequest = { g.dismissBanner() },
-                containerColor = Bg2,
-                title = { Glow("[ СИСТЕМА ]", 20) },
-                text = {
-                    Column(Modifier.verticalScroll(rememberScrollState()),horizontalAlignment = Alignment.CenterHorizontally) {
-                        Image(
-                            painter = painterResource(
-                                when (g.examBannerResult) {
-                                    ExamResult.PASSED -> R.drawable.exam_pass
-                                    ExamResult.FAILED -> R.drawable.exam_fail
-                                    null -> R.drawable.fx_levelup
-                                }
-                            ),
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxWidth().height(110.dp),
-                            contentScale = ContentScale.Fit
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        Text(b, color = Color.White)
-                    }
-                },
-                confirmButton = {
-                    TextButton(onClick = { g.dismissBanner() }) { Text("ОК", color = Gold) }
-                }
-            )
+            RewardOverlay(g)
         }
     }
 }

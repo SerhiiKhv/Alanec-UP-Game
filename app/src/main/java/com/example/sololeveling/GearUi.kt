@@ -250,7 +250,7 @@ fun Chip(text: String, sel: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
             .folio(sel)
-            .clickable(onClick = onClick)
+            .jewelTap(action=onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp)
     ) {
         Text(
@@ -264,10 +264,12 @@ fun Chip(text: String, sel: Boolean, onClick: () -> Unit) {
 
 @Composable
 fun SmallBtn(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    val touch=remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.folio(enabled),
+        interactionSource=touch,
+        modifier = modifier.pressResponse(touch).folio(enabled),
         shape=RoundedCornerShape(12.dp),
         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
         colors = ButtonDefaults.buttonColors(
@@ -664,10 +666,12 @@ internal fun InventoryScreen(g: Game, onBack: () -> Unit) {
             }
             Box(Modifier.widthIn(max=118.dp).padding(start=6.dp)){Wallet(g)}
         }
-        if (section==0) EquipmentWorkspace(g,Modifier.weight(1f).fillMaxWidth()) { g.inspect(it);sel=it }
+        Box(Modifier.weight(1f).fillMaxWidth().sceneChange(section)){
+        if (section==0) EquipmentWorkspace(g,Modifier.fillMaxSize()) { g.inspect(it);sel=it }
         else if(section==3)ArmoryHall(g)
-        else Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
             if (section==1) Workshop(g) else GearEffects(g)
+        }
         }
     }
 

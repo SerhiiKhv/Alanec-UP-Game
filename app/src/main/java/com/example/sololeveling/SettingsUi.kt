@@ -143,7 +143,7 @@ fun SettingsDialog(g: Game, onClose: () -> Unit) {
                 }
             }
             key(tab){
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(5.dp),
+                Column(Modifier.weight(1f).windowArrival().verticalScroll(rememberScrollState()).padding(5.dp),
                     verticalArrangement=Arrangement.spacedBy(8.dp)){
                     ChapterHeading(sections[tab].second,sections[tab].first)
                     if(status.isNotEmpty())Text(status,color=Gold,fontSize=13.sp)

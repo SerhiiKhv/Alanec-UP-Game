@@ -72,7 +72,7 @@ internal fun LandscapeDialog(title:String,close:()->Unit,width:Dp=748.dp,body:@C
         .pointerInput(Unit){detectTapGestures { }}.semantics { paneTitle=title }){
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout).imePadding()
             .padding(horizontal=15.dp,vertical=8.dp),contentAlignment=Alignment.Center){
-            Column(Modifier.widthIn(max=width).heightIn(max=460.dp).fillMaxSize().folio()
+            Column(Modifier.widthIn(max=width).heightIn(max=460.dp).fillMaxSize().windowArrival().folio()
                 .padding(horizontal=12.dp).padding(bottom=9.dp)){
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                     Box(Modifier.weight(1f)){Glow(title,17)}

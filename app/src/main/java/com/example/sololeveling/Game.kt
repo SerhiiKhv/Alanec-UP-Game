@@ -305,6 +305,15 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
     var bossGrants by mutableStateOf(loadGrants("bossGrants"))
         private set
     var banner by mutableStateOf<String?>(null)
+    internal var receipt by mutableStateOf<RewardReceipt?>(null)
+        private set
+    internal var award by mutableStateOf<Award?>(null)
+        private set
+    internal var awardItems by mutableStateOf(emptyList<Item>())
+        private set
+    private fun rewardBalance()=RewardBalance(xp,gear.gold,gear.shards,will.balance,level)
+    private fun showReceipt(start:RewardBalance){receipt=start.changeTo(rewardBalance())}
+    internal fun clearReceipt(shown:RewardReceipt){if(receipt===shown)receipt=null}
     var examBannerResult by mutableStateOf<ExamResult?>(null)
         private set
     private var selectedGearFocus by mutableIntStateOf(sp.getInt("gearFocus", GearCatalog.ANY))
@@ -401,14 +410,14 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         if(bonus>0)battleWorld=battleWorld.copy(will=will.copy(net=will.net+bonus,goalPaid=will.goalPaid+bonus))
         storePath(next,if(first)1 else 0)
         note((if(first)"Першу ціль досягнуто! +1 уламок" else "Новий особистий рубіж!")+
-            (if(bonus>0)"\nЕсенція волі +$bonus" else ""))
+            (if(bonus>0)"\nЕсенція волі +$bonus" else ""),awardType=Award.GOAL)
     }
     internal fun takePersonalPrize(index:Int){
         if(frozen || !currentDay() || index in life.path.prizes)return
         val prize=personalPrizes.getOrNull(index)?:return
         if(prize.score(life.practice(epoch,epoch,done),life.masteredWords)<prize.target)return
         storePath(life.path.copy(prizes=life.path.prizes+index),prize.shards)
-        note("Трофей «${prize.title}» · +${prize.shards} уламків")
+        note("Трофей «${prize.title}» · +${prize.shards} уламків",awardType=Award.GOAL)
     }
     internal fun wearBadge(index:Int){
         if(!frozen && currentDay() && (index==-1 || index in life.path.prizes))
@@ -428,10 +437,12 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         life=life.finish(id,System.currentTimeMillis()){bonusThreshold(it)}
         val result=life.book.reports.lastOrNull()?.takeIf { it.id==id }
         if(result!=null && result.xp>0){
+            val start=rewardBalance()
             earnReal(result.xp)
             addWeek(result.xp,0,0)
             checkLevel(before)
             processLevel()
+            showReceipt(start)
         }
         save(sync=true)
         return result
@@ -615,7 +626,10 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         Quest("b$i", t.title.replace("{n}", n.toString()), t.stat, 30)
     }
 
-    private fun note(s: String, examResult: ExamResult? = null) {
+    private fun note(s:String,examResult:ExamResult?=null,awardType:Award?=null,item:Item?=null) {
+        if(banner==null)receipt=null
+        if(awardType!=null && (award==null || awardType!=Award.LOOT))award=awardType
+        if(item!=null)awardItems=awardItems+item
         if (examResult != null) examBannerResult = examResult
         banner = banner?.let { "$it\n$s" } ?: s
     }
@@ -623,12 +637,15 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
     fun dismissBanner() {
         banner = null
         examBannerResult = null
+        receipt=null
+        award=null
+        awardItems=emptyList()
     }
 
     private fun grantLoot(g:GearData,grade:Int,difficultyAtStart:Int=1):GearData {
         val loot=workLoot(g,level,grade,Random(),gearFocus,availableGearFamilies(),difficultyAtStart)
         battleWorld=battleWorld.copy(materials=battleWorld.materials.mergeLoot(loot.materials))
-        note(loot.summary())
+        note(loot.summary(),awardType=Award.LOOT,item=loot.item)
         return loot.applyTo(g)
     }
 
@@ -694,7 +711,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         note(listOfNotNull("Експедицію завершено",reward.loot.summary(),
             reward.relic?.let { "До колекції · "+keepsakeNames[it] },
             if(reward.completed)"Набір зібрано! +5 уламків уже враховано." else null,
-            if(first)"До тебе приєднався Орін!" else null).joinToString("\n"))
+            if(first)"До тебе приєднався Орін!" else null).joinToString("\n"),awardType=Award.JOURNEY,item=reward.loot.item)
     }
 
     internal fun collectContract(contract:Contract) {
@@ -703,7 +720,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         gear=paid.gear
         battleWorld=paid.world
         save(sync=true)
-        note(paid.message)
+        note(paid.message,awardType=Award.CONTRACT)
     }
 
     internal fun tradeDust(formula:Formula) {
@@ -933,8 +950,8 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
             battleWorld = battleWorld.copy(materials=made.second)
         }
         save(sync = true)
-        if (request.upgrade) note("Покращено до +${request.item.upg + 1} · ${request.item.name}")
-        else note("Створено · ${request.item.name}\nПредмет у сумці.")
+        if (request.upgrade) note("Покращено до +${request.item.upg + 1} · ${request.item.name}",awardType=Award.EQUIPMENT)
+        else note("Створено · ${request.item.name}\nПредмет у сумці.",awardType=Award.EQUIPMENT,item=request.item)
     }
 
     internal fun dismissBattleResult() {
@@ -950,7 +967,10 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
     }
 
     private fun checkLevel(before: Int) {
-        if (level > before) note("РІВЕНЬ ПІДВИЩЕНО: $level  •  Ранг $rank")
+        if(level>before) note(when {
+            levelCapped -> "Пройди іспит, щоб відкрити наступний ранг."
+            else -> "До рівня ${level+1} залишилося ${(xpNeed-xpInLevel).coerceAtLeast(0)} XP."
+        })
     }
 
     // gold for new levels and loot for new ranks (marks only move forward)
@@ -1000,6 +1020,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         if (!currentDay()) return
         val q = quests().firstOrNull { it.id == requested.id } ?: return
         if (q.id in done) return
+        val start=rewardBalance()
         val before = level
         val b = bonuses()
         val xpG = RealLifeProgress.xpForActivity(q.xp, dayDiff)
@@ -1062,19 +1083,21 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
             if (g2.weekPerfect >= 7 && g2.perfWeekChest != week) {
                 g2 = grantLoot(g2, 1).copy(perfWeekChest = week)
             }
-            note("ДЕНЬ ВИКОНАНО!  Серія: $streak дн.")
+            note("Усі квести дня виконано. Серія · $streak дн.",awardType=Award.DAY)
         }
         gear = g2
         checkLevel(before)
         processLevel()
         syncWill()
         save(sync=true)
+        showReceipt(start)
     }
 
     fun undo(requested: Quest) {
         if (!currentDay()) return
         val q = quests().firstOrNull { it.id == requested.id } ?: return
         if (q.id !in done) return
+        receipt=null
         var g2 = gear
         if (lastFull == day) {
             val pg = grants["perf"]
@@ -1112,6 +1135,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         // Weekly "boss" is a set of real-life activities, not an in-game battle.
         val q = bossTasks().firstOrNull { it.id == requested.id } ?: return
         if (q.id in bossDone) return
+        val start=rewardBalance()
         val before = level
         val b = bonuses()
         val xpG = RealLifeProgress.xpForActivity(q.xp, weekDiff)
@@ -1136,19 +1160,21 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
                     g2 = grantLoot(g2, 1, weekDiff)
                 }
             }
-            note("БОСА ПОВЕРЖЕНО: ${boss().name}")
+            note("Перемога над босом «${boss().name}»",awardType=Award.WEEK)
         }
         gear = g2
         checkLevel(before)
         processLevel()
         syncWill()
         save(sync=true)
+        showReceipt(start)
     }
 
     fun undoBoss(requested: Quest) {
         if (!currentDay()) return
         val q = bossTasks().firstOrNull { it.id == requested.id } ?: return
         if (q.id !in bossDone) return
+        receipt=null
         var g2 = gear
         if (bossTasks().all { it.id in bossDone }) {
             val win = RealChallengeGrant.fromSaved(bossGrants)
@@ -1215,14 +1241,16 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         val before = level
         val target = examIdx
         if (!examAvailable || !examTasks().all { it.id in examDone }) return
+        val start=rewardBalance()
         val reward = 150 * (target + 1)
         realLife = realLife.passRankExam()
         examDay = ""
         examDone = emptySet()
         gear = gear.copy(gold = gear.gold + reward)
-        note("ІСПИТ СКЛАДЕНО! Ранг ${RANK_NAMES[target]} відкрито  (+$reward золота)", ExamResult.PASSED)
+        note("Іспит складено. Доступні нові випробування.",ExamResult.PASSED)
         checkLevel(before)
         processLevel()
+        showReceipt(start)
     }
 
     // ---- difficulty and exercise selection ----
@@ -1317,6 +1345,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         if (q.id in done) return
         done = done + q.id
         if (customRewardsToday() < 3) {
+            val start=rewardBalance()
             val before = level
             val b = bonuses()
             val m = xpMult(dayDiff)
@@ -1328,6 +1357,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
             addWeek(xpG, goldG, 0)
             checkLevel(before)
             processLevel()
+            showReceipt(start)
         } else {
             grants = grants + (q.id to Pair(0, 0))
             note("Нагорода за власні квести: лише за перші 3 на день")
@@ -1341,6 +1371,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         val q = Quest("c${c.id}", c.title, c.stat, c.xp)
         val stat = RealStat.fromCode(c.stat) ?: return
         if (q.id !in done) return
+        receipt=null
         val gr = grants[q.id]
         if (gr != null && gr.first > 0) {
             reverseReal(gr.first, stat)
@@ -1431,7 +1462,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         }
         val result = buyOffer(gear,current,discount,level)
         applyRes(result)
-        if (result.item != null) note("У сумці · ${current.name}")
+        if (result.item != null) note("У сумці · ${current.name}",awardType=Award.EQUIPMENT,item=result.item)
     }
 
     fun sell(id:Int) {
@@ -1492,7 +1523,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
             val newly = (discovered.revealed - battleWorld.build.revealed).mapNotNull { SkillBook.byId[it]?.name } +
                 (discovered.branches - battleWorld.build.branches).map { it.label }
             battleWorld = battleWorld.copy(build=discovered)
-            if (newly.isNotEmpty() && banner == null) note("Відкрито новий шлях: " + newly.joinToString(", "))
+            if (newly.isNotEmpty() && banner == null) note("Відкрито новий шлях: " + newly.joinToString(", "),awardType=Award.DISCOVERY)
         }
         armory=armory.scan(gear)
         val edit = ProgressValues()

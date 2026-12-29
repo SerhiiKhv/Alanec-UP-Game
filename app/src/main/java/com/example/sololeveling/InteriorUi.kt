@@ -59,7 +59,7 @@ internal fun BoxScope.Spot(x:Float,y:Float,label:String,icon:Int?=null,action:()
 internal fun InteriorSheet(title:String,close:()->Unit,body:@Composable ColumnScope.()->Unit) {
     BackHandler(onBack=close)
     Box(Modifier.fillMaxSize().background(shade.copy(.78f)).clickable(interactionSource=remember{androidx.compose.foundation.interaction.MutableInteractionSource()},indication=null){}.padding(9.dp),contentAlignment=Alignment.Center){
-        Column(Modifier.widthIn(max=650.dp).fillMaxSize().folio(true).padding(horizontal=13.dp,vertical=5.dp)){
+        Column(Modifier.widthIn(max=650.dp).fillMaxSize().windowArrival().folio(true).padding(horizontal=13.dp,vertical=5.dp)){
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                 Box(Modifier.weight(1f)){Glow(title,18)}
                 TextButton(onClick=close){Text("Закрити  ×",color=Gold)}

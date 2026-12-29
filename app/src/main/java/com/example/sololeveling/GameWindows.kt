@@ -48,7 +48,7 @@ internal fun GameDialog(onDismissRequest:()->Unit,content:@Composable ()->Unit){
     Dialog(onDismissRequest=onDismissRequest,
         properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
         KeepImmersive()
-        Box(Modifier.windowInsetsPadding(WindowInsets.displayCutout).imePadding()){
+        Box(Modifier.windowInsetsPadding(WindowInsets.displayCutout).imePadding().windowArrival()){
             content()
         }
     }
@@ -69,7 +69,7 @@ internal fun GameAlertDialog(
         shape=RoundedCornerShape(18.dp),titleContentColor=Gold,textContentColor=Ivory,tonalElevation=0.dp,
         confirmButton={KeepImmersive();confirmButton()},
         dismissButton=dismissButton,
-        modifier=Modifier.windowInsetsPadding(WindowInsets.displayCutout).imePadding()
+        modifier=Modifier.windowInsetsPadding(WindowInsets.displayCutout).imePadding().windowArrival()
             .border(gameEdge(true),RoundedCornerShape(18.dp)).giltCorners(),
         properties=DialogProperties(decorFitsSystemWindows=false)
     )

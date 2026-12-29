@@ -53,6 +53,7 @@ internal fun HeroScreen(g: Game, onDaily: () -> Unit, settings:()->Unit, report:
     var page by rememberSaveable { mutableStateOf(HeroPage.HOME) }
     val home: () -> Unit = { page = HeroPage.HOME }
     BackHandler(enabled = page != HeroPage.HOME, onBack = home)
+    Box(Modifier.fillMaxSize().sceneChange(page)){
     when (page) {
         HeroPage.HOME -> HeroHome(g, onDaily, { page = it }, settings, report, navigate)
         HeroPage.SKILLS -> SkillsScreen(g,home)
@@ -90,6 +91,7 @@ internal fun HeroScreen(g: Game, onDaily: () -> Unit, settings:()->Unit, report:
                 LifeButton("Цілі й майстерність ›",Modifier.fillMaxWidth()){page=HeroPage.PERSONAL}
             })
         }
+    }
     }
 }
 
@@ -379,7 +381,7 @@ private fun Terrace(
                 if(hints) {
                     Box(Modifier.matchParentSize().background(Brush.radialGradient(
                         listOf(Color(0xAAFFE09B),Color(0x555B1397),Color.Transparent))))
-                    Box(Modifier.size(26.dp).amethyst(),contentAlignment=Alignment.Center) {
+                    Box(Modifier.size(26.dp).windowArrival().amethyst(),contentAlignment=Alignment.Center) {
                         Text("✦",color=gilded,fontSize=17.sp,lineHeight=18.sp)
                     }
                 }
@@ -425,7 +427,7 @@ private fun Terrace(
         }
         @Composable fun orb(label:String,icon:Int,go:()->Unit) {
             Box(Modifier.size((h/7).coerceIn(48.dp,68.dp)).padding(3.dp).amethyst()
-                .clickable(role=Role.Button,onClick=go),contentAlignment=Alignment.Center) {
+                .jewelTap(action=go),contentAlignment=Alignment.Center) {
                 Image(painterResource(icon),label,Modifier.fillMaxSize(.68f))
             }
         }
@@ -448,13 +450,13 @@ private fun Terrace(
         }
         Box(Modifier.align(Alignment.BottomStart).size(48.dp).padding(6.dp).amethyst()
             .semantics { contentDescription="Приховати інтерфейс" }
-            .clickable(role=Role.Button){viewing=true},contentAlignment=Alignment.Center) {
+            .jewelTap{viewing=true},contentAlignment=Alignment.Center) {
             Pic(R.drawable.gem_eye,25)
         }
         Box(Modifier.align(Alignment.BottomStart).offset(x=48.dp).size(48.dp).padding(6.dp)
             .amethyst().semantics {
                 contentDescription=if(hints)"Сховати підсвічування" else "Підсвітити інтерактивні об’єкти"
-            }.clickable(role=Role.Button){hints=!hints},contentAlignment=Alignment.Center) {
+            }.jewelTap{hints=!hints},contentAlignment=Alignment.Center) {
             Pic(R.drawable.gem_spark,if(hints)29 else 23)
         }
         if(details) LandscapeDialog("Профіль героя",{details=false}) {

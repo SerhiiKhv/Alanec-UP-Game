@@ -72,7 +72,8 @@ internal fun LifeTitle(title:String,back:()->Unit){
 }
 @Composable
 internal fun LifeButton(label:String,mod:Modifier=Modifier,enabled:Boolean=true,icon:Int?=null,action:()->Unit) {
-    Button(action,mod.heightIn(min=46.dp).folio(enabled),enabled=enabled,shape=RoundedCornerShape(12.dp),
+    val touch=remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Button(action,mod.heightIn(min=46.dp).pressResponse(touch).folio(enabled),interactionSource=touch,enabled=enabled,shape=RoundedCornerShape(12.dp),
         colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent,contentColor=Ivory,
             disabledContainerColor=Color.Transparent,disabledContentColor=Dim),
         contentPadding=PaddingValues(9.dp,7.dp)){
@@ -87,7 +88,7 @@ internal fun LifeButton(label:String,mod:Modifier=Modifier,enabled:Boolean=true,
 internal fun LifeCaption(s:String,color:Color=LilacLife)=Text(s,fontSize=13.sp,lineHeight=18.sp,color=color)
 @Composable
 internal fun LifeOption(label:String,selected:Boolean,mod:Modifier,action:()->Unit) {
-    Box(mod.heightIn(min=44.dp).folio(selected).clickable(role=Role.Button,onClick=action).padding(6.dp),contentAlignment=Alignment.Center){
+    Box(mod.heightIn(min=44.dp).folio(selected).jewelTap(action=action).padding(6.dp),contentAlignment=Alignment.Center){
         Text(label,color=if(selected)Color.White else LilacLife,fontSize=13.sp,lineHeight=16.sp)
     }
 }

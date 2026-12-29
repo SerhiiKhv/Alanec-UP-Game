@@ -10,6 +10,7 @@
 |---|---|---|
 | Горизонтальний режим, бічна навігація, панорами | AndroidManifest.xml, MainActivity, RealmUi, GameWindows, CapitalMap, CapitalPlan, IllustratedMap | WideWorldTest, CapitalPlanTest |
 | Спільні панелі, сцена героя, шкали, фільтри квестів і досягнень | Amethyst, ChapterUi, CompletionFilter, RealmUi | ChapterTest |
+| Переходи, відгук кнопок, показ нагород | AlanecMotion, GameWindows, RewardPresentation, RewardUi, Game, BattleUi | RewardPresentationTest, ProgressionTest, WillTest |
 | Профіль, звіт, налаштування | HeroUi, FeaturesUi, SettingsUi, RealmUi | HeroFrameTest, ProgressionTest |
 | Навігація, щоденні та тижневі завдання | MainActivity, Game, QuestAlternatives, QuestIcons, ExerciseGroups | ExercisePickerTest, QuestGearUpdateTest |
 | Рівень, іспити, реальний і бойовий XP | RealLifeProgress, CombatProgress, Extras, Game | ProgressionTest |
@@ -38,6 +39,7 @@
 
 - Реальна дія проходить через `Game.complete`, `completeBoss` або відповідний метод тренування. Зіставляй запис із методом скасування та переходом доби в `roll`. Збережені суми нагород дозволяють скасувати дію після зміни спорядження.
 - Бій проходить через `startBattle`, `playTurn` і `acceptFight`. Це місце розподілу нагород. Для особливих режимів перевіряй також їхні власні методи завершення. Відображення результату саме собою не має повторювати виплату.
+- `RewardBalance.changeTo` обчислює показані суми з різниці балансів. `RewardReceipt`, підпис нагороди та список ілюстрацій існують у пам’яті до закриття. Бойовий підсумок читає збережений `BattleResult`. Анімації не змінюють прогрес, попередня сцена одразу звільняє обробники керування.
 - `fight.depthsV1` зберігає шлях, натиснуті символи, стан печатки та кімнату. Без поля триває звичайний двохвильовий бій. На другій хвилі з незаповненою кімнатою `inChamber` зупиняє чергу до `explore(Enter)`. Варіант задачі залежить від seed, спроби й маршруту. Зміна генератора потребує сумісності з розпочатими загадками.
 - `Game.save` передає дані в `ProgressFiles`. Поточні значення лежать у SharedPreferences `sl`, історія — у каталозі `history` всередині noBackupFilesDir. `ProgressCodec` у ProgressArchive перевіряє ключі, типи та вкладені записи.
 - `BattleWorld.story` вибирає активну спробу, `writeStory` записує її. Окреме поле `twoShoresTestV1` у бойовому світі зберігає тест. Перед публічним релізом вимкни `ENABLE_STORY_TESTS` у Chronicle.kt. Вихід з уже розпочатого тесту залишається доступним. `StoryArt` прив’язує кадр до початкового номера репліки, включно з переглядом з журналу. Ресурси лежать в art/graphics-09.zip.
