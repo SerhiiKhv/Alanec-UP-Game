@@ -47,7 +47,7 @@ final class ArenaArt {
         sheets.put("RISE_AEGIS",new Sheet(R.drawable.actor_rise_3,new int[]{349,342,350,258,349,313},.505f,.50f,.50f,.42f,.51f,.45f));
         sheets.put("RISE_LIGHT",new Sheet(R.drawable.actor_rise_4,new int[]{349,342,350,277,350,331},.505f,.50f,.50f,.42f,.51f,.45f));
         sheets.put("RISE_WIND",new Sheet(R.drawable.actor_rise_5,new int[]{350,349,349,276,350,340},.505f,.50f,.50f,.42f,.51f,.45f));
-        sheets.put("HERO",new Sheet(R.drawable.actor_hero,new int[]{350,350,350,252,349,350},.54f,.54f,.50f,.415f,.50f,.48f));
+        sheets.put("HERO",new Sheet(R.drawable.alanec_combat,new int[]{483,432,482,380,446,446},.48f,.52f,.57f,.39f,.48f,.47f));
         sheets.put("BOSS",new Sheet(R.drawable.actor_boss,new int[]{324,349,350,191,280,349},.57f,.43f,.43f,.62f,.55f,.54f));
         sheets.put("TANK",new Sheet(R.drawable.actor_tank,new int[]{350,349,349,239,350,297},.51f,.50f,.50f,.585f,.50f,.56f));
         sheets.put("GRUNT",new Sheet(R.drawable.actor_grunt,new int[]{350,350,350,238,350,350},.505f,.49f,.46f,.56f,.50f,.54f));
@@ -82,14 +82,40 @@ final class ArenaArt {
         Bitmap art=active.get(role);
         if(art==null||opacity<=0)return;
         Sheet sheet=sheets.get(role);
+        ink.setAlpha((int)(255*ArenaMotion.unit(opacity)));
+        ink.setColorFilter(light>.66f?flash:light>.20f?gleam:null);
+        if(sheet.id==R.drawable.alanec_combat){
+            drawNovice(canvas,art,sheet,pose,x,feet,h);
+            return;
+        }
         float size=h*span[pose]*CELL/sheet.heights[pose];
         float left=x-size*sheet.pivots[pose];
         float top=feet-(size+h*span[pose])*.5f;
         int sx=pose%3*CELL,sy=pose/3*CELL;
         src.set(sx,sy,sx+CELL,sy+CELL);
         dst.set(left,top,left+size,top+size);
-        ink.setAlpha((int)(255*ArenaMotion.unit(opacity)));
-        ink.setColorFilter(light>.66f?flash:light>.20f?gleam:null);
+        canvas.drawBitmap(art,src,dst,ink);
+    }
+    private static final int[] NOVICE_FEET={497,488,491,985,995,995};
+
+    private void drawNovice(Canvas canvas,Bitmap art,Sheet sheet,int pose,float x,float feet,float h){
+        final int cell=512;
+        int left=(pose%3)*cell,top=(pose/3)*cell;
+        boolean strike=pose==ArenaMotion.STRIKE;
+        float scale=h*span[pose]/sheet.heights[pose];
+        float originX=x-(left+(strike?600:cell)*sheet.pivots[pose])*scale;
+        float originY=feet-NOVICE_FEET[pose]*scale;
+        // The sword tip crosses into the recoil cell above the cape.
+        if(strike || pose==ArenaMotion.HURT){
+            drawPart(canvas,art,originX,originY,scale,strike?0:600,top,strike?600:1024,713);
+            top=713;
+        }
+        drawPart(canvas,art,originX,originY,scale,left,top,left+cell,(pose/3+1)*cell);
+    }
+
+    private void drawPart(Canvas canvas,Bitmap art,float x,float y,float scale,int l,int t,int r,int b){
+        src.set(l,t,r,b);
+        dst.set(x+l*scale,y+t*scale,x+r*scale,y+b*scale);
         canvas.drawBitmap(art,src,dst,ink);
     }
 }

@@ -88,7 +88,9 @@ def check_human_art(entry):
         else:
             assert data[12:16]==b"VP8 " and data[23:26]==bytes.fromhex("9d012a"),entry
             width,height=(int.from_bytes(data[i:i+2],"little")&0x3fff for i in (26,28))
-    if "/actor_" in entry:
+    if entry.endswith("/alanec_combat.png"):
+        assert (width,height)==(1536,1024) and data[25]==6,entry
+    elif "/actor_" in entry:
         assert (width,height)==(1068,712) and b"ALPH" in data,entry
     elif "face" in entry or "avatar" in entry:
         assert width==height and width>=120,entry
@@ -220,8 +222,9 @@ for role,face in roles:
     assert art not in seen,role
     seen.add(art)
     assert len(heights.split(','))==len(pivots.split(','))==6
-    assert all(0<int(h)<=356 for h in heights.split(','))
+    cell=512 if art=="alanec_combat" else 356
+    assert all(0<int(h)<=cell for h in heights.split(','))
     assert all(0<float(p.rstrip('f'))<1 for p in pivots.split(','))
     for resource in (art,face):
-        check_human_art("app/src/main/res/drawable-nodpi/"+resource+".webp")
+        check_human_art("app/src/main/res/drawable-nodpi/"+resource+(".png" if resource=="alanec_combat" else ".webp"))
 print("PASS: 28 sets + base, 29 distinct portraits and registered six-pose sheets.")

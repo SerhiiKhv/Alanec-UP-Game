@@ -35,7 +35,9 @@ internal data class Armory(
     }
     fun collected(look:SetLook)=modelsByLook.getValue(look).filter { it.modelKey in catalog }.map { it.slot }.toSet()
     fun complete(look:SetLook)=look!=SetLook.PLAIN && collected(look).size==GearInfo.slotNames.size
-    fun display(items:List<Item>)=skin?.takeIf { complete(it) } ?: items.activeLook()
+    private fun unlockedSkin()=skin?.takeIf { complete(it) }
+    fun display(items:List<Item>)=unlockedSkin() ?: items.activeLook()
+    fun snapshot(kit:Loadout,items:List<Item>)=kit.copy(outfit=items.worn(),cosmetic=unlockedSkin())
     fun reserved(id:Int)=kits.values.any { id in it.ids }
     fun protected(id:Int)=id in locks || reserved(id)
     fun orderOf(items:List<Item>):List<Item> = items.sortedWith(when(order) {

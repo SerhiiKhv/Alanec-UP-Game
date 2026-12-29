@@ -10,6 +10,23 @@ class ArmoryTest {
     private val gear=GearData(items=kit(),nextId=9,inited=true)
     private val a=Armory.read(null,gear)
 
+    @Test fun terraceMatchesFrozenBattleAppearance() {
+        for ((look,models) in modelsByLook) {
+            val set=models.distinctBy { it.slot }.mapIndexed { i,p -> p.copy(id=i+1,eq=true) }
+            for(n in 0..8) {
+                val items=set.take(n)
+                val kit=Armory().snapshot(Loadout(),items)
+                assertEquals(if(n>=4) look else SetLook.PLAIN,kit.battleLook(set))
+                assertEquals(Armory().display(items),kit.battleLook())
+            }
+        }
+        val mixed=kit().take(4)+kit(14).drop(4)
+        assertEquals(SetLook.WARRIOR,Armory().snapshot(Loadout(),mixed.reversed()).battleLook())
+        assertEquals(SetLook.WARRIOR,a.copy(skin=SetLook.WARRIOR).snapshot(Loadout(),kit(14)).battleLook())
+        assertEquals(SetLook.MAGE,Armory(skin=SetLook.WARRIOR).snapshot(Loadout(),kit(14)).battleLook())
+        assertEquals(SetLook.MAGE,Loadout().battleLook(kit(14)))
+    }
+
     @Test fun catalogueIsPermanentAndDistinctByModel() {
         val all=modelsByLook.values.flatten().mapIndexed { i,item -> item.copy(id=i+1) }
         val state=Armory.read(null,gear.copy(items=all,nextId=2001))

@@ -8,6 +8,10 @@ internal fun List<Item>.previewWith(piece: Item) =
 
 internal const val LOOK_THRESHOLD = 4
 
+// Older saves have no outfit snapshot. Only those fights use the current items.
+internal fun Loadout.battleLook(fallback:List<Item> = emptyList()) =
+    cosmetic ?: (outfit ?: fallback).activeLook()
+
 /** One entry per set. Only appearance depends on this mapping, never combat stats. */
 internal enum class SetLook(val role:String, val face:Int, val idle:Int=0, val ranged:Boolean=false,
                             val tier:Int?=null, val family:Int?=null, val scene:PathForm?=null, val universal:Int?=null) {

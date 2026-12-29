@@ -374,8 +374,11 @@ private fun Terrace(
     settings:()->Unit, report:()->Unit, navigate:(Int)->Unit
 ) {
     var viewing by rememberSaveable { mutableStateOf(false) }
+    var hints by rememberSaveable { mutableStateOf(false) }
     var details by rememberSaveable { mutableStateOf(false) }
-    BackHandler(viewing || details) { viewing=false; details=false }
+    BackHandler(viewing || details || hints) {
+        when { details -> details=false; viewing -> viewing=false; else -> hints=false }
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val w=maxWidth
         val h=maxHeight
@@ -393,7 +396,16 @@ private fun Terrace(
         // Positions are fractions of the artwork, independent of screen density.
         @Composable fun spot(x:Float,y:Float,width:Float,height:Float,label:String,action:()->Unit) {
             Box(Modifier.offset(w*x,h*y).size(w*width,h*height)
-                .semantics { contentDescription=label }.clickable(role=Role.Button,onClick=action))
+                .semantics { contentDescription=label }.clickable(role=Role.Button,onClick=action),
+                contentAlignment=Alignment.Center) {
+                if(hints) {
+                    Box(Modifier.matchParentSize().background(Brush.radialGradient(
+                        listOf(Color(0xAAFFE09B),Color(0x555B1397),Color.Transparent))))
+                    Box(Modifier.size(26.dp).amethyst(),contentAlignment=Alignment.Center) {
+                        Text("✦",color=gilded,fontSize=17.sp,lineHeight=18.sp)
+                    }
+                }
+            }
         }
         spot(.25f,.13f,.23f,.77f,"Профіль героя"){details=true}
         spot(.02f,.49f,.19f,.20f,"Книга завдань",daily)
@@ -405,7 +417,7 @@ private fun Terrace(
         val quests=g.quests()
         val done=quests.count { it.id in g.done }
         val side=(h*.155f).coerceIn(48.dp,76.dp)
-        Row(Modifier.padding(6.dp).width((w*.25f).coerceIn(150.dp,300.dp))
+        Row(Modifier.padding(6.dp).width((w*.28f).coerceIn(185.dp,320.dp))
             .amethyst(RoundedCornerShape(40,18,18,40)).clickable(role=Role.Button,
                 onClickLabel="Профіль героя"){details=true},verticalAlignment=Alignment.CenterVertically) {
             Box(Modifier.size(side).amethyst()) {
@@ -420,16 +432,21 @@ private fun Terrace(
                 Text("${g.displayName} · ${g.level}",color=gilded,fontWeight=FontWeight.Bold,
                     fontFamily=androidx.compose.ui.text.font.FontFamily.Serif,fontSize=14.sp,
                     maxLines=1,overflow=TextOverflow.Ellipsis)
-                @Composable fun gauge(value:Float,tint:Color,label:String) {
-                    val progress by animateFloatAsState(value.coerceIn(0f,1f),label="Шкала тераси")
-                    Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(midnight)
-                        .border(.6.dp,gilded,CircleShape).semantics { contentDescription=label }) {
-                        Box(Modifier.fillMaxHeight().fillMaxWidth(progress)
-                            .background(Brush.verticalGradient(listOf(Color.White,tint,tint))))
+                @Composable fun gauge(name:String,current:Int,need:Int,tint:Color) {
+                    val value=(current.toFloat()/need.coerceAtLeast(1)).coerceIn(0f,1f)
+                    val progress by animateFloatAsState(value,label="Шкала тераси")
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        Text(name,color=gilded,fontSize=10.sp,lineHeight=11.sp,maxLines=1,
+                            modifier=Modifier.width(69.dp))
+                        Box(Modifier.weight(1f).height(7.dp).clip(CircleShape).background(midnight)
+                            .border(.6.dp,gilded,CircleShape).semantics { contentDescription="$current з $need XP" }) {
+                            Box(Modifier.fillMaxHeight().fillMaxWidth(progress)
+                                .background(Brush.verticalGradient(listOf(Color.White,tint,tint))))
+                        }
                     }
                 }
-                gauge(done.toFloat()/quests.size.coerceAtLeast(1),Color(0xFFD52644),"Квести $done з ${quests.size}")
-                gauge(g.xpInLevel.toFloat()/g.xpNeed.coerceAtLeast(1),Color(0xFFA246FF),"Досвід ${g.xpInLevel} з ${g.xpNeed}")
+                gauge("Бойовий XP",g.combatXpInLevel,g.combatXpNeed,Color(0xFFEF5144))
+                gauge("Основний XP",g.xpInLevel,g.xpNeed,Color(0xFFA246FF))
             }
         }
         @Composable fun orb(label:String,icon:Int,go:()->Unit) {
@@ -463,6 +480,12 @@ private fun Terrace(
                 drawOval(gilded,style=androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
                 drawCircle(gilded,size.height*.34f)
             }
+        }
+        Box(Modifier.align(Alignment.BottomStart).offset(x=48.dp).size(48.dp).padding(6.dp)
+            .amethyst().semantics {
+                contentDescription=if(hints)"Сховати підсвічування" else "Підсвітити інтерактивні об’єкти"
+            }.clickable(role=Role.Button){hints=!hints},contentAlignment=Alignment.Center) {
+            Text("✦",color=if(hints)Color.White else gilded,fontSize=23.sp,lineHeight=24.sp)
         }
         if(details) {
             Box(Modifier.matchParentSize().background(Color(0x66090015)).clickable(

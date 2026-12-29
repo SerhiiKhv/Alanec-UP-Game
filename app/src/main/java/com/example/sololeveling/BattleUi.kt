@@ -135,7 +135,7 @@ internal fun CombatLevelPanel(g: Game) {
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun FightScreen(g: Game,f: Fight) {
-    val skin=f.kit.cosmetic ?: (f.kit.outfit ?: g.gear.items).activeLook()
+    val skin=f.kit.battleLook(g.gear.items)
     var selected by remember(f.rift.id) { mutableStateOf("") }
     var inspected by remember(f.rift.id) { mutableStateOf("") }
     val info=f.foes.firstOrNull { it.id==inspected && it.alive }

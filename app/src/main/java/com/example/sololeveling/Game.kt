@@ -770,7 +770,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         val w = battleWorld
         val armed = gear.items.any { it.slot == 0 && it.eq && !it.broken }
         val kit = w.artisan.loadout(RiftType.TRAINING, armed, w.build, w.records).withPet(w.estate)
-            .copy(outfit = gear.items.worn(), cosmetic = armory.skin)
+            .let { armory.snapshot(it,gear.items) }
         val started = w.beginBridge(battleHero(RiftType.TRAINING), kit, System.currentTimeMillis())
         if (started == w) return
         battleWorld = started
@@ -798,7 +798,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
             else battleWorld.events.firstOrNull { it.id == id && it.born <= now && it.ends > now && it.attempts > 0 } ?: return
         if (r.isDepths != (path != null)) return
         val kit=battleWorld.artisan.loadout(r.type,gear.items.any { it.slot==0 && it.eq && !it.broken },battleWorld.build,battleWorld.records).withPet(estate)
-            .copy(outfit=gear.items.worn(),cosmetic=armory.skin)
+            .let { armory.snapshot(it,gear.items) }
         val active=will.shrine.takeIf{r.type!=RiftType.TRAINING}
         val fight=BattleEngine.start(r,battleHero(r.type),battleWorld.build,worldCycle(now).event,battleWorld.bestiary,kit,path).withCityRules(battleWorld.district).withShrine(active)
         battleWorld = battleWorld.copy(battle=fight,will=if(active==null)will else will.copy(shrine=null),district=battleWorld.district.spend(r),estate=next,artisan=battleWorld.artisan.consume(kit.potion),bestiary=battleWorld.bestiary.observe(fight))

@@ -7,7 +7,7 @@ internal data class ArenaCommand(val before: Fight,val after: Fight,val action: 
     fun resultFor(current: Fight?): Fight? = after.takeIf { current === before }
 }
 internal fun fighterLabel(u:Fighter): String = if(u.id=="hero") "Герой" else "${u.role.label} ${(u.id.substringAfterLast("_").toIntOrNull() ?: 0)+1}"
-internal fun arenaActors(f: Fight, look:SetLook=f.kit.cosmetic ?: f.kit.outfit.orEmpty().activeLook()): List<BattleArenaView.Actor> =
+internal fun arenaActors(f: Fight, look:SetLook=f.kit.battleLook()): List<BattleArenaView.Actor> =
     f.units.map { u ->
         val status = when {
             u.has(Effect.FREEZE) -> "FREEZE"
@@ -46,7 +46,7 @@ internal fun riftPlace(t:RiftType): String = when(t) {
     RiftType.TRAINING -> "Арена мисливця"
     RiftType.INVASION -> "Нашестя монстрів"
 }
-internal fun commandFor(f: Fight,action: String,target: String,look:SetLook=f.kit.cosmetic ?: f.kit.outfit.orEmpty().activeLook()): ArenaCommand? {
+internal fun commandFor(f: Fight,action: String,target: String,look:SetLook=f.kit.battleLook()): ArenaCommand? {
     val fromEnemy=action=="enemy"
     val hits=mutableMapOf<String,Strike>()
     val after=if(fromEnemy) BattleEngine.enemy(f,hits) else BattleEngine.action(f,action,target,hits)
