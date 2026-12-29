@@ -1,6 +1,7 @@
 package com.example.sololeveling
 
 import androidx.compose.ui.res.imageResource
+import androidx.compose.animation.core.animateFloatAsState
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -52,12 +53,12 @@ private val gilded = Color(0xFFFFD990)
 private enum class HeroPage { HOME, ATTRIBUTES, INVENTORY, PROGRESS, JOURNAL, SKILLS, PERSONAL }
 
 @Composable
-internal fun HeroScreen(g: Game, onDaily: () -> Unit, settings:()->Unit, report:()->Unit) {
+internal fun HeroScreen(g: Game, onDaily: () -> Unit, settings:()->Unit, report:()->Unit, navigate:(Int)->Unit) {
     var page by rememberSaveable { mutableStateOf(HeroPage.HOME) }
     val home: () -> Unit = { page = HeroPage.HOME }
     BackHandler(enabled = page != HeroPage.HOME, onBack = home)
     when (page) {
-        HeroPage.HOME -> HeroHome(g, onDaily, { page = it }, settings, report)
+        HeroPage.HOME -> HeroHome(g, onDaily, { page = it }, settings, report, navigate)
         HeroPage.SKILLS -> SkillsScreen(g,home)
         HeroPage.INVENTORY -> InventoryScreen(g, home)
         HeroPage.JOURNAL -> JournalScreen(g, home)
@@ -136,7 +137,7 @@ private fun ProgressEntry(icon: Int, label: String, value: String) {
 @Composable
 private fun HeroHome(
     g: Game, onDaily: () -> Unit, open: (HeroPage) -> Unit,
-    onSettings: () -> Unit, onReport: () -> Unit
+    onSettings: () -> Unit, onReport: () -> Unit, navigate:(Int)->Unit
 ) {
     // Use the same day rollover as the market when the app stays open past midnight.
     LaunchedEffect(g) {
@@ -151,58 +152,7 @@ private fun HeroHome(
     val title=world.activeTitle
     BoxWithConstraints(Modifier.fillMaxSize().background(midnight)) {
         if(maxWidth>maxHeight && maxWidth>=436.dp) {
-            Image(painterResource(if(air.daylight)R.drawable.wide_terrace0 else R.drawable.wide_terrace1),
-                null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
-            WorldSky(air,Modifier.matchParentSize())
-            Box(Modifier.matchParentSize().background(Brush.horizontalGradient(
-                0f to Color(0xBD10091E),.4f to Color.Transparent,.68f to Color.Transparent,1f to Color(0xB310091E))))
-            val pane=(maxWidth*.342f).coerceIn(192.dp,360.dp)
-            val actions=(maxWidth*.222f).coerceIn(112.dp,200.dp)
-            Box(Modifier.align(Alignment.Center).offset(x=(pane-actions)*.14f)
-                .width(maxWidth-pane-actions+34.dp).fillMaxHeight().padding(top=maxHeight*.055f,bottom=maxHeight*.125f)) {
-                HeroFigure(look,world.artisan.form)
-            }
-            Column(Modifier.align(Alignment.TopStart).width(pane).padding(7.dp)
-                .verticalScroll(rememberScrollState()).folio(true)){
-                HeroIdentity(g,look,true,null)
-                HeroStats(g,onDaily,true,false){open(HeroPage.PROGRESS)}
-                if(title!=null)Text(title,Modifier.padding(start=11.dp,end=11.dp,bottom=8.dp),color=gilded,fontSize=13.sp)
-            }
-            val remaining=g.quests().count{it.id !in g.done}
-            val cell=((maxHeight-85.dp)/6).coerceIn(44.dp,58.dp)
-            Column(Modifier.align(Alignment.TopEnd).width(actions.coerceAtLeast(136.dp)).fillMaxHeight().padding(6.dp),
-                verticalArrangement=Arrangement.spacedBy(6.dp)){
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp,Alignment.End),
-                    verticalAlignment=Alignment.CenterVertically){
-                    Row(Modifier.weight(1f).height(46.dp).folio().semantics {
-                        contentDescription="Залишилося щоденних квестів — $remaining"
-                    }.clickable(role=Role.Button,onClick=onDaily),horizontalArrangement=Arrangement.Center,
-                        verticalAlignment=Alignment.CenterVertically){
-                        Pic(R.drawable.nav_quests,25)
-                        Text(" $remaining",color=if(remaining==0)MintLife else gilded,fontWeight=FontWeight.Bold,fontSize=16.sp)
-                    }
-                    IconButton(onClick=onSettings,modifier=Modifier.size(46.dp).folio()){
-                        Image(painterResource(R.drawable.ic_settings_gear),"Налаштування",Modifier.size(28.dp))
-                    }
-                }
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                    verticalArrangement=Arrangement.spacedBy(5.dp)){
-                    @Composable fun entry(label:String,icon:Int,go:()->Unit) {
-                        Row(Modifier.fillMaxWidth().folio().clickable(role=Role.Button,onClick=go)
-                            .heightIn(min=cell).padding(horizontal=7.dp,vertical=3.dp),verticalAlignment=Alignment.CenterVertically) {
-                            Pic(icon,if(actions<146.dp)24 else 30)
-                            Text(label,Modifier.weight(1f).padding(start=6.dp),color=gilded,fontWeight=FontWeight.Bold,
-                                fontFamily=androidx.compose.ui.text.font.FontFamily.Serif,fontSize=if(actions<146.dp)12.sp else 14.sp,lineHeight=16.sp)
-                        }
-                    }
-                    entry("Показники",R.drawable.stat_str){open(HeroPage.ATTRIBUTES)}
-                    entry("Інвентар",R.drawable.ic_bag){open(HeroPage.INVENTORY)}
-                    entry("Навички",R.drawable.skill_awakening){open(HeroPage.SKILLS)}
-                    entry("Прогрес",R.drawable.ic_upgrade){open(HeroPage.PROGRESS)}
-                    entry("Звіт",R.drawable.ic_streak,onReport)
-                    entry("Журнал тіла",R.drawable.eng_writing){open(HeroPage.JOURNAL)}
-                }
-            }
+            Terrace(g,air,look,open,onDaily,onSettings,onReport,navigate)
             return@BoxWithConstraints
         }
         val small=maxWidth.value / LocalDensity.current.fontScale < 315f
@@ -343,7 +293,7 @@ private fun HeroFigure(look:SetLook,form:PathForm?) {
         }
     },contentAlignment=Alignment.BottomCenter) {
         if(look==SetLook.NOVICE) {
-            Image(androidx.compose.ui.graphics.ImageBitmap.imageResource(R.drawable.terrace_blade),"Герой на терасі міста",
+            Image(androidx.compose.ui.graphics.ImageBitmap.imageResource(R.drawable.alanec_hero),"Герой на терасі міста",
                 Modifier.fillMaxSize(),contentScale=ContentScale.Fit,alignment=Alignment.BottomCenter,
                 filterQuality=androidx.compose.ui.graphics.FilterQuality.High)
         }else if(look.idle!=0) {
@@ -410,5 +360,124 @@ private fun HeroLink(label: String, icon: Int, modifier: Modifier, click: () -> 
         Pic(icon, 20)
         Spacer(Modifier.width(6.dp))
         Text(label, color = Color.White, fontSize = 13.sp, lineHeight = 17.sp, textAlign = TextAlign.Center)
+    }
+}
+
+private fun Modifier.amethyst(shape:androidx.compose.ui.graphics.Shape=CircleShape) =
+    clip(shape).background(Brush.verticalGradient(listOf(
+        Color(0xFF7529A5), Color(0xFF300B4D), Color(0xFF180724), Color(0xFF541981))))
+        .border(1.3.dp,Brush.linearGradient(listOf(gilded,Color(0xFFB67835),gilded)),shape)
+
+@Composable
+private fun Terrace(
+    g:Game, air:Climate, look:SetLook, open:(HeroPage)->Unit, daily:()->Unit,
+    settings:()->Unit, report:()->Unit, navigate:(Int)->Unit
+) {
+    var viewing by rememberSaveable { mutableStateOf(false) }
+    var details by rememberSaveable { mutableStateOf(false) }
+    BackHandler(viewing || details) { viewing=false; details=false }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val w=maxWidth
+        val h=maxHeight
+        Image(painterResource(if(air.daylight) R.drawable.alanec_day else R.drawable.alanec_night),
+            null,Modifier.matchParentSize(),contentScale=ContentScale.FillBounds)
+        WorldSky(air,Modifier.matchParentSize())
+        Box(Modifier.offset(w*.19f,h*.09f).size(w*.36f,h*.82f)) {
+            HeroFigure(look,g.battleWorld.artisan.form)
+        }
+        if(viewing) {
+            Box(Modifier.matchParentSize().clickable(role=Role.Button,
+                onClickLabel="Повернути інтерфейс"){viewing=false})
+            return@BoxWithConstraints
+        }
+        // Positions are fractions of the artwork, independent of screen density.
+        @Composable fun spot(x:Float,y:Float,width:Float,height:Float,label:String,action:()->Unit) {
+            Box(Modifier.offset(w*x,h*y).size(w*width,h*height)
+                .semantics { contentDescription=label }.clickable(role=Role.Button,onClick=action))
+        }
+        spot(.25f,.13f,.23f,.77f,"Профіль героя"){details=true}
+        spot(.02f,.49f,.19f,.20f,"Книга завдань",daily)
+        spot(.01f,.29f,.12f,.20f,"Стійка зі зброєю"){open(HeroPage.INVENTORY)}
+        spot(.14f,.22f,.09f,.23f,"Герб і досягнення"){navigate(4)}
+        spot(.67f,.73f,.25f,.26f,"Карта світу"){navigate(2)}
+        spot(.71f,.16f,.19f,.33f,"Столиця"){navigate(3)}
+
+        val quests=g.quests()
+        val done=quests.count { it.id in g.done }
+        val side=(h*.155f).coerceIn(48.dp,76.dp)
+        Row(Modifier.padding(6.dp).width((w*.25f).coerceIn(150.dp,300.dp))
+            .amethyst(RoundedCornerShape(40,18,18,40)).clickable(role=Role.Button,
+                onClickLabel="Профіль героя"){details=true},verticalAlignment=Alignment.CenterVertically) {
+            Box(Modifier.size(side).amethyst()) {
+                if(look==SetLook.NOVICE) {
+                    Image(painterResource(R.drawable.alanec_hero),null,Modifier.fillMaxSize()
+                        .wrapContentSize(Alignment.TopCenter,unbounded=true).width(side*2.8f).height(side*4.2f),
+                        contentScale=ContentScale.FillWidth)
+                } else Image(painterResource(look.face),null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
+            }
+            Column(Modifier.weight(1f).padding(horizontal=6.dp,vertical=4.dp),
+                verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                Text("${g.displayName} · ${g.level}",color=gilded,fontWeight=FontWeight.Bold,
+                    fontFamily=androidx.compose.ui.text.font.FontFamily.Serif,fontSize=14.sp,
+                    maxLines=1,overflow=TextOverflow.Ellipsis)
+                @Composable fun gauge(value:Float,tint:Color,label:String) {
+                    val progress by animateFloatAsState(value.coerceIn(0f,1f),label="Шкала тераси")
+                    Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(midnight)
+                        .border(.6.dp,gilded,CircleShape).semantics { contentDescription=label }) {
+                        Box(Modifier.fillMaxHeight().fillMaxWidth(progress)
+                            .background(Brush.verticalGradient(listOf(Color.White,tint,tint))))
+                    }
+                }
+                gauge(done.toFloat()/quests.size.coerceAtLeast(1),Color(0xFFD52644),"Квести $done з ${quests.size}")
+                gauge(g.xpInLevel.toFloat()/g.xpNeed.coerceAtLeast(1),Color(0xFFA246FF),"Досвід ${g.xpInLevel} з ${g.xpNeed}")
+            }
+        }
+        @Composable fun orb(label:String,icon:Int,go:()->Unit) {
+            Box(Modifier.size((h/7).coerceIn(48.dp,68.dp)).padding(3.dp).amethyst()
+                .clickable(role=Role.Button,onClick=go),contentAlignment=Alignment.Center) {
+                Image(painterResource(icon),label,Modifier.fillMaxSize(.62f),
+                    colorFilter=androidx.compose.ui.graphics.ColorFilter.tint(gilded))
+            }
+        }
+        Row(Modifier.align(Alignment.TopEnd).padding(end=4.dp),verticalAlignment=Alignment.CenterVertically){
+            Box(Modifier.widthIn(max=w*.31f).amethyst().padding(horizontal=10.dp,vertical=4.dp)){Wallet(g)}
+            orb("Налаштування",R.drawable.ic_settings_gear,settings)
+        }
+        Column(Modifier.align(Alignment.TopEnd).padding(top=(h/7).coerceIn(48.dp,68.dp),end=4.dp)
+            .verticalScroll(rememberScrollState())) {
+            Box {
+                orb("Квести, залишилося ${quests.size-done}",R.drawable.terrace_scroll,daily)
+                Text((quests.size-done).toString(),Modifier.align(Alignment.BottomEnd)
+                    .amethyst().padding(horizontal=5.dp),color=gilded,fontSize=11.sp)
+            }
+            orb("Інвентар",R.drawable.terrace_bag){open(HeroPage.INVENTORY)}
+            orb("Навички",R.drawable.terrace_swords){open(HeroPage.SKILLS)}
+            orb("Прогрес",R.drawable.terrace_book){open(HeroPage.PROGRESS)}
+            orb("Місто",R.drawable.terrace_castle){navigate(3)}
+            orb("Локації",R.drawable.terrace_compass){navigate(2)}
+        }
+        Box(Modifier.align(Alignment.BottomStart).size(48.dp).padding(6.dp).amethyst()
+            .semantics { contentDescription="Приховати інтерфейс" }
+            .clickable(role=Role.Button){viewing=true},contentAlignment=Alignment.Center) {
+            Canvas(Modifier.size(23.dp,14.dp)) {
+                drawOval(gilded,style=androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+                drawCircle(gilded,size.height*.34f)
+            }
+        }
+        if(details) {
+            Box(Modifier.matchParentSize().background(Color(0x66090015)).clickable(
+                onClickLabel="Закрити профіль"){details=false})
+            Column(Modifier.padding(6.dp).widthIn(max=310.dp).verticalScroll(rememberScrollState())
+                .amethyst(RoundedCornerShape(16.dp)).padding(8.dp)) {
+                HeroIdentity(g,look,true,null)
+                HeroStats(g,daily,true){open(HeroPage.PROGRESS)}
+                g.battleWorld.activeTitle?.let { Text(it,color=gilded) }
+                LifeButton("Показники",Modifier.fillMaxWidth()){open(HeroPage.ATTRIBUTES)}
+                LifeButton("Звіт",Modifier.fillMaxWidth()){details=false; report()}
+                LifeButton("Журнал тіла",Modifier.fillMaxWidth()){open(HeroPage.JOURNAL)}
+                LifeButton("Досягнення",Modifier.fillMaxWidth()){navigate(4)}
+                LifeButton("Закрити",Modifier.fillMaxWidth()){details=false}
+            }
+        }
     }
 }

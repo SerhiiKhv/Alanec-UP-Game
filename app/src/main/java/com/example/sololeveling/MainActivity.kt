@@ -654,16 +654,19 @@ fun App(g: Game) {
                 overlay -> Modifier.windowInsetsPadding(WindowInsets.displayCutout)
                 else -> Modifier.windowInsetsPadding(WindowInsets.displayCutout).imePadding()
             }
-            Row(Modifier.fillMaxSize().then(edges).then(if(overlay)Modifier.clearAndSetSemantics{} else Modifier)) {
-                if(showNav) RealmRail(items,tab){tab=it}
-                Box(Modifier.weight(1f).fillMaxHeight().then(if(showNav)Modifier.padding(end=10.dp) else Modifier)) {
-                    WorldClock { when(tab) {
-                        0 -> HeroScreen(g,{tab=1},{settings=true},{report=true})
-                        1 -> QuestScreen(g)
-                        2 -> LocationsHub(g)
-                        3 -> CityScreen(g,cityPage)
-                        else -> AchScreen(g)
-                    } }
+            BoxWithConstraints(Modifier.fillMaxSize().then(edges).then(if(overlay)Modifier.clearAndSetSemantics{} else Modifier)) {
+                val rail=showNav && !(tab==0 && maxWidth>maxHeight && maxWidth>=436.dp)
+                Row(Modifier.fillMaxSize()) {
+                    if(rail) RealmRail(items,tab){tab=it}
+                    Box(Modifier.weight(1f).fillMaxHeight().then(if(rail)Modifier.padding(end=10.dp) else Modifier)) {
+                        WorldClock { when(tab) {
+                            0 -> HeroScreen(g,{tab=1},{settings=true},{report=true}) { tab=it }
+                            1 -> QuestScreen(g)
+                            2 -> LocationsHub(g)
+                            3 -> CityScreen(g,cityPage)
+                            else -> AchScreen(g)
+                        } }
+                    }
                 }
             }
             if(settings) SettingsDialog(g){settings=false}
