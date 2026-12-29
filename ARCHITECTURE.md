@@ -1,6 +1,6 @@
 # Карта коду
 
-Один модуль Android `app`, Kotlin і Jetpack Compose. Візуалізацію арени й ринку виконують також Java View. Стан сесії координує `Game.kt`. Зміни екранів не потребують перепакування ілюстрацій.
+Один модуль Android `app`, Kotlin і Jetpack Compose. Візуалізацію арени виконує також Java View. Стан сесії координує `Game.kt`. Зміни екранів не потребують перепакування ілюстрацій.
 
 **[Код застосунку](app/src/main/java/com/example/sololeveling)** · **[Модульні тести](app/src/test/java/com/example/sololeveling)** · **[Ресурси](app/src/main/res)**
 
@@ -23,7 +23,7 @@
 | Арена та ефекти | BattleArenaView, ArenaEffects, ArenaHudLayout, CinemaUi, CinemaStage, CinemaArt, ArenaMesh, BattlePresentation | VisualCombatTest, ArenaCommandTest, tools/CinemaSmoke.java, tools/check.py |
 | Навички, ремесло, пробудження | SkillTree, BattleSkills, SkillIcons, Mastery, MasteryUi, Loot, Locations | MasteryTest, LocationTest |
 | Хроніки героя, діалоги, Перший міст і журнал | TwoShores, Chronicle, StoryArt, ChronicleUi, CapitalUi, DistrictUi, Game, BattleStorage | ChronicleTest, StoryTestModeTest |
-| Столиця, магазини, бібліотека, Колізей | CapitalUi, CapitalMap, CapitalPlan, DistrictUi, District, DistrictCodec, Bestiary, MarketUi, MarketStock | CapitalPlanTest, DistrictTest |
+| Столиця, магазини, бібліотека, Колізей | InteriorUi, GuildUi, CapitalUi, CapitalMap, CapitalPlan, DistrictUi, District, DistrictCodec, Bestiary, MarketUi, MarketStock | CapitalPlanTest, WideWorldTest, DistrictTest |
 | Маєток, супутники, далекі землі | EstateUi, Expeditions, HomeTier, FrontierUi | EstateTest, HomeTierTest |
 | Гільдія, загрози та патрулі | Guild, GuildUi, Game | GuildTest |
 | Експорт та відновлення | BackupUi, ProgressFiles, ProgressArchive, Game, LifeCodec, BattleStorage | ArmoryTest, ProgressionTest |

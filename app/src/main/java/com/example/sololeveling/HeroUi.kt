@@ -1,5 +1,7 @@
 package com.example.sololeveling
 
+import androidx.compose.ui.res.imageResource
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
@@ -308,9 +310,14 @@ private fun HeroFigure(look:SetLook,form:PathForm?) {
             scale(1f,.11f,foot){drawCircle(shade,size.minDimension*.235f,foot)}
         }
     },contentAlignment=Alignment.BottomCenter) {
-        if(look.idle!=0) {
-            Image(painterResource(look.idle),"Герой на терасі міста",Modifier.fillMaxSize(),
-                contentScale=ContentScale.Fit,alignment=Alignment.BottomCenter)
+        if(look==SetLook.NOVICE) {
+            Image(androidx.compose.ui.graphics.ImageBitmap.imageResource(R.drawable.terrace_blade),"Герой на терасі міста",
+                Modifier.fillMaxSize(),contentScale=ContentScale.Fit,alignment=Alignment.BottomCenter,
+                filterQuality=androidx.compose.ui.graphics.FilterQuality.High)
+        }else if(look.idle!=0) {
+            Image(androidx.compose.ui.graphics.ImageBitmap.imageResource(look.idle),"Герой на терасі міста",Modifier.fillMaxSize(),
+                contentScale=ContentScale.Fit,alignment=Alignment.BottomCenter,
+                filterQuality=androidx.compose.ui.graphics.FilterQuality.High)
         }else{
             val sprite=remember(look,res){ArenaArt().apply {preparePreview(res,look.role)}}
             Canvas(Modifier.fillMaxSize().semantics { contentDescription="Герой на терасі міста" }) {

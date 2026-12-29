@@ -27,21 +27,23 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 
 internal val districts=linkedMapOf(
-    "tavern" to ("Таверна" to R.drawable.district_tavern),
-    "library" to ("Бібліотека" to R.drawable.district_library),
-    "temple" to ("Храм" to R.drawable.district_temple),
-    "bank" to ("Банк" to R.drawable.district_bank),
+    "tavern" to ("Таверна" to R.drawable.plaza_district_0),
+    "library" to ("Бібліотека" to R.drawable.plaza_district_2),
+    "temple" to ("Храм" to R.drawable.plaza_district_3),
+    "bank" to ("Банк" to R.drawable.plaza_district_1),
     "forge" to ("Кузня Брана" to R.drawable.market_vendor_0),
-    "garden" to ("Сад алхіміка" to R.drawable.district_garden),
-    "stable" to ("Стійла" to R.drawable.district_stable),
-    "coliseum" to ("Колізей" to R.drawable.district_coliseum),
+    "garden" to ("Сад алхіміка" to R.drawable.plaza_district_4),
+    "stable" to ("Стійла" to R.drawable.plaza_district_5),
+    "coliseum" to ("Колізей" to R.drawable.cinema_coliseum),
     "dark" to ("Чорний ринок" to R.drawable.district_dark),
-    "palace" to ("Королівський палац" to R.drawable.capital_day)
+    "palace" to ("Королівський палац" to R.drawable.wide_capital)
 )
 @Composable
 internal fun CityDirectory(close:()->Unit,open:(String)->Unit){
-    val places=linkedMapOf("market" to "Ринкова площа","guild" to "Гільдія","home" to "Маєток")+
-        districts.mapValues{it.value.first}
+    val places=linkedMapOf("guild" to "Гільдія","home" to "Маєток")+
+        stallSites.associate { it.id to it.title }+
+        (if(climate(LocalWorldTime.current).cycle.event==Omen.CARAVAN)mapOf("caravan" to "Караван") else emptyMap())+
+        districts.filterKeys { it!="forge" }.mapValues{it.value.first}
     AlertDialog(onDismissRequest=close,title={Glow("Місця столиці")},
         containerColor=Color(0xff170d29),
         text={Column(Modifier.verticalScroll(rememberScrollState())){
@@ -75,42 +77,68 @@ internal fun DistrictView(g:Game,id:String,place:Pair<String,Int>,back:()->Unit,
     var tab by rememberSaveable(id){mutableIntStateOf(0)}
     val library=id=="library"
     LaunchedEffect(library){if(library)while(true){g.refreshBattles();delay(30000)}}
-    Column(Modifier.fillMaxSize().background(Color(0xff100921))){
-        Row(Modifier.fillMaxWidth().padding(end=10.dp),verticalAlignment=Alignment.CenterVertically){
-            TextButton(onClick=back){ Text("‹ Столиця",color=Gold) }
-            Box(Modifier.weight(1f)){Glow(place.first,17)}
+    var selected by rememberSaveable(id){mutableIntStateOf(-1)}
+    Box(Modifier.fillMaxSize()){
+        InteriorArt(place.second)
+        SceneTitle(place.first,back){
             if(id !in listOf("palace","dark","coliseum")){
-                Pic(R.drawable.ic_gold,17)
-                Text(" ${g.gear.gold}",color=Gold,fontSize=13.sp)
+                Row(Modifier.folio().padding(7.dp),verticalAlignment=Alignment.CenterVertically){
+                    Pic(R.drawable.ic_gold,17)
+                    Text(" ${g.gear.gold}",color=Gold,fontSize=13.sp)
+                }
             }
         }
-        Box(Modifier.fillMaxSize().padding(horizontal=9.dp)) {
-        ReadingPanes(.39f,first={
-            Image(painterResource(place.second),null,Modifier.fillMaxWidth().aspectRatio(1.85f)
-                .clip(RoundedCornerShape(14.dp)),contentScale=ContentScale.Crop,alignment=Alignment.TopCenter)
-        if(library){
-            ChronicleEntry(w.story, w.storyTest != null, chronicles)
-            Text("Кодекс світу",Modifier.padding(start=12.dp,bottom=6.dp),color=Gold,fontWeight=FontWeight.Bold)
+        when(id){
+            "library"->{
+                Spot(.33f,.81f,"Хроніки героя",action=chronicles)
+                Spot(.86f,.57f,"Кодекс світу"){selected=0}
+            }
+            "stable"->listOf(1,0,2).forEachIndexed{pos,i->
+                Spot(.10f+.40f*pos,.75f,steeds[i].substringAfter("· ")+if(i==s.mount)"  ✓" else ""){selected=i}
+            }
+            "garden"->s.beds.forEachIndexed { i,b->
+                Spot(.09f+.41f*i,if(i==1).68f else .86f,when {
+                    b==null->"Грядка ${i+1}"
+                    now>=b.ready->"Зібрати · ${i+1}"
+                    else->b.crop.title
+                }){selected=i}
+            }
+            "temple"->{
+                Spot(.48f,.58f,"Молитва"){selected=0}
+                Spot(.88f,.82f,"Очищення"){selected=1}
+            }
+            "bank"->Spot(.85f,.62f,"Сховище · ${s.bank}",R.drawable.ic_gold){selected=0}
+            "tavern"->{
+                Spot(.5f,.54f,"Запитати Нелю"){selected=0}
+                Spot(.15f,.84f,if(s.jobDay==day && s.done && s.job!=null)"Забрати платню" else "Доручення"){selected=1}
+            }
+            "coliseum"->{
+                Spot(.49f,.45f,"Кубок столиці · ${s.score(day)}/3"){selected=0}
+                Spot(.16f,.8f,"Тренування"){selected=1}
+            }
+            "forge"->Spot(.45f,.78f,"Гартування"){selected=0}
+            else->Spot(.5f,.7f,"Зачинено"){selected=0}
+        }
+        if(selected>=0)InteriorSheet(place.first,{selected=-1}){
+            if(w.battle!=null || w.result!=null)LifeCaption("Спершу заверши бій у Локаціях.",Gold)
+                when(id){
+                    "library"->{
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal=10.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)){
                 listOf("Події","Історія","Заклинання","Бестіарій","Бій","Фрагменти").forEachIndexed{ i,t->
                     LifeOption(t,tab==i,Modifier.widthIn(min=67.dp)){tab=i}
                 }
             }
-        }
-        }) {
-            key(tab) {
-                Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(9.dp)){
-                if(w.battle!=null || w.result!=null)LifeCaption("Спершу заверши бій у Локаціях.",Gold)
-                when(id){
-                    "library"->LibraryPages(g,tab,now)
+                        key(tab){ LibraryPages(g,tab,now) }
+                    }
                     "forge"->MasterForge(g)
-                    "garden"->Garden(g,now)
+                    "garden"->Garden(g,now,selected)
                     "bank"->Bank(g)
-                    "tavern"->Tavern(g,day,now)
-                    "temple"->Temple(g)
+                    "tavern"->Tavern(g,day,now,selected)
+                    "temple"->Temple(g,selected)
                     "stable"->{
                         LifeCaption("Обери скакуна для майбутніх мандрівок. Нині всі шляхи доступні й пішки.")
                         steeds.forEachIndexed {i,title->
+                            if(i!=selected)return@forEachIndexed
                             val bought=s.owned and (1 shl i)!=0
                             DistrictCard(title){
                                 if(i==s.mount)LifeCaption("Осідлано",Gold)
@@ -122,7 +150,7 @@ internal fun DistrictView(g:Game,id:String,place:Pair<String,Int>,back:()->Unit,
                     }
                     "coliseum"->{
                         val wins=s.score(day)
-                        DistrictCard("Кубок столиці · $wins/3"){
+                        if(selected==0)DistrictCard("Кубок столиці · $wins/3"){
                             Bar(wins/3f)
                             roundRules.forEachIndexed{i,t->LifeCaption((if(i<wins)"✓ " else "${i+1}. ")+t,if(i==wins)Gold else NeonSoft)}
                             LifeCaption("До опівночі виграй три бої поспіль. Нагорода раз на день — 140 золота й 2 уламки.")
@@ -130,7 +158,7 @@ internal fun DistrictView(g:Game,id:String,place:Pair<String,Int>,back:()->Unit,
                             if(wins<3)LifeButton("Раунд ${wins+1}",Modifier.fillMaxWidth()){g.startBattle("coliseum")}
                             else LifeCaption("Кубок здобуто. Нова серія завтра.",Gold)
                         }
-                        DistrictCard("Тренувальна арена"){
+                        if(selected==1)DistrictCard("Тренувальна арена"){
                             LifeCaption("Необмежені бої без нагород і витрат благословень.")
                             LifeButton("Тренуватися",Modifier.fillMaxWidth()){g.startBattle("training")}
                         }
@@ -139,10 +167,7 @@ internal fun DistrictView(g:Game,id:String,place:Pair<String,Int>,back:()->Unit,
                     "dark"->DistrictCard("Зачинено"){ LifeCaption("За цією брамою торгуватимуть рідкісними й проклятими речами.") }
                     "palace"->DistrictCard("Аудієнції призупинено"){ LifeCaption("Згодом тут відкриються королівська історія та завдання для досвідчених героїв.") }
                 }
-            }
         }
-    }
-    }
     }
 }
 
@@ -192,15 +217,16 @@ private fun LibraryPages(g:Game,tab:Int,now:Long){
 }
 
 @Composable
-private fun Tavern(g:Game,day:Long,now:Long){
+private fun Tavern(g:Game,day:Long,now:Long,index:Int){
     val s=g.battleWorld.district
     val event=worldCycle(now).event
     val rumors=listOf("Чула, у саду з місячної лілії отримують есенцію. Вона розквітає всього за дві години.",
         "У гільдії кажуть, що патруль зменшує небезпеку відразу на 50 пунктів.",
         "Бран гартує навіть старі речі. Для зброї прихопи ікла, а для броні — пластини.")
-    DistrictCard("Господиня Неля"){
+    if(index==0)DistrictCard("Господиня Неля"){
         LifeCaption("«"+(event?.let{it.title+" · "+it.effect}?:rumors[(day%3).toInt()])+"»",Color.White)
     }
+    if(index==0)return
     if(s.jobDay==day && s.job==null){LifeCaption("Сьогодні платню вже отримано. Заходь завтра!",Gold);return}
     LifeCaption("Одне доручення на день. Виконай його після прийняття й забери платню до опівночі.")
     Errand.values().forEach { j->
@@ -245,7 +271,7 @@ private fun Bank(g:Game){
 }
 
 @Composable
-private fun Garden(g:Game,now:Long){
+private fun Garden(g:Game,now:Long,index:Int){
     val s=g.battleWorld.district
     var selected by rememberSaveable { mutableIntStateOf(0) }
     val crop=Crop.values()[selected]
@@ -256,6 +282,7 @@ private fun Garden(g:Game,now:Long){
         LifeCaption("${crop.hours} год · ${crop.mat.title} ×3",Color.White)
     }
     s.beds.forEachIndexed {i,b->
+        if(i!=index)return@forEachIndexed
         DistrictCard("Грядка ${i+1} · "+(b?.crop?.title?:"вільна")){
             if(b==null)LifeButton("Посадити · ${crop.cost} зол.",Modifier.fillMaxWidth(),g.gear.gold>=crop.cost){
                 g.cityAction(s,CityOrder(Service.PLANT,i,crop))
@@ -272,15 +299,16 @@ private fun Garden(g:Game,now:Long){
 }
 
 @Composable
-private fun Temple(g:Game){
+private fun Temple(g:Game,index:Int){
     val s=g.battleWorld.district
-    DistrictCard("Очищення"){
+    if(index==1)DistrictCard("Очищення"){
         if(s.curse==0)LifeCaption("На тобі немає проклять.")
         else {
             LifeCaption("Тінь арени · −5% до атаки й магії. Залишилося боїв · ${s.curse}")
             LifeButton("Зняти прокляття · 25 зол.",Modifier.fillMaxWidth(),g.gear.gold>=25){g.cityAction(s,CityOrder(Service.CLEANSE))}
         }
     }
+    if(index==1)return
     LifeCaption("Одна молитва діє на три наступні бої. Благословення та прокляття не діють у Колізеї.")
     prayers.forEachIndexed {i,title->
         DistrictCard(title){

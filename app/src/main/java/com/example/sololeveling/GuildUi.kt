@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -21,44 +22,68 @@ private val parchment=Color(0xFFFFE6BF)
 private val mint=Color(0xFF83EAC4)
 
 @Composable
-internal fun GuildHall(g:Game) {
+internal fun GuildHall(g:Game,back:()->Unit) {
     val now=LocalWorldTime.current
     LaunchedEffect(now){g.refreshBattles(now)}
     val world=g.battleWorld
     val guild=world.guild
-    var page by rememberSaveable { mutableIntStateOf(0) }
+    var order by rememberSaveable { mutableStateOf<Contract?>(null) }
+    var report by rememberSaveable { mutableStateOf(false) }
     val available=Contract.values().filter { it.active(guild.week) || guild.due(it)>0 }
         .sortedBy { when { guild.due(it)>0->0; !it.unlocked(g.rank,guild.rep)->3;guild.count(it)==it.goal->2;else->1 } }
     val patrol=guild.patrol?.takeIf { now in it.born until it.ends }
-    ReadingPanes(.42f,first={
-        Image(painterResource(R.drawable.guild_hall),"Лія за стійкою гільдії біля дошки контрактів",
-            modifier=Modifier.fillMaxWidth().aspectRatio(2.19f),contentScale=ContentScale.Crop)
-        Column(Modifier.padding(horizontal=12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)){
-                Pic(rankIcon(g.rank),42)
-                Column(Modifier.weight(1f)){
-                    Text("Репутація  ·  ${guild.rep}",color=Gold,fontWeight=FontWeight.Bold)
-                    Text("Оновлення через "+duration(guildReset(guild.week)-now),color=Dim,fontSize=12.sp)
-                }
-                if(guild.pending.isNotEmpty())Text("Нагороди  ${guild.pending.values.sum()}",color=mint,fontSize=12.sp)
+    Box(Modifier.fillMaxSize()){
+        InteriorArt(R.drawable.guild_hall)
+        SceneTitle("Гільдія",back){
+            Row(Modifier.folio().padding(6.dp),verticalAlignment=Alignment.CenterVertically){
+                Pic(rankIcon(g.rank),25)
+                Text("  Репутація · ${guild.rep}",color=Gold,fontSize=14.sp)
+                if(guild.pending.isNotEmpty())Text("   Нагороди · ${guild.pending.values.sum()}",color=mint,fontSize=13.sp)
             }
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)){
-                listOf("Контракти","Зведення").forEachIndexed { i,label ->
-                    FightButton(label,modifier=Modifier.weight(1f),tone=if(i==page)Color(0xFF673B96) else Color(0xFF292036)){page=i}
+        }
+        val wood=RoundedCornerShape(10.dp)
+        Column(Modifier.padding(start=12.dp,top=52.dp,bottom=9.dp).fillMaxWidth(.63f).fillMaxHeight()
+            .clip(wood).background(Brush.verticalGradient(listOf(Color(0xF6533023),Color(0xEF26151C),Color(0xF647281C))))
+            .border(2.dp,Color(0xFFBB8451),wood).padding(horizontal=8.dp,vertical=4.dp)){
+            Text("Дошка замовлень  ·  "+duration(guildReset(guild.week)-now),color=parchment,
+                modifier=Modifier.align(Alignment.CenterHorizontally),fontSize=13.sp,fontWeight=FontWeight.Bold)
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(5.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
+                available.chunked(3).forEach { row->
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(9.dp)){
+                        row.forEachIndexed { i,c->
+                            val ready=guild.due(c)>0
+                            val ink=Color(0xFF45261F)
+                            val paper=RoundedCornerShape(2.dp,9.dp,2.dp,6.dp)
+                            Column(Modifier.weight(1f).rotate(if(i==1)1.4f else -1.2f)
+                                .clip(paper).background(Brush.verticalGradient(listOf(Color(0xFFD89F63),parchment,Color(0xFFE7B773))))
+                                .border(if(ready)2.dp else 1.dp,if(ready)mint else Color(0xFFBA794A),paper)
+                                .clickable(role=androidx.compose.ui.semantics.Role.Button){order=c}.padding(5.dp),
+                                horizontalAlignment=Alignment.CenterHorizontally){
+                                Pic(if(c==Contract.CREST)R.drawable.guild_crest else rankIcon(c.rank),26)
+                                Text(c.title,color=ink,fontSize=13.sp,lineHeight=15.sp,minLines=2,
+                                    textAlign=androidx.compose.ui.text.style.TextAlign.Center,fontWeight=FontWeight.Bold)
+                                Text(when{
+                                    ready->"Забрати"
+                                    !c.unlocked(g.rank,guild.rep)->"Закрито"
+                                    guild.count(c)>=c.goal->"Виконано"
+                                    else->"${guild.count(c)} / ${c.goal}"
+                                },fontSize=12.sp,color=if(ready)Color(0xFF125638) else ink,fontWeight=FontWeight.Bold)
+                            }
+                        }
+                        repeat(3-row.size){Spacer(Modifier.weight(1f))}
+                    }
                 }
             }
         }
-    }) {
-        Column(Modifier.fillMaxWidth().padding(horizontal=8.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
-            if(page==0){
-                Text(when {
-                    world.battle!=null -> "Лія  ·  Заверши бій, щоб отримати нагороди."
-                    guild.pending.isNotEmpty() -> "Лія  ·  Твої нагороди вже тут. Я притримаю їх і після зміни дошки."
-                    patrol!=null -> "Лія  ·  Сьогодні патруль чекає на тебе. На карті шукай крилатий компас."
-                    else -> "Лія  ·  Сьогодні патрулів більше немає. Нові накази надійдуть завтра."
-                },color=parchment,fontSize=13.sp,lineHeight=18.sp)
-                for(c in available) ContractCard(g,c)
-            } else {
+        Spot(.96f,.78f,"Лія · Зведення"){report=true}
+        order?.let { c->
+            InteriorSheet("Замовлення",{order=null}){
+                ContractCard(g,c)
+                if(world.battle!=null)Text("Заверши бій, щоб отримати нагороди.",color=Gold)
+                Text("Прогрес зараховується автоматично за перемоги на карті. Тренування й Далекі землі не враховуються.",color=Dim,fontSize=14.sp)
+            }
+        }
+        if(report)InteriorSheet("Зведення гільдії",{report=false}){
                 Text("Патруль гільдії",fontWeight=FontWeight.Bold,color=Gold,fontSize=18.sp)
                 if(patrol!=null){
                     Text("${patrol.incident?.title}  ·  ${duration(patrol.ends-now)}",color=parchment)
@@ -78,8 +103,6 @@ internal fun GuildHall(g:Game) {
                 }
                 Text("Правила гільдії",fontWeight=FontWeight.Bold,color=Gold)
                 Text("Ранг визначає розвиток героя в реальному житті. Доступні контракти зараховуються автоматично за перемоги на карті. Тренування та Далекі землі не враховуються. Після 20 репутації відкриється особливе замовлення. Щопонеділка о 00:00 UTC дошка оновлюється.",color=Dim,fontSize=13.sp,lineHeight=18.sp)
-            }
-            Spacer(Modifier.height(10.dp))
         }
     }
 }

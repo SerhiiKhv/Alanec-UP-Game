@@ -45,7 +45,7 @@ internal class CapitalPlan(val w:Float,val h:Float) {
     val sites=if(wide) panoramaSites else capitalSites
     val shops=if(wide) panoramaStalls else stallSites
     val sky=if(wide)0f else 34f
-    val width=if(wide) maxOf(880f,w*1.38f,h*2f) else max(w,min((h-sky)*.8f,w*1.075f))
+    val width=if(wide) maxOf(576f,w,h*2f) else max(w,min((h-sky)*.8f,w*1.075f))
     val height=if(wide)width/2 else max(h-sky,max(456f,min(w*1.25f,840f)))
     private fun limit(value:Float,extra:Float)=value.coerceIn(-extra/2,extra/2)
     fun clamp(c:CityCamera):CityCamera {
@@ -58,6 +58,15 @@ internal class CapitalPlan(val w:Float,val h:Float) {
         val z=(c.scale*factor).coerceIn(1f,3.4f)
         return clamp(CityCamera(z,c.dx+panX+(x-w/2-c.dx)*(1-z/c.scale),
             c.dy+panY+(y-h/2-c.dy)*(1-z/c.scale)))
+    }
+    // Trigger only when the gesture targets the stalls or the camera centres the fountain.
+    fun reachesMarket(c:CityCamera,focus:CityPoint?=null):Boolean {
+        if(!wide || c.scale<1.36f) return false
+        val fountain=point(c,.307f,.469f)
+        fun inside(p:CityPoint,dx:Float,dy:Float)=
+            kotlin.math.abs(fountain.x-p.x)<=dx && kotlin.math.abs(fountain.y-p.y)<=dy
+        val centered=inside(CityPoint(w/2,h/2),w*.126f,h*.24f)
+        return centered || (focus!=null && inside(focus,width*c.scale*.084f,height*c.scale*.108f))
     }
     fun market(from:CityCamera):CityCamera {
         if(wide) {

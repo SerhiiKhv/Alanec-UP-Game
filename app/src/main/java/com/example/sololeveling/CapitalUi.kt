@@ -54,113 +54,87 @@ internal fun CityScreen(g:Game, cityPage:MutableState<String>) {
     if(listOpen)CityDirectory({listOpen=false}){listOpen=false;page=it}
     if(page=="chronicle") { ChronicleScreen(g,up); return }
     districts[page]?.let { DistrictView(g,page,it,up){ page="chronicle" }; return }
-    if(page=="market" || page.startsWith("stall")) {
-        MarketScreen(g,up,stallSites.indexOfFirst { it.id==page })
+    if(page=="guild"){GuildHall(g,up);return}
+    if(page=="home"){GreatHall(g.battleWorld.estate,{page=it},up){quote=home};return}
+    if(page=="caravan" || page.startsWith("stall")) {
+        MarketScreen(g,up,if(page=="caravan")4 else stallSites.indexOfFirst { it.id==page })
         return
     }
-    Column(Modifier.fillMaxSize().background(dusk)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=4.dp),
-            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-            if(page.isNotEmpty())TextButton(onClick=up) {
-                Text(if(page=="home" || page=="guild")"‹  Столиця" else "‹  Маєток",color=Gold)
+    if(page.isNotEmpty()){
+        Box(Modifier.fillMaxSize()){
+            InteriorArt(if(page=="armory")R.drawable.armory_hall else home.interior)
+            val title=when(page){
+                "hall"->"Зала трофеїв"
+                "armory"->"Збройна палата"
+                "pets"->"Фамільяри"
+                else->"Експедиції"
             }
-            Box(Modifier.weight(1f).heightIn(min=45.dp),contentAlignment=Alignment.CenterStart){
-                Glow(when(page){
-                    "guild"->"Гільдія авантюристів"
-                    "home"->"Маєток · ${home.level}"
-                    "hall"->"Зала трофеїв"
-                    "armory"->"Збройна палата"
-                    "pets"->"Фамільяри"
-                    "journeys"->"Експедиції"
-                    else->"Столиця"
-                },if(page=="home")16 else 20)
-            }
-            if(page.isEmpty()){ Wallet(g); FightButton("Місця",tone=plum){listOpen=true} }
-            if(page=="home" && home.next!=null)
-                FightButton("Покращити",tone=plum){quote=home}
-        }
-        when(page){
-            "guild"->GuildHall(g)
-            ""->mapState.SaveableStateProvider("capital"){ Capital(g){page=it} }
-            "armory"->ArmoryHall(g)
-            "home"->GreatHall(g.battleWorld.estate){ page=it }
-            else->key(page){
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
+            SceneTitle(title,up)
+            if(page=="armory"){
+                Box(Modifier.fillMaxSize().padding(top=48.dp)){ArmoryHall(g)}
+            }else key(page){
+                Column(Modifier.align(Alignment.CenterEnd).fillMaxWidth(.62f).padding(top=50.dp,end=10.dp,bottom=9.dp)
+                    .folio().verticalScroll(rememberScrollState()).padding(10.dp),
                     verticalArrangement=Arrangement.spacedBy(10.dp)){
                     when(page){
                         "pets"->Familiars(g)
                         "journeys"->Journeys(g)
                         "hall"->Gallery(g)
+                        else->LaunchedEffect(page){page=""}
                     }
                 }
             }
         }
+        return
+    }
+    Column(Modifier.fillMaxSize().background(dusk)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=4.dp),
+            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+            Box(Modifier.weight(1f).heightIn(min=45.dp),contentAlignment=Alignment.CenterStart){Glow("Столиця",20)}
+            Wallet(g)
+            FightButton("Місця",tone=plum){listOpen=true}
+        }
+        mapState.SaveableStateProvider("capital"){ Capital(g){page=it} }
     }
 }
 
 @Composable
-private fun GreatHall(e:Estate,open:(String)->Unit) {
+private fun GreatHall(e:Estate,open:(String)->Unit,back:()->Unit,upgrade:()->Unit) {
+    val home=e.home
     val trip=e.trip
     val now=LocalWorldTime.current
-    Row(Modifier.fillMaxSize().padding(horizontal=10.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),
-        verticalAlignment=Alignment.CenterVertically) {
-        val home=e.home
-        Box(Modifier.weight(1f).fillMaxHeight().folio(true),contentAlignment=Alignment.Center) {
-            Image(painterResource(home.interior),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop,alpha=.38f)
-            BoxWithConstraints(Modifier.fillMaxHeight().aspectRatio(.56f,matchHeightConstraintsFirst=true)) {
-        val w=maxWidth
-        val h=maxHeight
-        Image(painterResource(home.interior),home.title,Modifier.matchParentSize(),contentScale=ContentScale.FillBounds)
-        Hearth(Modifier.matchParentSize(),home)
-        e.display?.let { i ->
-            val size=minOf(w*.194f,h*.111f)
-            Image(painterResource(keepsakes[i]),keepsakeNames[i],
-                Modifier.offset(w*home.nicheX-size/2,h*home.nicheY-size/2).size(size)
-                    .background(Brush.radialGradient(listOf(Gold.copy(alpha=.29f),Color.Transparent)))
-                    .clickable { open("hall") })
+    BoxWithConstraints(Modifier.fillMaxSize()){
+        InteriorArt(home.interior)
+        // Use the same centre crop as the single background for the niche and fire.
+        val artH=maxOf(maxHeight,maxWidth*(623f/1254f))
+        val top=(maxHeight-artH)/2
+        val badgeSize=minOf(artH*.145f,maxHeight*.18f)
+        val glow=rememberInfiniteTransition(label="Вогнище")
+        val flicker by glow.animateFloat(.08f,.23f,infiniteRepeatable(tween(930),RepeatMode.Reverse),label="Жар")
+        Canvas(Modifier.matchParentSize()){
+            val p=Offset(size.width/2,(top+artH*home.fireY).toPx())
+            val r=artH.toPx()*.21f
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFA444).copy(alpha=flicker),Color.Transparent),p,r),r,p)
+        }
+        e.display?.let { index->
+            Image(painterResource(keepsakes[index]),keepsakeNames[index],
+                Modifier.align(Alignment.TopCenter).offset(y=top+artH*home.nicheY-badgeSize/2).size(badgeSize)
+                    .clickable {open("hall")})
         }
         e.companion?.let { pet ->
-            val size=minOf(w*.43f,h*.27f)
-            Image(painterResource(pet.art),pet.title,Modifier.align(Alignment.TopCenter)
-                .offset(y=h*.775f-size).size(size).clickable{open("pets")})
+            Image(painterResource(pet.art),pet.title,Modifier.align(Alignment.BottomCenter)
+                .padding(bottom=maxHeight*.13f).size(maxHeight*.26f).clickable {open("pets")})
         }
-            }
+        SceneTitle(home.title+" · "+home.level,back){
+            if(home.next!=null) Marker("Покращити",R.drawable.ic_upgrade,upgrade)
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical=8.dp),
-            verticalArrangement=Arrangement.spacedBy(6.dp)) {
-            Glow(home.title+if(home.next==null)"  ·  Макс." else "",18)
-            e.companion?.let { LifeCaption(it.title,Gold) }
-            FightButton("Збройна палата",modifier=Modifier.fillMaxWidth(),tone=plum){open("armory")}
-            if(trip!=null) {
-                Text(trip.pet.title+" · "+if(now>=trip.end)"Повернення з експедиції!" else duration(trip.end-now),
-                    color=Gold,fontSize=13.sp,modifier=Modifier.align(Alignment.CenterHorizontally)
-                        .background(dusk.copy(alpha=.87f),RoundedCornerShape(9.dp)).padding(6.dp))
-            }
-            FightButton("Фамільяри",modifier=Modifier.fillMaxWidth(),tone=plum){ open("pets") }
-            FightButton(if(trip!=null && now>=trip.end)"Забрати" else "Експедиції",modifier=Modifier.fillMaxWidth()){ open("journeys") }
-            FightButton("Трофеї",modifier=Modifier.fillMaxWidth(),tone=plum){ open("hall") }
-        }
+        Spot(.08f,.52f,"Збройна палата",R.drawable.pin_armor){open("armory")}
+        Spot(.92f,.52f,"Трофеї",R.drawable.nav_achievements){open("hall")}
+        Spot(.12f,.94f,e.companion?.let{"Фамільяри · "+it.title}?:"Фамільяри"){open("pets")}
+        val label=if(trip==null)"Експедиції" else if(now>=trip.end)"Забрати · "+trip.pet.title else duration(trip.end-now)
+        Spot(.92f,.94f,label,R.drawable.ic_atlas){open("journeys")}
     }
 }
-
-// Separate light layer anchored to the firebox and the tiny lantern beside the rug.
-@Composable
-private fun Hearth(modifier:Modifier,home:HomeTier) {
-    if(!android.animation.ValueAnimator.areAnimatorsEnabled())return
-    val cycle=rememberInfiniteTransition(label="Вогонь")
-    val pulse=cycle.animateFloat(.07f,.20f,infiniteRepeatable(tween(960),RepeatMode.Reverse),label="Тепле світло")
-    Canvas(modifier) {
-        fun lamp(x:Float,y:Float,r:Float){
-            val p=Offset(size.width*x,size.height*y)
-            val radius=size.width*r
-            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFB642).copy(alpha=pulse.value),Color.Transparent),p,radius),
-                radius,p)
-        }
-        lamp(home.nicheX,home.fireY,if(home==HomeTier.HUT).11f else .21f)
-        if(home==HomeTier.MANOR)lamp(.261f,.912f,.124f)
-    }
-}
-
 
 @Composable
 private fun RenovationDialog(next:HomeTier,gold:Int,dismiss:()->Unit,confirm:()->Unit) {

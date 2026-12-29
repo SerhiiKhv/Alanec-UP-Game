@@ -683,27 +683,12 @@ internal fun InventoryScreen(g: Game, onBack: () -> Unit) {
 }
 
 @Composable
-internal fun MarketScreen(g: Game,back:()->Unit,direct:Int=-1) {
-    var workshop by rememberSaveable { mutableStateOf(false) }
-    androidx.activity.compose.BackHandler(enabled=workshop) { workshop=false }
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().background(Color(0xFF100B1D)).padding(horizontal=12.dp,vertical=6.dp),
-            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            Column(Modifier.weight(1f)) {
-                if(workshop) Glow("Майстерня",19)
-                else Text("‹  Столиця",color=Gold,fontSize=16.sp,fontWeight=FontWeight.SemiBold,
-                    modifier=Modifier.clickable(onClick=back).padding(vertical=7.dp))
-                Wallet(g)
-            }
-            FightButton(if(workshop)"‹  До ринку" else "Майстерня",tone=Color(0xFF49346D)) { workshop=!workshop }
-        }
-        if (!workshop) Box(Modifier.weight(1f).fillMaxWidth()) { ShopTab(g,direct,back) }
-        else Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
-            .padding(horizontal=12.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-            Workshop(g)
-        }
+internal fun MarketScreen(g:Game,back:()->Unit,direct:Int) {
+    var workshop by rememberSaveable(direct) { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize()) {
+        ShopTab(g,direct,back){workshop=true}
+        if(workshop) InteriorSheet("Майстерня",{workshop=false}) { Workshop(g) }
     }
-
 }
 
 private val MaterialDrop.icon: Int get() = when (this) {

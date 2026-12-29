@@ -190,7 +190,13 @@ internal fun Capital(g:Game,open:(String)->Unit){
     val mix by animateFloatAsState(if(market)1f else 0f,tween(500,easing=FastOutSlowInEasing),label="Ринкова площа")
     val transitioning=mix>0f && mix<1f
     val density=LocalDensity.current.density
-    fun close(){if(market)market=false else camera=CityCamera();hint=""}
+    fun close(){
+        if(market) {
+            market=false
+            if(camera.scale>=1.36f)camera=CityCamera()
+        } else camera=CityCamera()
+        hint=""
+    }
     BackHandler(market || camera!=CityCamera()){close()}
     BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()){
         val plan=remember(maxWidth,maxHeight){CapitalPlan(maxWidth.value,maxHeight.value)}
@@ -198,9 +204,14 @@ internal fun Capital(g:Game,open:(String)->Unit){
         val normal=plan.clamp(camera)
         val cam=normal.towards(plan.market(normal),mix)
         Box(Modifier.fillMaxSize().pointerInput(plan,market,transitioning,density){
-            if(!market && !transitioning)detectTransformGestures {focus,pan,factor,_->
+            if(!transitioning)detectTransformGestures {focus,pan,factor,_->
+                if(market){
+                    if(factor<.997f)close()
+                    return@detectTransformGestures
+                }
                 hint=""
                 camera=plan.gesture(plan.clamp(camera),focus.x/density,focus.y/density,pan.x/density,pan.y/density,factor)
+                if(plan.reachesMarket(camera,if(factor>1f) CityPoint(focus.x/density,focus.y/density) else null)) market=true
             }
         }){
             CapitalScene(plan,cam,air.daylight,e.home)
@@ -245,21 +256,22 @@ internal fun Capital(g:Game,open:(String)->Unit){
         }
         if(market){
             FightButton("‹ Столиця",modifier=Modifier.align(Alignment.TopStart).padding(8.dp),tone=ink){close()}
-            FightButton("Весь ринок",!transitioning,Modifier.align(Alignment.BottomCenter).padding(10.dp),
-                tone=ink,icon=R.drawable.pin_bag){open("market")}
+            if(air.cycle.event==Omen.CARAVAN)FightButton("Караван",!transitioning,
+                Modifier.align(Alignment.TopEnd).padding(7.dp),tone=ink,icon=R.drawable.pin_bag){open("caravan")}
         }else if(!transitioning && plan.wide){
             Row(Modifier.align(Alignment.BottomStart).padding(7.dp).background(ink,RoundedCornerShape(10.dp))
                 .border(1.dp,brass.copy(alpha=.65f),RoundedCornerShape(10.dp)).padding(horizontal=4.dp),
                 verticalAlignment=Alignment.CenterVertically) {
                 fun scale(factor:Float) {
                     camera=plan.gesture(normal,plan.w*.5f,plan.h*.5f,0f,0f,factor)
+                    if(factor>1f && plan.reachesMarket(camera))market=true
                 }
                 @Composable fun keycap(title:String,action:String,run:()->Unit) {
                     Box(Modifier.height(44.dp).widthIn(min=44.dp).clickable(role=Role.Button,onClickLabel=action,onClick=run),
                         contentAlignment=Alignment.Center) {Text(title,color=brass,fontSize=19.sp)}
                 }
                 keycap("−","Віддалити"){scale(.8f)}
-                if(camera==CityCamera())Text("Проведи пальцем",fontSize=11.sp,color=Color.White)
+                if(camera==CityCamera())Text("Огляд",fontSize=11.sp,color=Color.White)
                 else keycap("⌖","До центру"){close()}
                 keycap("+","Наблизити"){scale(1.25f)}
             }

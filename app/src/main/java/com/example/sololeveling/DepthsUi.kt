@@ -89,22 +89,27 @@ private fun RouteStrip(step: Int) {
 internal fun DepthEntrance(g: Game,r: Rift,now: Long,back: () -> Unit,started: () -> Unit) {
     var choice by rememberSaveable(r.id,r.attempts) { mutableStateOf(Descent.TIDE.name) }
     val path = Descent.valueOf(choice)
-    Column(Modifier.fillMaxSize().background(ink).padding(horizontal=14.dp),
+    Box(Modifier.fillMaxSize()){
+        InteriorArt(path.scene)
+    Column(Modifier.fillMaxSize().padding(horizontal=14.dp),
         verticalArrangement=Arrangement.spacedBy(7.dp)) {
-        TextButton(onClick=back) { Text("‹  Руїни світанку",color=Gold) }
+        Marker("‹  Руїни світанку",action=back)
         Box(Modifier.weight(1f)) {
         ReadingPanes(.4f,first={
+            Column(Modifier.fillMaxWidth().background(ink.copy(.78f),frame).padding(10.dp),
+                verticalArrangement=Arrangement.spacedBy(7.dp)){
             Text("Глибини підземель",color=Color.White,fontSize=25.sp,fontWeight=FontWeight.Bold)
             Inscription("Рівень ${r.level} · Спроби ${r.attempts}/3 · ${duration(r.ends-now)}",Gold)
             RouteStrip(1)
             Inscription("Обери шлях. Після першого бою відкриються зала загадок і три бічні кімнати.")
             Inscription("${path.gate} · ${path.keepers.names()}",path.accent)
+            }
         }) {
             Descent.values().forEach { item ->
                 Passage(item.scene,item.title,item.guard.names()+"  ·  "+item.mechanism,
                     item.accent,item==path,"За перемогу +2 · "+item.material.title) { choice=item.name }
             }
-            Inscription("Здоров’я, мана й ходи спільні для обох боїв. Відступ або поразка забирає спробу.")
+            Box(Modifier.background(ink.copy(.78f),frame).padding(7.dp)){Inscription("Здоров’я, мана й ходи спільні для обох боїв. Відступ або поразка забирає спробу.")}
             Spacer(Modifier.height(3.dp))
         }
         }
@@ -112,6 +117,7 @@ internal fun DepthEntrance(g: Game,r: Rift,now: Long,back: () -> Unit,started: (
             g.startBattle(r.id,path=path)
             if (g.battleWorld.battle?.rift?.id == r.id) started()
         }
+    }
     }
 }
 

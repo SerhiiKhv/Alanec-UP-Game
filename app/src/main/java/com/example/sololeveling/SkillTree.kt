@@ -2,9 +2,6 @@ package com.example.sololeveling
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -27,58 +24,51 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 internal fun SkillTree(graph:AtlasGraph,selected:String,modifier:Modifier,choose:(String)->Unit) {
-    val list=rememberLazyListState()
     val initial=graph.groups.maxByOrNull { g -> g.nodes.sumOf { it.level } }?.branch?.name.orEmpty()
-    var expanded by rememberSaveable { mutableStateOf(initial) }
-    var scrollTo by remember { mutableStateOf(-1) }
-    LaunchedEffect(scrollTo) {
-        if(scrollTo>=0) {
-            list.scrollToItem(scrollTo)
-            scrollTo=-1
-        }
-    }
-    LazyColumn(modifier,state=list,verticalArrangement=Arrangement.spacedBy(6.dp)) {
-        items(graph.groups,key={ it.branch.name }) { group ->
-            val open=expanded==group.branch.name
-            val color=Color(group.color)
-            val frame=RoundedCornerShape(16.dp)
-            val learned=group.nodes.count { it.level>0 }
-            Column(Modifier.fillMaxWidth().clip(frame).background(Color(0xff110c20))
-                .border(1.dp,color.copy(alpha=if(open) .6f else .27f),frame)) {
-                Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(color.copy(alpha=.22f),
-                    Color(0xff241934),color.copy(alpha=.08f))))
-                    .clickable(role=Role.Button,onClickLabel=if(open)"Згорнути" else "Розгорнути") {
-                        expanded=if(open) "" else group.branch.name
-                        if(!open) scrollTo=graph.groups.indexOf(group)
-                    }.padding(horizontal=12.dp,vertical=7.dp),
-                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                    Pic(skillIconResource(group.nodes.first().id),38)
-                    Text(group.branch.label,Modifier.weight(1f),color=color,fontSize=16.sp,fontWeight=FontWeight.Bold)
-                    Text("$learned / ${group.nodes.size}",color=Color(0xffe3d8f1),fontSize=12.sp)
-                    Text(if(open)"−" else "+",color=color,fontSize=21.sp)
+    var branch by rememberSaveable { mutableStateOf(initial) }
+    val group=graph.groups.find{it.branch.name==branch} ?: graph.groups.firstOrNull() ?: return
+    Row(modifier,horizontalArrangement=Arrangement.spacedBy(12.dp,Alignment.CenterHorizontally)) {
+        Column(Modifier.fillMaxWidth(.29f).verticalScroll(rememberScrollState()),
+            verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            graph.groups.forEach{ option->
+                val open=option.branch==group.branch
+                val tone=Color(option.color)
+                val learned=option.nodes.count{it.level>0}
+                Row(Modifier.fillMaxWidth().folio(open)
+                    .clickable(role=Role.Tab){branch=option.branch.name}
+                    .heightIn(min=52.dp).padding(6.dp),verticalAlignment=Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                    Pic(skillIconResource(option.nodes.first().id),31)
+                    Column(Modifier.weight(1f)){
+                        Text(option.branch.label,color=tone,fontSize=14.sp,lineHeight=16.sp,fontWeight=FontWeight.Bold)
+                        Text("$learned / ${option.nodes.size}",color=Color(0xffe3d8f1),fontSize=11.sp,lineHeight=13.sp)
+                    }
                 }
-                if(open) {
-                    Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(color.copy(alpha=.09f),
-                        Color.Transparent,Color(0x182c2059))))) {
-                        Canvas(Modifier.matchParentSize()) {
-                            repeat(65) { i ->
-                                val at=Offset(((i*137)%251)/251f*size.width,((i*i*7+13*i)%257)/257f*size.height)
-                                drawCircle(color.copy(alpha=if(i%5==0).39f else .16f),if(i%5==0)1.dp.toPx() else .6.dp.toPx(),at)
-                            }
-                        }
-                        Column(Modifier.fillMaxWidth().padding(bottom=10.dp)) {
-                            group.paths.chunked(3).forEach { paths ->
-                                // Independent discoveries have no invented prerequisites.
-                                if(group.branch!=Branch.SECRET) Fork(paths.size,color)
-                                else Spacer(Modifier.height(12.dp))
-                                Row(Modifier.fillMaxWidth()) {
-                                    paths.forEach { path ->
-                                        Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
-                                            path.forEachIndexed { i,node ->
-                                                if(i>0) Link(color,path[i-1].level>0)
-                                                SkillJewel(node,color,node.id==selected,choose)
-                                            }
-                                        }
+            }
+        }
+        key(group.branch){
+            val color=Color(group.color)
+            Box(Modifier.weight(1f,fill=false).widthIn(max=420.dp).fillMaxSize()
+                .clip(RoundedCornerShape(14.dp)).background(Color(0xe3100c20))
+                .border(1.dp,color.copy(.54f),RoundedCornerShape(14.dp))
+                .verticalScroll(rememberScrollState())){
+                Canvas(Modifier.matchParentSize()) {
+                    repeat(65) { i ->
+                        val at=Offset(((i*137)%251)/251f*size.width,((i*i*7+13*i)%257)/257f*size.height)
+                        drawCircle(color.copy(alpha=if(i%5==0).39f else .16f),if(i%5==0)1.dp.toPx() else .6.dp.toPx(),at)
+                    }
+                }
+                Column(Modifier.fillMaxWidth().padding(bottom=10.dp)) {
+                    group.paths.chunked(3).forEach { paths ->
+                        // Independent discoveries have no invented prerequisites.
+                        if(group.branch!=Branch.SECRET) Fork(paths.size,color)
+                        else Spacer(Modifier.height(12.dp))
+                        Row(Modifier.fillMaxWidth()) {
+                            paths.forEach { path ->
+                                Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
+                                    path.forEachIndexed { i,node ->
+                                        if(i>0) Link(color,path[i-1].level>0)
+                                        SkillJewel(node,color,node.id==selected,choose)
                                     }
                                 }
                             }
@@ -92,7 +82,7 @@ internal fun SkillTree(graph:AtlasGraph,selected:String,modifier:Modifier,choose
 
 @Composable
 private fun Fork(count:Int,color:Color) {
-    Canvas(Modifier.fillMaxWidth().height(25.dp)) {
+    Canvas(Modifier.fillMaxWidth().height(15.dp)) {
         val x=size.width/2
         val y=size.height
         repeat(count) { i ->
@@ -110,7 +100,7 @@ private fun Fork(count:Int,color:Color) {
 
 @Composable
 private fun Link(color:Color,lit:Boolean) {
-    Canvas(Modifier.width(18.dp).height(19.dp)) {
+    Canvas(Modifier.width(18.dp).height(12.dp)) {
         val c=if(lit)color else Color(0xff665779)
         val x=center.x
         val y=center.y
@@ -128,7 +118,7 @@ private fun SkillJewel(node:TreeNode,color:Color,selected:Boolean,choose:(String
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
         .clickable(role=Role.Button,onClickLabel="$state. Деталі") { choose(node.id) }
         .padding(horizontal=2.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-        Box(Modifier.size(58.dp),contentAlignment=Alignment.Center) {
+        Box(Modifier.size(50.dp),contentAlignment=Alignment.Center) {
             Canvas(Modifier.matchParentSize()) {
                 val radius=size.minDimension*.43f
                 if(learned || node.ready || selected)
@@ -142,7 +132,7 @@ private fun SkillJewel(node:TreeNode,color:Color,selected:Boolean,choose:(String
                         rim,style=Stroke(1.4.dp.toPx()))
                 }
             }
-            Pic(skillIconResource(node.id),40,Modifier.alpha(if(learned || node.ready)1f else .52f))
+            Pic(skillIconResource(node.id),35,Modifier.alpha(if(learned || node.ready)1f else .52f))
             Text(if(learned)node.level.toString() else if(node.ready)"+" else "◇",
                 Modifier.align(Alignment.BottomEnd).background(Color(0xff21152d),CircleShape)
                     .border(1.dp,rim,CircleShape).size(18.dp),textAlign=TextAlign.Center,
@@ -150,7 +140,7 @@ private fun SkillJewel(node:TreeNode,color:Color,selected:Boolean,choose:(String
             if(node.equipped) Text("✓",Modifier.align(Alignment.TopStart).background(Color(0xff143529),CircleShape)
                 .size(18.dp),color=Color(0xff9bfacb),fontSize=12.sp,textAlign=TextAlign.Center,lineHeight=16.sp)
         }
-        Text(node.skill.name,Modifier.fillMaxWidth(),textAlign=TextAlign.Center,minLines=2,
+        Text(node.skill.name,Modifier.fillMaxWidth(),textAlign=TextAlign.Center,minLines=1,
             color=if(learned)Gold else if(node.ready)Color.White else Color(0xffc9badb),
             fontSize=12.sp,lineHeight=14.sp,fontWeight=if(learned)FontWeight.Bold else FontWeight.Medium)
     }

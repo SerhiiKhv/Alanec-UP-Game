@@ -28,6 +28,23 @@ class WideWorldTest {
         }
     }
 
+    @Test fun onlyZoomingNearTheSquareRevealsTheStalls() {
+        for ((w,h) in screens) {
+            val plan=CapitalPlan(w.toFloat(),h.toFloat())
+            val overview=plan.clamp(CityCamera(.5f))
+            assertEquals(CityCamera(),overview)
+            assertTrue(plan.width<maxOf(880f,w*1.38f,h*2f) || plan.width==h*2f)
+            val fountain=plan.point(overview,.307f,.469f)
+            assertFalse(plan.reachesMarket(overview,fountain))
+            val near=plan.gesture(overview,fountain.x,fountain.y,0f,0f,1.5f)
+            assertTrue(plan.reachesMarket(near,fountain))
+            val far=plan.gesture(overview,w*.75f,h*.5f,0f,0f,1.5f)
+            assertFalse(plan.reachesMarket(far,CityPoint(w*.75f,h*.5f)))
+            assertTrue(plan.reachesMarket(plan.market(overview)))
+            assertEquals(1f,plan.gesture(near,fountain.x,fountain.y,0f,0f,.2f).scale,.001f)
+        }
+    }
+
     @Test fun fourStallsRemainDistinctAndVisibleAfterPanning() {
         for ((w,h) in screens) {
             val plan=CapitalPlan(w.toFloat(),h.toFloat())

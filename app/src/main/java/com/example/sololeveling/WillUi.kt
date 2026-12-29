@@ -54,6 +54,8 @@ private val iceFlame=Color(0xFF8EE8FF)
     val now by produceState(System.currentTimeMillis()){
         while(true){delay(1000);value=System.currentTimeMillis()}
     }
+    Box(Modifier.fillMaxSize()){
+        InteriorArt(R.drawable.will_altar)
     Column(Modifier.fillMaxSize().padding(horizontal=12.dp)){
         LifeTitle("Сила волі",back)
         Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){
@@ -63,14 +65,10 @@ private val iceFlame=Color(0xFF8EE8FF)
         }
         key(tab){
             ReadingPanes(.4f,first={
-                Box(Modifier.fillMaxWidth().aspectRatio(2.12f).clip(RoundedCornerShape(18.dp))){
-                    Image(painterResource(R.drawable.will_altar),null,Modifier.matchParentSize(),alignment=Alignment.TopCenter,contentScale=ContentScale.Crop)
-                    Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.45f to Color.Transparent,1f to Color(0xFF0E0820))))
-                    Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(14.dp),verticalAlignment=Alignment.CenterVertically){
-                        Glow("Есенція волі",18,iceFlame)
-                        Spacer(Modifier.weight(1f))
-                        Glow(w.balance.toString(),25,Color.White)
-                    }
+                Row(Modifier.fillMaxWidth().folio().padding(12.dp),verticalAlignment=Alignment.CenterVertically){
+                    Glow("Есенція волі",18,iceFlame)
+                    Spacer(Modifier.weight(1f))
+                    Glow(w.balance.toString(),25,Color.White)
                 }
                 if(w.net<0)LifeCaption("Після скасування завдань наступні ${-w.net} од. покриють уже витрачену есенцію.",Gold)
             }) {
@@ -133,6 +131,7 @@ private val iceFlame=Color(0xFF8EE8FF)
             }
         }
     }
+    }
 }
 @Composable private fun SourceLine(title:String,n:Int){
     Row(Modifier.fillMaxWidth().padding(vertical=6.dp)){
@@ -168,10 +167,17 @@ private val iceFlame=Color(0xFF8EE8FF)
 }
 @Composable internal fun LandPanel(g:Game,land:SecretLand){
     val last=g.will.lands[land]
+    var enter by rememberSaveable(land){mutableStateOf(false)}
+    Marker(land.title+"   ›"){ enter=true }
+    if(!enter)return
+    androidx.compose.ui.window.Dialog(onDismissRequest={enter=false},
+        properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)){
+        Box(Modifier.fillMaxSize()){
+            InteriorArt(if(land==SecretLand.LAKE)R.drawable.arena_grove else R.drawable.arena_vault)
+            SceneTitle(land.region.shortName,{enter=false})
+            Column(Modifier.align(Alignment.CenterEnd).fillMaxWidth(.48f).padding(top=50.dp,end=14.dp,bottom=10.dp)
+                .verticalScroll(rememberScrollState())){
     Panel{
-        Image(painterResource(if(land==SecretLand.LAKE)R.drawable.arena_grove else R.drawable.arena_vault),null,
-            Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(12.dp)),contentScale=ContentScale.Crop)
-        Spacer(Modifier.height(7.dp))
         Glow(land.title,16,Gold)
         LifeCaption(land.region.title,iceFlame)
         if(last!=null)LifeCaption(land.story)
@@ -181,6 +187,9 @@ private val iceFlame=Color(0xFF8EE8FF)
             last==null->Spend(g,"Дослідити",land.cost,"${land.title} назавжди відкриється в локації «${land.region.shortName}»."){g.scoutLand(land)}
             last<g.epoch->LifeButton("Зібрати",Modifier.fillMaxWidth()){g.gatherLand(land)}
             else->LifeCaption("Зібрано · нові матеріали завтра")
+        }
+    }
+            }
         }
     }
 }

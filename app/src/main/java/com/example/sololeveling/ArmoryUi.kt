@@ -50,7 +50,6 @@ internal fun ArmoryHall(g:Game) {
                 if(kotlin.math.abs(dx)>48.dp.toPx())step(if(dx<0)1 else -1)
             }) { change,move->change.consume();dx+=move }
         }) {
-            Image(painterResource(R.drawable.armory_hall),null,Modifier.matchParentSize(),contentScale=ContentScale.FillBounds)
             Canvas(Modifier.matchParentSize().semantics{contentDescription=selected.title}) {
                 drawIntoCanvas { art.draw(it.nativeCanvas,selected.role,ArenaMotion.READY,size.width*.50f,
                     size.height*.831f,size.height*.733f,if(pieces.isEmpty()).33f else 1f,0f) }
