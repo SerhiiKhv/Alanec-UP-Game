@@ -176,7 +176,7 @@ private fun CityPin(site:TownSite,at:CityPoint,plan:CapitalPlan,ripe:Boolean,rea
 }
 
 @Composable
-internal fun Capital(g:Game,open:(String)->Unit){
+internal fun Capital(g:Game,open:(String)->Unit,header:@Composable ()->Unit){
     val now=LocalWorldTime.current
     val air=climate(now)
     val world=g.battleWorld
@@ -254,6 +254,7 @@ internal fun Capital(g:Game,open:(String)->Unit){
                 }
             }
         }
+        if(!market && !transitioning)header()
         if(market){
             FightButton("‹ Столиця",modifier=Modifier.align(Alignment.TopStart).padding(8.dp),tone=ink){close()}
             if(air.cycle.event==Omen.CARAVAN)FightButton("Караван",!transitioning,

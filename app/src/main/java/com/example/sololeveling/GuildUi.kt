@@ -52,7 +52,7 @@ internal fun GuildHall(g:Game,back:()->Unit) {
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(9.dp)){
                         row.forEachIndexed { i,c->
                             val ready=guild.due(c)>0
-                            val ink=Color(0xFF45261F)
+                            val ink=Color(0xFFFFF4DB)
                             val paper=RoundedCornerShape(2.dp,9.dp,2.dp,6.dp)
                             Column(Modifier.weight(1f).rotate(if(i==1)1.4f else -1.2f)
                                 .clip(paper).background(Brush.verticalGradient(listOf(Color(0xFFD89F63),parchment,Color(0xFFE7B773))))
@@ -68,6 +68,8 @@ internal fun GuildHall(g:Game,back:()->Unit) {
                                         drawCircle(Color(0xffffa570),r*.7f,style=androidx.compose.ui.graphics.drawscope.Stroke(.7.dp.toPx()))
                                     }
                                 }
+                                Column(Modifier.fillMaxWidth().background(Color(0xFF301C24),RoundedCornerShape(5.dp))
+                                    .padding(horizontal=3.dp,vertical=2.dp),horizontalAlignment=Alignment.CenterHorizontally){
                                 Text(c.title,color=ink,fontSize=13.sp,lineHeight=15.sp,minLines=2,
                                     textAlign=androidx.compose.ui.text.style.TextAlign.Center,fontWeight=FontWeight.Bold)
                                 Text(when{
@@ -75,7 +77,8 @@ internal fun GuildHall(g:Game,back:()->Unit) {
                                     !c.unlocked(g.rank,guild.rep)->"Закрито"
                                     guild.count(c)>=c.goal->"Виконано"
                                     else->"${guild.count(c)} / ${c.goal}"
-                                },fontSize=12.sp,color=if(ready)Color(0xFF125638) else ink,fontWeight=FontWeight.Bold)
+                                },fontSize=12.sp,lineHeight=15.sp,color=if(ready)mint else Gold,fontWeight=FontWeight.Bold)
+                                }
                             }
                         }
                         repeat(3-row.size){Spacer(Modifier.weight(1f))}

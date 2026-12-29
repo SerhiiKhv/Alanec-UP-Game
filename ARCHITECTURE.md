@@ -9,6 +9,7 @@
 | Задача | Де читати й змінювати | З чого почати перевірку |
 |---|---|---|
 | Горизонтальний режим, бічна навігація, панорами | AndroidManifest.xml, MainActivity, RealmUi, CapitalMap, CapitalPlan, IllustratedMap | WideWorldTest, CapitalPlanTest |
+| Профіль, звіт, налаштування | HeroUi, FeaturesUi, SettingsUi, RealmUi | HeroFrameTest, ProgressionTest |
 | Навігація, щоденні та тижневі завдання | MainActivity, Game, QuestAlternatives, QuestIcons, ExerciseGroups | ExercisePickerTest, QuestGearUpdateTest |
 | Рівень, іспити, реальний і бойовий XP | RealLifeProgress, CombatProgress, Extras, Game | ProgressionTest |
 | Підходи, програми, дні відпочинку | TrainingUi, ProgramsUi, Life, WorkoutPlan, WorkoutCodec | LifeTest, WorkoutPlanTest |
@@ -23,7 +24,7 @@
 | Арена та ефекти | BattleArenaView, ArenaEffects, ArenaHudLayout, CinemaUi, CinemaStage, CinemaArt, ArenaMesh, BattlePresentation | VisualCombatTest, ArenaCommandTest, tools/CinemaSmoke.java, tools/check.py |
 | Навички, ремесло, пробудження | SkillTree, BattleSkills, SkillIcons, Mastery, MasteryUi, Loot, Locations | MasteryTest, LocationTest |
 | Хроніки героя, діалоги, Перший міст і журнал | TwoShores, Chronicle, StoryArt, ChronicleUi, CapitalUi, DistrictUi, Game, BattleStorage | ChronicleTest, StoryTestModeTest |
-| Столиця, магазини, бібліотека, Колізей | InteriorUi, GuildUi, CapitalUi, CapitalMap, CapitalPlan, DistrictUi, District, DistrictCodec, Bestiary, MarketUi, MarketStock | CapitalPlanTest, WideWorldTest, DistrictTest |
+| Столиця, магазини, бібліотека, Колізей | InteriorUi, GuildUi, CapitalUi, CapitalMap, CapitalPlan, DistrictUi, District, DistrictCodec, Bestiary, MarketUi, ShopLayout, MarketStock | CapitalPlanTest, WideWorldTest, DistrictTest |
 | Маєток, супутники, далекі землі | EstateUi, Expeditions, HomeTier, FrontierUi | EstateTest, HomeTierTest |
 | Гільдія, загрози та патрулі | Guild, GuildUi, Game | GuildTest |
 | Експорт та відновлення | BackupUi, ProgressFiles, ProgressArchive, Game, LifeCodec, BattleStorage | ArmoryTest, ProgressionTest |

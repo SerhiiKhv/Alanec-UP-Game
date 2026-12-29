@@ -123,7 +123,7 @@ internal fun familyMatrix(family: Int): FloatArray? {
 }
 
 @Composable
-internal fun GearArt(item: Item, modifier: Modifier = Modifier, opacity: Float = 1f) {
+internal fun GearArt(item: Item, modifier: Modifier = Modifier, opacity: Float = 1f, onCounter:Boolean=false) {
     val tier = item.tier
     val accent = familyArtColors.getOrElse((item.family-1).coerceAtLeast(0)) { familyArtColors[0] }
     val rarity = tierColors[tier]
@@ -136,6 +136,11 @@ internal fun GearArt(item: Item, modifier: Modifier = Modifier, opacity: Float =
             tier>=2 && item.family>=2 && item.slot !in 5..6 -> familyMatrix(item.family)?.let { ColorFilter.colorMatrix(ColorMatrix(it)) }
             else -> null
         }
+    }
+    if(onCounter){
+        Image(painterResource(art),contentDescription=item.name,modifier=modifier.alpha(opacity),
+            colorFilter=artFilter,contentScale=ContentScale.Fit,alignment=Alignment.BottomCenter)
+        return
     }
     Box(modifier.alpha(opacity), contentAlignment = Alignment.Center) {
         if(tier>0) {

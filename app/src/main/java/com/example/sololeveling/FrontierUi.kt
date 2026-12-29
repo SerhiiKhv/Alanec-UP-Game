@@ -19,8 +19,7 @@ import androidx.compose.ui.unit.*
 
 @Composable
 internal fun FrontierMap(e:Estate,level:Int,back:()->Unit,open:(Trail)->Unit) {
-    Column(Modifier.fillMaxSize().background(Color(0xFF100B1D))){
-        AtlasHeader("Далекі землі",level)
+    Box(Modifier.fillMaxSize().background(Color(0xFF100B1D))){
         IllustratedMap(panorama=true,painting={size->
             Image(painterResource(R.drawable.wide_atlas1),null,size,contentScale=ContentScale.FillBounds)
         }){
@@ -38,6 +37,7 @@ internal fun FrontierMap(e:Estate,level:Int,back:()->Unit,open:(Trail)->Unit) {
             destination(Trail.ICE,.175f,.517f)
             destination(Trail.FIRE,.849f,.534f)
         }
+        AtlasHeader("Далекі землі",level)
     }
 }
 

@@ -19,6 +19,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -229,48 +230,40 @@ fun TimerDialog(title: String, initial: Int, onClose: () -> Unit) {
 // ---------------------------------------------------------------- weekly report
 
 @Composable
-fun ReportBlock(title: String, r: WeekReport) {
-    Panel {
-        Glow(title, 14)
-        Spacer(Modifier.height(6.dp))
-        Text("XP розвитку: ${r.xp}   •   Золото: ${r.gold}", color = Color.White, fontSize = 14.sp)
-        Text("Квестів виконано: ${r.quests}", color = Color.White, fontSize = 14.sp)
-        Text("Ідеальних днів: ${r.perfect} з 7", color = Color.White, fontSize = 14.sp)
-        Text(
-            if (r.bossWon) "Бос тижня: переможено" else "Бос тижня: виконано ${r.bossTasks} із 3 завдань",
-            color = if (r.bossWon) Gold else Color.White,
-            fontSize = 14.sp
-        )
-        Text("Серія: ${r.streak} дн.   •   Рівень: ${r.level}", color = Color.White, fontSize = 14.sp)
-        Spacer(Modifier.height(4.dp))
-        Text(
-            when {
-                r.perfect >= 7 -> "Ідеальний тиждень! Так тримати."
-                r.perfect >= 5 -> "Дуже добре: майже без пропусків."
-                r.perfect >= 3 -> "Непогано, але можна краще."
-                else -> "Тиждень вийшов слабким: наступного буде краще."
-            },
-            color = NeonSoft,
-            fontSize = 13.sp
-        )
-    }
-}
-
-@Composable
 fun ReportDialog(g: Game, onClose: () -> Unit) {
-    val last = g.lastReport
-    AlertDialog(
-        onDismissRequest = onClose,
-        containerColor = Bg2,
-        title = { Glow("ТИЖНЕВИЙ ЗВІТ", 20) },
-        text = {
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (last != null) ReportBlock("МИНУЛИЙ ТИЖДЕНЬ", last)
-                ReportBlock("ЦЕЙ ТИЖДЕНЬ (ще триває)", g.currentWeek())
+    val last=g.lastReport
+    val current=g.currentWeek()
+    LandscapeDialog("Тижневий звіт",onClose,610.dp){
+        Column(Modifier.fillMaxSize().padding(horizontal=4.dp)){
+            @Composable fun line(name:String,icon:Int?,previous:String?,value:String){
+                Row(Modifier.fillMaxWidth().heightIn(min=33.dp).padding(vertical=3.dp),
+                    verticalAlignment=Alignment.CenterVertically){
+                    if(icon!=null)Pic(icon,21) else Spacer(Modifier.width(21.dp))
+                    Text(name,Modifier.weight(1.4f).padding(start=6.dp),fontSize=14.sp,
+                        lineHeight=17.sp,color=if(icon==null)Gold else Color.White)
+                    if(previous!=null)Text(previous,Modifier.weight(1f),color=NeonSoft,
+                        textAlign=androidx.compose.ui.text.style.TextAlign.Center,fontSize=14.sp,lineHeight=17.sp)
+                    Text(value,Modifier.weight(1f),fontSize=14.sp,lineHeight=17.sp,fontWeight=FontWeight.Bold,
+                        textAlign=androidx.compose.ui.text.style.TextAlign.Center,color=Gold)
+                }
             }
-        },
-        confirmButton = { TextButton(onClick = onClose) { Text("Закрити", color = Gold) } }
-    )
+            line("Показник",null,if(last!=null)"Минулий тиждень" else null,"Цей тиждень")
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
+                @Composable fun metric(label:String,icon:Int,get:(WeekReport)->String){
+                    androidx.compose.material3.HorizontalDivider(color=NeonSoft.copy(.16f))
+                    line(label,icon,last?.let(get),get(current))
+                }
+                metric("XP розвитку",R.drawable.ic_xp){it.xp.toString()}
+                metric("Золото",R.drawable.ic_gold){it.gold.toString()}
+                metric("Квести",R.drawable.nav_quests){it.quests.toString()}
+                metric("Ідеальні дні",R.drawable.ach_perfect_day){"${it.perfect} / 7"}
+                metric("Бос тижня",R.drawable.nav_boss){if(it.bossWon)"Перемога" else "${it.bossTasks} / 3"}
+                metric("Серія днів",R.drawable.ic_streak){it.streak.toString()}
+                metric("Рівень",R.drawable.ic_upgrade){it.level.toString()}
+                if(last==null)Text("Порівняння з’явиться після першого повного тижня.",color=Dim,fontSize=12.sp)
+            }
+        }
+    }
 }
 
 // ---------------------------------------------------------------- rank exam

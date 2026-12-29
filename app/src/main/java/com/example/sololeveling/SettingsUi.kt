@@ -8,6 +8,12 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.key
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -115,105 +121,111 @@ fun SettingsDialog(g: Game, onClose: () -> Unit) {
         }
     }
 
-    AlertDialog(
-        onDismissRequest = onClose,
-        containerColor = Bg2,
-        title = { Glow("НАЛАШТУВАННЯ", 20) },
-        text = {
-            Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                OutlinedTextField(
-                    value = nameText,
-                    onValueChange = { nameText = it.take(20) },
-                    label = { Text("Ім'я гравця") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Button(
-                    onClick = {
-                        g.setName(nameText)
-                        status = "Ім'я збережено"
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Neon)
-                ) { Text("Зберегти ім'я") }
-
-                Spacer(Modifier.height(4.dp))
-                Button(
-                    onClick = { showCustom = true },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6931A9), contentColor = Color.White)
-                ) { Text("Мої квести") }
-
-                Spacer(Modifier.height(4.dp))
-                Glow("СКЛАДНІСТЬ", 14)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Chip("Легкий", g.difficulty == 0) { g.changeDifficulty(0) }
-                    Chip("Звичайний", g.difficulty == 1) { g.changeDifficulty(1) }
-                    Chip("Важкий", g.difficulty == 2) { g.changeDifficulty(2) }
-                }
-                Text(
-                    when (g.difficulty) {
-                        0 -> "Легкий: обсяг квестів ×0,75, XP і золото ×0,8. Рівні зростають повільніше."
-                        2 -> "Важкий: обсяг квестів ×1,3, XP і золото ×1,2. Рівні зростають швидше."
-                        else -> "Звичайний: обсяг і нагороди такі, як у таблицях."
-                    },
-                    color = Dim,
-                    fontSize = 12.sp
-                )
-                Text("Зміна діє одразу, якщо сьогодні ще нічого не виконано, інакше з наступного дня.", color = Dim, fontSize = 11.sp)
-
-                Spacer(Modifier.height(4.dp))
-                Glow("ВПРАВИ", 14)
-                Button(
-                    onClick = { showExercises = true },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Neon)
-                ) { Text("Обрати вправи  ·  ${allEx.keys.count { it !in g.disabled }}/${allEx.size}", color = Color(0xFF170522)) }
-
-                Spacer(Modifier.height(4.dp))
-                Glow("НАГАДУВАННЯ", 14)
-                TimeRow("Ранкове: квести дня", g.remMOn, g.remMMin,
-                    { v -> remind { g.remMOn = v } }, { m -> remind { g.remMMin = m } })
-                TimeRow("Вечірнє: серія під загрозою", g.remEOn, g.remEMin,
-                    { v -> remind { g.remEOn = v } }, { m -> remind { g.remEMin = m } })
-                SwitchRow("Новий бос у понеділок (у ранковий час)", g.remBossOn) { v -> remind { g.remBossOn = v } }
-                SwitchRow("Тижневий звіт у неділю (у вечірній час)", g.remWOn) { v -> remind { g.remWOn = v } }
-                Text(
-                    "Якщо сповіщення не приходять, дозвольте їх у налаштуваннях телефона для цього застосунку.",
-                    color = Dim,
-                    fontSize = 11.sp
-                )
-
-                Spacer(Modifier.height(4.dp))
-                Glow("ПРОГРЕС", 14)
-                SmallBtn("Локальні копії",Modifier.fillMaxWidth()){history=true}
-                Button(
-                    onClick = { exportLauncher.launch("alanec_life_up_progress.txt") },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Neon)
-                ) { Text("Зберегти прогрес у файл") }
-                Button(
-                    onClick = { importLauncher.launch(arrayOf("*/*")) },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Neon)
-                ) { Text("Завантажити прогрес із файлу") }
-                Text(
-                    "Файл можна зберегти на телефоні чи на Google Диску й завантажити після перевстановлення застосунку. Фото журналу тіла у файл не входять.",
-                    color = Dim,
-                    fontSize = 12.sp
-                )
-                if (status.isNotEmpty()) {
-                    Text(status, color = Gold, fontSize = 13.sp)
+    var tab by rememberSaveable {mutableStateOf(0)}
+    val sections=listOf("Профіль" to R.drawable.nav_hero,"Квести" to R.drawable.nav_quests,
+        "Складність" to R.drawable.stat_str,"Нагадування" to R.drawable.ic_quest_timer,
+        "Копії даних" to R.drawable.ic_bag)
+    LandscapeDialog("Налаштування",onClose) {
+        Row(Modifier.fillMaxSize(),horizontalArrangement=Arrangement.spacedBy(12.dp)){
+            Column(Modifier.fillMaxWidth(.30f).verticalScroll(rememberScrollState()),
+                verticalArrangement=Arrangement.spacedBy(5.dp)){
+                sections.forEachIndexed{ i,section->
+                    Row(Modifier.fillMaxWidth().folio(i==tab)
+                        .selectable(i==tab,role=Role.Tab){tab=i;status=""}
+                        .heightIn(min=46.dp).padding(7.dp),verticalAlignment=Alignment.CenterVertically){
+                        Pic(section.second,24)
+                        Text(section.first,Modifier.weight(1f).padding(start=7.dp),color=if(i==tab)Gold else Color.White,
+                            fontSize=14.sp,lineHeight=17.sp,fontWeight=FontWeight.Bold)
+                    }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onClose) { Text("Закрити", color = Gold) }
+            key(tab){
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(5.dp),
+                    verticalArrangement=Arrangement.spacedBy(8.dp)){
+                    if(status.isNotEmpty())Text(status,color=Gold,fontSize=13.sp)
+                    when(tab){
+                        0->{
+                            OutlinedTextField(
+                                value = nameText,
+                                onValueChange = { nameText = it.take(20) },
+                                label = { Text("Ім'я гравця") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Button(
+                                onClick = {
+                                    g.setName(nameText)
+                                    status = "Ім'я збережено"
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6931A9),contentColor=Color.White)
+                            ) { Text("Зберегти ім'я") }
+                        }
+                        1->{
+                            Button(
+                                onClick = { showCustom = true },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6931A9), contentColor = Color.White)
+                            ) { Text("Мої квести") }
+                            Button(
+                                onClick = { showExercises = true },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6931A9),contentColor=Color.White)
+                            ) { Text("Обрати вправи  ·  ${allEx.keys.count { it !in g.disabled }}/${allEx.size}", color = Color.White) }
+                        }
+                        2->{
+                            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Chip("Легкий", g.difficulty == 0) { g.changeDifficulty(0) }
+                                Chip("Звичайний", g.difficulty == 1) { g.changeDifficulty(1) }
+                                Chip("Важкий", g.difficulty == 2) { g.changeDifficulty(2) }
+                            }
+                            Text(
+                                when (g.difficulty) {
+                                    0 -> "Обсяг квестів ×0,75, XP і золото ×0,8. Рівні зростають повільніше."
+                                    2 -> "Обсяг квестів ×1,3, XP і золото ×1,2. Рівні зростають швидше."
+                                    else -> "Базовий обсяг квестів і нагород."
+                                },
+                                color = Dim,
+                                fontSize = 12.sp
+                            )
+                            Text("Зміна діє одразу, якщо сьогодні ще нічого не виконано, інакше з наступного дня.", color = Dim, fontSize = 11.sp)
+                        }
+                        3->{
+                            TimeRow("Ранкові квести", g.remMOn, g.remMMin,
+                                { v -> remind { g.remMOn = v } }, { m -> remind { g.remMMin = m } })
+                            TimeRow("Вечірнє нагадування про серію", g.remEOn, g.remEMin,
+                                { v -> remind { g.remEOn = v } }, { m -> remind { g.remEMin = m } })
+                            SwitchRow("Новий бос у понеділок (у ранковий час)", g.remBossOn) { v -> remind { g.remBossOn = v } }
+                            SwitchRow("Тижневий звіт у неділю (у вечірній час)", g.remWOn) { v -> remind { g.remWOn = v } }
+                            Text(
+                                "Якщо сповіщення не приходять, дозвольте їх у налаштуваннях телефона для цього застосунку.",
+                                color = Dim,
+                                fontSize = 11.sp
+                            )
+                        }
+                        4->{
+                            SmallBtn("Локальні копії",Modifier.fillMaxWidth()){history=true}
+                            Button(
+                                onClick = { exportLauncher.launch("alanec_life_up_progress.txt") },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6931A9),contentColor=Color.White)
+                            ) { Text("Зберегти прогрес у файл") }
+                            Button(
+                                onClick = { importLauncher.launch(arrayOf("*/*")) },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6931A9),contentColor=Color.White)
+                            ) { Text("Завантажити прогрес із файлу") }
+                            Text(
+                                "Файл можна зберегти на телефоні чи на Google Диску й завантажити після перевстановлення застосунку. Фото журналу тіла у файл не входять.",
+                                color = Dim,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
+            }
         }
-    )
+    }
 
     if (showCustom) CustomDialog(g) { showCustom = false }
     if (showExercises) ExercisesDialog(g) { showExercises = false }

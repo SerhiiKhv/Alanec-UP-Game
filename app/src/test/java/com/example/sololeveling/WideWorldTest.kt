@@ -68,4 +68,20 @@ class WideWorldTest {
             assertTrue(f.bottom(.335f)>=94f && f.bottom(.96f)<=f.height)
         }
     }
+
+    @Test fun shelfFollowsThePaintedCounterAndLeavesSpaceForPriceTags() {
+        // Distances from the lower edge of each original shop painting.
+        val apron=listOf(130,133,141,138)
+        for((w,h) in screens+listOf(765 to 394,1148 to 591,960 to 540,560 to 270)){
+            for(vendor in apron.indices){
+                val shelf=ShopLayout(w.toFloat(),h.toFloat(),vendor)
+                val scale=maxOf(w/1254f,h/623f)
+                val expected=h-apron[vendor]*scale
+                assertEquals(expected,shelf.top+shelf.icon,scale*1.1f)
+                assertTrue(shelf.top>=90f)
+                assertTrue(shelf.icon in 36f..82f)
+                assertTrue(shelf.contact+shelf.labelGap+33f<=h)
+            }
+        }
+    }
 }

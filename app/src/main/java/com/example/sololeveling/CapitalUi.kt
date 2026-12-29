@@ -87,14 +87,16 @@ internal fun CityScreen(g:Game, cityPage:MutableState<String>) {
         }
         return
     }
-    Column(Modifier.fillMaxSize().background(dusk)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=4.dp),
-            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-            Box(Modifier.weight(1f).heightIn(min=45.dp),contentAlignment=Alignment.CenterStart){Glow("Столиця",20)}
-            Wallet(g)
-            FightButton("Місця",tone=plum){listOpen=true}
+    mapState.SaveableStateProvider("capital"){
+        Capital(g,{page=it}){
+            Row(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=3.dp),
+                verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)){
+                MapHeading("Столиця")
+                Spacer(Modifier.weight(1f))
+                Box(Modifier.widthIn(max=136.dp).background(dusk.copy(.72f),RoundedCornerShape(9.dp)).padding(6.dp)){Wallet(g)}
+                FightButton("Місця",tone=plum){listOpen=true}
+            }
         }
-        mapState.SaveableStateProvider("capital"){ Capital(g){page=it} }
     }
 }
 

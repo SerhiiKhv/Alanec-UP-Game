@@ -23,13 +23,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-internal fun SkillTree(graph:AtlasGraph,selected:String,modifier:Modifier,choose:(String)->Unit) {
+internal fun SkillTree(graph:AtlasGraph,selected:String,modifier:Modifier,form:String?,awaken:()->Unit,choose:(String)->Unit) {
     val initial=graph.groups.maxByOrNull { g -> g.nodes.sumOf { it.level } }?.branch?.name.orEmpty()
     var branch by rememberSaveable { mutableStateOf(initial) }
     val group=graph.groups.find{it.branch.name==branch} ?: graph.groups.firstOrNull() ?: return
     Row(modifier,horizontalArrangement=Arrangement.spacedBy(12.dp,Alignment.CenterHorizontally)) {
         Column(Modifier.fillMaxWidth(.29f).verticalScroll(rememberScrollState()),
             verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth().folio().clickable(role=Role.Button,onClick=awaken)
+                .heightIn(min=52.dp).padding(6.dp),verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                Pic(R.drawable.skill_awakening,31)
+                Column(Modifier.weight(1f)){
+                    Text("Пробудження",color=Gold,fontSize=13.sp,lineHeight=15.sp,fontWeight=FontWeight.Bold)
+                    Text(form?:"Обрати шлях ›",color=NeonSoft,fontSize=11.sp,lineHeight=13.sp)
+                }
+            }
             graph.groups.forEach{ option->
                 val open=option.branch==group.branch
                 val tone=Color(option.color)

@@ -21,6 +21,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import java.time.DayOfWeek
@@ -128,16 +131,20 @@ internal fun ShopTab(g:Game,vendor:Int,back:()->Unit,workshop:()->Unit) {
         return
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val shelf=(maxHeight*.315f).coerceIn(78.dp,137.dp)
+        val layout=ShopLayout(maxWidth.value,maxHeight.value,if(caravan)3 else vendor)
+        val shelf=maxHeight-layout.top.dp
         val w=maxWidth
         val h=maxHeight
-        InteriorArt(m?.art ?: R.drawable.market_vendor_3)
+        Image(painterResource(m?.art ?: R.drawable.plaza_room_7),null,Modifier.matchParentSize(),
+            contentScale=ContentScale.Crop,alignment=Alignment.BottomCenter)
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(
+            0f to shopInk.copy(.56f),.23f to Color.Transparent,.82f to Color.Transparent,1f to shopInk.copy(.65f))))
         SceneTitle(m?.person ?: "Караван",back) {
             Box(Modifier.widthIn(max=128.dp).folio().padding(6.dp)){Wallet(g)}
             Marker("Майстерня",null,workshop)
         }
         if(m!=null) {
-            Box(Modifier.align(Alignment.CenterStart).offset(x=10.dp,y=(-8).dp).width(maxWidth*.275f)){
+            Box(Modifier.align(Alignment.TopStart).padding(start=10.dp,top=50.dp).width(maxWidth*.29f).heightIn(max=(h-shelf-94.dp).coerceAtLeast(40.dp))){
                 MerchantSpeech(m,stock.all {it.key in g.gear.shopBought})
             }
             Column(Modifier.align(Alignment.TopEnd).padding(top=49.dp,end=9.dp).width(maxWidth*.26f)
@@ -147,7 +154,7 @@ internal fun ShopTab(g:Game,vendor:Int,back:()->Unit,workshop:()->Unit) {
                 if(air.cycle.event==Omen.FAIR)Text("Свято · −15%",color=Gold,modifier=Modifier.folio().padding(5.dp))
             }
         }
-        Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom=shelf-1.dp,start=10.dp,end=10.dp)
+        Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom=shelf+3.dp,start=10.dp,end=10.dp)
             .horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(5.dp),
             verticalAlignment=Alignment.CenterVertically){
             if(!caravan) {
@@ -160,12 +167,12 @@ internal fun ShopTab(g:Game,vendor:Int,back:()->Unit,workshop:()->Unit) {
         }
         key(vendor,weekly,g.day) {
             Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(shelf)
-                .horizontalScroll(rememberScrollState()).padding(horizontal=12.dp),
-                horizontalArrangement=Arrangement.spacedBy(7.dp),verticalAlignment=Alignment.CenterVertically){
+                .horizontalScroll(rememberScrollState()).widthIn(min=w).padding(horizontal=12.dp),
+                horizontalArrangement=Arrangement.spacedBy(7.dp,Alignment.CenterHorizontally),verticalAlignment=Alignment.Top){
                 if(display.isEmpty())Text("На цій полиці поки порожньо",color=parchment,modifier=Modifier.folio().padding(7.dp))
                 val width=((w-24.dp)/display.size.coerceAtLeast(1)-7.dp).coerceIn(90.dp,147.dp)
                 display.forEach { o -> key(o.key){
-                    Box(Modifier.width(width).fillMaxHeight()){MarketOffer(g,o,m?.accent ?: Gold)}
+                    Box(Modifier.width(width).fillMaxHeight()){MarketOffer(g,o,m?.accent ?: Gold,layout.icon.dp,layout.labelGap.dp)}
                 }}
             }
         }
@@ -174,19 +181,21 @@ internal fun ShopTab(g:Game,vendor:Int,back:()->Unit,workshop:()->Unit) {
 }
 
 @Composable
-private fun MarketOffer(g:Game,o:Offer,accent:Color) {
+private fun MarketOffer(g:Game,o:Offer,accent:Color,icon:Dp,gap:Dp) {
     val item=o.preview
     val price=offerPrice(o,g.saleDiscount(LocalWorldTime.current))
     val sold=o.key in g.gear.shopBought
     val locked=g.level<o.minLevel
     val canBuy = !sold && !locked && g.gear.gold>=price
     var open by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().clickable(role=Role.Button,onClickLabel="Переглянути предмет"){open=true}
-        .padding(vertical=2.dp),horizontalAlignment=Alignment.CenterHorizontally){
-        Box(Modifier.weight(1f).fillMaxWidth().background(Brush.radialGradient(listOf(
-            tierColors[o.tier].copy(.42f),Color.Transparent))),contentAlignment=Alignment.Center){
-            GearArt(item,Modifier.fillMaxHeight().aspectRatio(1f),if(sold).4f else 1f)
+    Column(Modifier.fillMaxSize().clickable(role=Role.Button,onClickLabel="Переглянути предмет"){open=true},
+        horizontalAlignment=Alignment.CenterHorizontally){
+        Box(Modifier.height(icon).fillMaxWidth(),contentAlignment=Alignment.BottomCenter){
+            Box(Modifier.width(icon*.84f).height(icon*.12f).offset(y=icon*.045f)
+                .background(Color(0x990A060E),androidx.compose.foundation.shape.CircleShape))
+            GearArt(item,Modifier.size(icon),if(sold).4f else 1f,onCounter=true)
         }
+        Spacer(Modifier.height(gap))
         Column(Modifier.fillMaxWidth().background(shopInk.copy(.91f),RoundedCornerShape(8.dp))
             .border(1.dp,tierColors[o.tier],RoundedCornerShape(8.dp)).padding(2.dp),
             horizontalAlignment=Alignment.CenterHorizontally){

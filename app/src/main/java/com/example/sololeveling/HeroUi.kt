@@ -64,31 +64,34 @@ internal fun HeroScreen(g: Game, onDaily: () -> Unit) {
         HeroPage.INVENTORY -> InventoryScreen(g, home)
         HeroPage.JOURNAL -> JournalScreen(g, home)
         HeroPage.ATTRIBUTES -> HeroDetails("Вроджені характеристики", home) {
-            Text("Зростають за виконання завдань у реальному житті.", color = lilac, fontSize = 13.sp)
-            StatRow("СИЛА", g.cStr, R.drawable.stat_str)
-            StatRow("ВИТРИВАЛІСТЬ", g.cEnd, R.drawable.stat_end)
-            StatRow("ІНТЕЛЕКТ", g.cInt, R.drawable.stat_int)
-            StatRow("ДИСЦИПЛІНА", g.cDisc, R.drawable.stat_disc)
+            Text("Виконуй реальні завдання, щоб підвищувати характеристики.",color=lilac,fontSize=13.sp)
+            DetailPair({ StatRow("Сила",g.cStr,R.drawable.stat_str) },
+                { StatRow("Витривалість",g.cEnd,R.drawable.stat_end) })
+            DetailPair({ StatRow("Інтелект",g.cInt,R.drawable.stat_int) },
+                { StatRow("Дисципліна",g.cDisc,R.drawable.stat_disc) })
         }
         HeroPage.PERSONAL -> PersonalPage(g){page=HeroPage.PROGRESS}
         HeroPage.PROGRESS -> HeroDetails("Прогрес", home) {
-            LifeButton("Цілі й майстерність ›",Modifier.fillMaxWidth()){page=HeroPage.PERSONAL}
-            ProgressEntry(R.drawable.ic_xp, "Рівень ${g.level}", "${g.xpInLevel} / ${g.xpNeed} XP")
-            Bar(g.xpInLevel.toFloat() / g.xpNeed)
-            val nextRank = g.nextRankLevel
-            val rankGoal = when {
-                g.examAvailable -> "Іспит на ранг ${g.examTarget}"
-                nextRank != null -> "Ще ${nextRank - g.level} рів. до наступного"
-                else -> "Найвищий ранг"
-            }
-            ProgressEntry(rankIcon(g.rank), "Ранг ${g.rank}", rankGoal)
-            ProgressEntry(R.drawable.ic_streak, "Серія днів", "${g.streak}  ·  Рекорд ${g.bestStreak}")
-            ProgressEntry(R.drawable.ach_perfect_day, "Ідеальні дні", g.perfectDays.toString())
-            ProgressEntry(R.drawable.nav_quests, "Виконано квестів", g.questsDone.toString())
-            ProgressEntry(R.drawable.ach_boss_hunter, "Реальні випробування", g.bossWins.toString())
-            ProgressEntry(R.drawable.nav_boss, "Бойовий рівень ${g.combatLevel}", "${g.combatXp} бойового XP")
-            Spacer(Modifier.height(16.dp))
-            Wallet(g)
+            val next=g.nextRankLevel
+            DetailPair({
+                Glow("Розвиток",16)
+                ProgressEntry(R.drawable.ic_xp,"Рівень ${g.level}","${g.xpInLevel} / ${g.xpNeed} XP")
+                Bar(g.xpInLevel.toFloat()/g.xpNeed)
+                ProgressEntry(rankIcon(g.rank),"Ранг ${g.rank}",when{
+                    g.examAvailable -> "Іспит на ранг ${g.examTarget}"
+                    next!=null -> "До наступного ще ${next-g.level} рів."
+                    else -> "Найвищий ранг"
+                })
+                ProgressEntry(R.drawable.nav_boss,"Бойовий рівень ${g.combatLevel}","${g.combatXp} бойового XP")
+                Wallet(g)
+            },{
+                Glow("Активність",16)
+                ProgressEntry(R.drawable.ic_streak,"Серія днів","${g.streak}  ·  Рекорд ${g.bestStreak}")
+                ProgressEntry(R.drawable.ach_perfect_day,"Ідеальні дні",g.perfectDays.toString())
+                ProgressEntry(R.drawable.nav_quests,"Виконано квестів",g.questsDone.toString())
+                ProgressEntry(R.drawable.ach_boss_hunter,"Реальні випробування",g.bossWins.toString())
+                LifeButton("Цілі й майстерність ›",Modifier.fillMaxWidth()){page=HeroPage.PERSONAL}
+            })
         }
     }
     if (settings) SettingsDialog(g) { settings = false }
@@ -97,21 +100,40 @@ internal fun HeroScreen(g: Game, onDaily: () -> Unit) {
 
 @Composable
 private fun HeroDetails(title: String, back: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp)) {
-        TextButton(onClick = back) { Text("‹  Герой", color = Gold, fontSize = 16.sp) }
-        Glow(title, 22)
-        Spacer(Modifier.height(14.dp))
-        Panel(content)
+    Column(Modifier.fillMaxSize().padding(horizontal=10.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+        Row(Modifier.widthIn(max=720.dp).fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+            TextButton(onClick=back){Text("‹ Герой",color=Gold)}
+            Glow(title,18)
+        }
+        Column(Modifier.widthIn(max=720.dp).fillMaxWidth().weight(1f)
+            .verticalScroll(rememberScrollState()).padding(bottom=10.dp),
+            verticalArrangement=Arrangement.spacedBy(9.dp),content=content)
+    }
+}
+
+@Composable
+private fun DetailPair(first:@Composable ColumnScope.()->Unit,second:@Composable ColumnScope.()->Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()){
+        if(maxWidth.value/LocalDensity.current.fontScale>=458f){
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(9.dp)){
+                Column(Modifier.weight(1f).folio().padding(12.dp),content=first)
+                Column(Modifier.weight(1f).folio().padding(12.dp),content=second)
+            }
+        } else Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Panel(first)
+            Panel(second)
+        }
     }
 }
 
 @Composable
 private fun ProgressEntry(icon: Int, label: String, value: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-        Pic(icon, 30)
-        Text(label, Modifier.weight(1f).padding(horizontal = 8.dp), color = lilac, fontSize = 14.sp)
-        Text(value, Modifier.weight(.9f), color = Color.White, fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End)
+    Row(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
+        Pic(icon,28)
+        Column(Modifier.weight(1f).padding(start=9.dp)){
+            Text(label,color=lilac,fontSize=13.sp,lineHeight=16.sp)
+            Text(value,color=Color.White,fontSize=15.sp,lineHeight=18.sp,fontWeight=FontWeight.SemiBold)
+        }
     }
 }
 
@@ -144,32 +166,46 @@ private fun HeroHome(
                 .width(maxWidth-pane-actions+34.dp).fillMaxHeight().padding(top=maxHeight*.055f,bottom=maxHeight*.125f)) {
                 HeroFigure(look,world.artisan.form)
             }
-            Column(Modifier.align(Alignment.CenterStart).width(pane).padding(7.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                Column(Modifier.fillMaxWidth().folio(true)) {
-                    HeroIdentity(g,look,true,onSettings)
-                    HeroStats(g,onDaily,true){open(HeroPage.PROGRESS)}
-                    if(title!=null)Text(title,Modifier.padding(horizontal=11.dp,vertical=4.dp),color=gilded,fontSize=13.sp)
-                }
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-                    HeroLink("Звіт",R.drawable.ic_streak,Modifier.weight(1f).folio(),onReport)
-                    HeroLink("Журнал тіла",R.drawable.eng_writing,Modifier.weight(1.4f).folio()){open(HeroPage.JOURNAL)}
-                }
+            Column(Modifier.align(Alignment.TopStart).width(pane).padding(7.dp)
+                .verticalScroll(rememberScrollState()).folio(true)){
+                HeroIdentity(g,look,true,null)
+                HeroStats(g,onDaily,true,false){open(HeroPage.PROGRESS)}
+                if(title!=null)Text(title,Modifier.padding(start=11.dp,end=11.dp,bottom=8.dp),color=gilded,fontSize=13.sp)
             }
-            Column(Modifier.align(Alignment.CenterEnd).width(actions).padding(6.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                @Composable fun entry(label:String,icon:Int,page:HeroPage) {
-                    Row(Modifier.fillMaxWidth().folio(page==HeroPage.INVENTORY).clickable(role=Role.Button){open(page)}
-                        .heightIn(min=49.dp).padding(horizontal=6.dp,vertical=5.dp),verticalAlignment=Alignment.CenterVertically) {
-                        Pic(icon,if(actions<135.dp)24 else 34)
-                        Text(label,Modifier.weight(1f).padding(start=4.dp),color=gilded,fontWeight=FontWeight.Bold,
-                            fontFamily=androidx.compose.ui.text.font.FontFamily.Serif,fontSize=if(actions<135.dp)11.sp else 14.sp,lineHeight=16.sp)
+            val remaining=g.quests().count{it.id !in g.done}
+            val cell=((maxHeight-85.dp)/6).coerceIn(44.dp,58.dp)
+            Column(Modifier.align(Alignment.TopEnd).width(actions.coerceAtLeast(136.dp)).fillMaxHeight().padding(6.dp),
+                verticalArrangement=Arrangement.spacedBy(6.dp)){
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp,Alignment.End),
+                    verticalAlignment=Alignment.CenterVertically){
+                    Row(Modifier.weight(1f).height(46.dp).folio().semantics {
+                        contentDescription="Залишилося щоденних квестів — $remaining"
+                    }.clickable(role=Role.Button,onClick=onDaily),horizontalArrangement=Arrangement.Center,
+                        verticalAlignment=Alignment.CenterVertically){
+                        Pic(R.drawable.nav_quests,25)
+                        Text(" $remaining",color=if(remaining==0)MintLife else gilded,fontWeight=FontWeight.Bold,fontSize=16.sp)
+                    }
+                    IconButton(onClick=onSettings,modifier=Modifier.size(46.dp).folio()){
+                        Image(painterResource(R.drawable.ic_settings_gear),"Налаштування",Modifier.size(28.dp))
                     }
                 }
-                entry("Показники",R.drawable.stat_str,HeroPage.ATTRIBUTES)
-                entry("Інвентар",R.drawable.ic_bag,HeroPage.INVENTORY)
-                entry("Навички",R.drawable.skill_awakening,HeroPage.SKILLS)
-                entry("Прогрес",R.drawable.ic_upgrade,HeroPage.PROGRESS)
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    verticalArrangement=Arrangement.spacedBy(5.dp)){
+                    @Composable fun entry(label:String,icon:Int,go:()->Unit) {
+                        Row(Modifier.fillMaxWidth().folio().clickable(role=Role.Button,onClick=go)
+                            .heightIn(min=cell).padding(horizontal=7.dp,vertical=3.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Pic(icon,if(actions<146.dp)24 else 30)
+                            Text(label,Modifier.weight(1f).padding(start=6.dp),color=gilded,fontWeight=FontWeight.Bold,
+                                fontFamily=androidx.compose.ui.text.font.FontFamily.Serif,fontSize=if(actions<146.dp)12.sp else 14.sp,lineHeight=16.sp)
+                        }
+                    }
+                    entry("Показники",R.drawable.stat_str){open(HeroPage.ATTRIBUTES)}
+                    entry("Інвентар",R.drawable.ic_bag){open(HeroPage.INVENTORY)}
+                    entry("Навички",R.drawable.skill_awakening){open(HeroPage.SKILLS)}
+                    entry("Прогрес",R.drawable.ic_upgrade){open(HeroPage.PROGRESS)}
+                    entry("Звіт",R.drawable.ic_streak,onReport)
+                    entry("Журнал тіла",R.drawable.eng_writing){open(HeroPage.JOURNAL)}
+                }
             }
             return@BoxWithConstraints
         }
@@ -218,7 +254,7 @@ private fun HeroHome(
 }
 
 @Composable
-private fun HeroIdentity(g: Game, look:SetLook, small:Boolean, onSettings:()->Unit) {
+private fun HeroIdentity(g: Game, look:SetLook, small:Boolean, onSettings:(()->Unit)?) {
     val tile=RoundedCornerShape(13.dp)
     Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF241341),midnight)))
         .padding(horizontal=14.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
@@ -233,14 +269,14 @@ private fun HeroIdentity(g: Game, look:SetLook, small:Boolean, onSettings:()->Un
                 fontWeight=FontWeight.Bold,color=Color.White,maxLines=2,overflow=TextOverflow.Ellipsis)
             Text(g.title,fontSize=13.sp,lineHeight=16.sp,color=NeonSoft,maxLines=2,overflow=TextOverflow.Ellipsis)
         }
-        IconButton(onClick=onSettings) {
+        if(onSettings!=null)IconButton(onClick=onSettings) {
             Image(painterResource(R.drawable.ic_settings_gear),"Налаштування",Modifier.size(30.dp))
         }
     }
 }
 
 @Composable
-private fun HeroStats(g:Game,onDaily:()->Unit,small:Boolean,onProgress:()->Unit) {
+private fun HeroStats(g:Game,onDaily:()->Unit,small:Boolean,showQuest:Boolean=true,onProgress:()->Unit) {
     val remaining=g.quests().count { it.id !in g.done }
     val xpLeft=(g.xpNeed-g.xpInLevel).coerceAtLeast(0)
     val accent=if(remaining==0)Color(0xFF96F2C3) else gilded
@@ -265,7 +301,7 @@ private fun HeroStats(g:Game,onDaily:()->Unit,small:Boolean,onProgress:()->Unit)
                 if(!g.levelCapped)Text("Ще $xpLeft XP до рівня ${g.level+1}",
                     color=Color.White,fontSize=12.sp,lineHeight=16.sp,textAlign=TextAlign.Center)
             }
-            Row(Modifier.width(side).heightIn(min=48.dp).clip(tile)
+            if(showQuest)Row(Modifier.width(side).heightIn(min=48.dp).clip(tile)
                 .semantics { contentDescription="Залишилося щоденних квестів — $remaining" }
                 .clickable(role=Role.Button,onClickLabel="Щоденні квести",onClick=onDaily),
                 horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically) {

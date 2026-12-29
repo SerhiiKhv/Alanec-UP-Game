@@ -42,13 +42,22 @@ internal fun AtlasBack(back: () -> Unit) {
 }
 
 @Composable
+internal fun MapHeading(title:String,subtitle:String?=null) {
+    val shadow=androidx.compose.ui.graphics.Shadow(Color.Black,androidx.compose.ui.geometry.Offset(0f,2f),6f)
+    Column(Modifier.background(Brush.horizontalGradient(listOf(Color(0xAD160B1F),Color.Transparent)),
+        RoundedCornerShape(9.dp)).padding(start=8.dp,end=20.dp,top=3.dp,bottom=3.dp)){
+        Text(title,color=Gold,fontFamily=androidx.compose.ui.text.font.FontFamily.Serif,
+            style=androidx.compose.ui.text.TextStyle(shadow=shadow),fontSize=19.sp,fontWeight=FontWeight.Bold)
+        if(subtitle!=null)Text(subtitle,fontSize=12.sp,lineHeight=14.sp,color=Color.White,
+            style=androidx.compose.ui.text.TextStyle(shadow=shadow),fontWeight=FontWeight.Bold)
+    }
+}
+
+@Composable
 internal fun AtlasHeader(title:String,level:Int,actions:@Composable RowScope.()->Unit={}) {
-    Row(Modifier.fillMaxWidth().heightIn(min=46.dp).padding(horizontal=12.dp,vertical=2.dp),
-        verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-        Column(Modifier.weight(1f)) {
-            Glow(title,21)
-            Text("Бойовий рівень $level",fontSize=11.sp,lineHeight=14.sp,color=portal)
-        }
+    Row(Modifier.fillMaxWidth().padding(horizontal=9.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically){
+        MapHeading(title,"Бойовий рівень $level")
+        Spacer(Modifier.weight(1f))
         actions()
     }
 }
@@ -64,8 +73,7 @@ internal fun MapFrame.MapPassage(returning:Boolean,onTap:()->Unit) {
 internal fun AtlasMap(g:Game, events:List<Rift>, open:(String)->Unit) {
     val pulse = rememberInfiniteTransition(label="Маяки").animateFloat(
         initialValue=.15f,targetValue=1f,animationSpec=infiniteRepeatable(tween(1100),RepeatMode.Reverse),label="Сяйво")
-    Column(Modifier.fillMaxSize().background(night)) {
-        AtlasHeader("Локації",g.combatLevel){WillCounter(g){open("will")}}
+    Box(Modifier.fillMaxSize().background(night)) {
         var info by remember { mutableStateOf(false) }
         val air=climate(LocalWorldTime.current)
         IllustratedMap(panorama=true,painting={ size ->
@@ -101,6 +109,7 @@ internal fun AtlasMap(g:Game, events:List<Rift>, open:(String)->Unit) {
             }
             MapPassage(false){open("far")}
         }
+        AtlasHeader("Локації",g.combatLevel){WillCounter(g){open("will")}}
     }
 }
 

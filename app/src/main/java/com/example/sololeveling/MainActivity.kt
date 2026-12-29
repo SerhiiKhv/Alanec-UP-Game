@@ -86,6 +86,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if(Build.VERSION.SDK_INT>=29) window.decorView.isForceDarkAllowed=false
         WindowCompat.setDecorFitsSystemWindows(window,false)
         immerse()
         val storage=ProgressFiles(applicationContext)
@@ -410,25 +411,8 @@ private fun DailyQuests(g: Game, scroll: ScrollState, open:(String)->Unit) {
         }
         ExamSection(g)
         }) {
-        qs.forEach { q ->
-            androidx.compose.runtime.key(q.id) {
-                QuestCard(
-                    q, q.id in g.done,
-                    "+${g.previewXp(q)} XP  •  +${g.previewGold(q)} золота"+(if(q.id in allEx)"  •  +5 волі" else ""),
-                    { g.complete(q) }, { g.undo(q) },
-                    onReplace = if (q.id in allEx && q.id !in g.done) ({ replaceId = q.id }) else null,
-                    practice = if(q.id in g.done)null else practiceLabel(g,q.id),
-                    openPractice = { open(q.id) }
-                )
-            }
+            DailyBoard(g,qs,open){replaceId=it}
         }
-        // Optional tasks have separate rewards and never enter the perfect-day counter.
-        g.customQuests().forEach { q ->
-            val xp = g.previewCustomXp(q)
-            QuestCard(q, q.id in g.done, if (xp > 0) "Додатковий · +$xp XP" else "Додатковий · Без нагороди",
-                { g.completeCustom(q) }, { g.undoCustom(q) })
-        }
-    }
     }
     val requested = replaceId?.let { id -> qs.firstOrNull { it.id == id } }
     if (requested != null) {
@@ -467,6 +451,78 @@ private fun DailyQuests(g: Game, scroll: ScrollState, open:(String)->Unit) {
             confirmButton = { TextButton(onClick = { replaceId = null }) { Text("Скасувати", color = Gold) } }
         )
     }
+}
+
+@Composable
+private fun DailyBoard(g:Game,qs:List<Quest>,open:(String)->Unit,replace:(String)->Unit){
+    var detail by rememberSaveable(g.day){mutableStateOf<String?>(null)}
+    val extra=g.customQuests()
+    @Composable fun group(title:String,tasks:List<Quest>,accent:Color,custom:Boolean=false){
+        if(tasks.isEmpty())return
+        Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(3.dp)){
+            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)){
+                Text(title,color=accent,fontSize=13.sp,lineHeight=16.sp,fontWeight=FontWeight.Bold)
+                Box(Modifier.weight(1f).height(1.dp).background(accent.copy(.32f)))
+                Text("${tasks.count{it.id in g.done}} / ${tasks.size}",color=accent,fontSize=12.sp,lineHeight=16.sp)
+            }
+            tasks.forEach { q->
+                val done=q.id in g.done
+                val practice=if(!done && !custom)practiceLabel(g,q.id) else null
+                fun toggle(){
+                    if(custom){if(done)g.undoCustom(q) else g.completeCustom(q)}
+                    else if(done)g.undo(q) else g.complete(q)
+                }
+                Row(Modifier.fillMaxWidth().folio().heightIn(min=49.dp),
+                    verticalAlignment=Alignment.CenterVertically){
+                    Row(Modifier.weight(1f).heightIn(min=48.dp)
+                        .clickable(role=Role.Button,onClickLabel="Завдання й нагороди"){detail=q.id}
+                        .padding(horizontal=6.dp,vertical=3.dp),verticalAlignment=Alignment.CenterVertically){
+                        Pic(questIcon(q),34,Modifier.alpha(if(done).55f else 1f))
+                        Text(q.title,Modifier.weight(1f).padding(horizontal=6.dp),
+                            fontSize=13.sp,lineHeight=16.sp,color=if(done)MintLife else Color.White,
+                            maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text("›",color=accent,fontSize=19.sp)
+                    }
+                    if(practice!=null)Box(Modifier.widthIn(min=52.dp,max=92.dp).heightIn(min=46.dp)
+                        .semantics{contentDescription=practice}
+                        .clickable(role=Role.Button,onClickLabel="Відкрити заняття"){open(q.id)}.padding(4.dp),
+                        contentAlignment=Alignment.Center){
+                        Text(practice.replace(" · ","\n"),color=accent,fontSize=11.sp,lineHeight=13.sp,
+                            textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+                    }
+                    val action=if(done)"Скасувати виконання" else "Позначити виконаним"
+                    Box(Modifier.size(48.dp).semantics{contentDescription=action+" · "+q.title}
+                        .clickable(role=Role.Button,onClickLabel=action){toggle()}.padding(6.dp)
+                        .background(if(done)Color(0xff154338) else Color(0xff522876),RoundedCornerShape(9.dp))
+                        .border(1.dp,if(done)MintLife else NeonSoft,RoundedCornerShape(9.dp)),contentAlignment=Alignment.Center){
+                        if(done)Pic(R.drawable.ic_undo,20)
+                        else Text("✓",fontWeight=FontWeight.Bold,color=Color.White,fontSize=20.sp)
+                    }
+                }
+                if(detail==q.id)androidx.compose.ui.window.Dialog(onDismissRequest={detail=null},
+                    properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)){
+                    Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(12.dp)
+                        .widthIn(max=510.dp).fillMaxWidth().folio().verticalScroll(rememberScrollState())){
+                        Row(Modifier.fillMaxWidth().padding(start=12.dp),verticalAlignment=Alignment.CenterVertically){
+                            Box(Modifier.weight(1f)){Glow(title,16)}
+                            TextButton(onClick={detail=null}){Text("Закрити  ×",color=Gold)}
+                        }
+                        val reward=if(custom){
+                            val xp=g.previewCustomXp(q)
+                            if(xp>0)"+$xp XP" else "Без нагороди"
+                        } else "+${g.previewXp(q)} XP · +${g.previewGold(q)} золота"+if(q.id in allEx)" · +5 волі" else ""
+                        QuestCard(q,done,reward,{detail=null;toggle()},{detail=null;toggle()},
+                            onReplace=if(!custom && q.id in allEx && !done) ({detail=null;replace(q.id)}) else null,
+                            practice=practice,openPractice={detail=null;open(q.id)})
+                    }
+                }
+            }
+        }
+    }
+    group("Тренування",qs.filter{allEx[it.id]?.physical==true},NeonSoft)
+    group("Англійська",qs.filter{allEx[it.id]?.physical==false},Color(0xff87e6ef))
+    group("Штрафна зона",qs.filter{it.id !in allEx},Gold)
+    group("Мої квести",extra,MintLife,true)
 }
 
 @Composable

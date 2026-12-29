@@ -443,9 +443,8 @@ internal fun SkillsScreen(g: Game, back: () -> Unit) {
             TextButton(onClick=back) { Text("‹  Герой",color=Gold) }
             Box(Modifier.weight(1f)) { Glow("Навички",18) }
             Text("${b.points(g.combatLevel)} SP",color=Gold,fontSize=15.sp,fontWeight=FontWeight.Bold)
-            FightButton(g.battleWorld.activeTitle?.let{"Пробудження · $it"} ?: "Пробудження",modifier=Modifier.padding(start=7.dp).widthIn(max=195.dp),tone=Color(0xff49336e),icon=R.drawable.skill_awakening){forms=true}
         }
-        SkillTree(graph,selectedSkill,Modifier.fillMaxWidth().weight(1f)) { id ->
+        SkillTree(graph,selectedSkill,Modifier.fillMaxWidth().weight(1f),g.battleWorld.activeTitle,{forms=true}) { id ->
             selectedSkill=id
             showDetails=true
         }

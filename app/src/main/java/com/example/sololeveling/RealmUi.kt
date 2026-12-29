@@ -66,3 +66,22 @@ internal fun ReadingPanes(fraction:Float=.4f,scroll:ScrollState=rememberScrollSt
         }
     }
 }
+
+/** Fixed close control, with bounded content so each section owns its scroll. */
+@Composable
+internal fun LandscapeDialog(title:String,close:()->Unit,width:Dp=748.dp,body:@Composable BoxScope.()->Unit){
+    androidx.compose.ui.window.Dialog(onDismissRequest=close,
+        properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)){
+        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).imePadding()
+            .padding(horizontal=15.dp,vertical=8.dp),contentAlignment=Alignment.Center){
+            Column(Modifier.widthIn(max=width).heightIn(max=460.dp).fillMaxSize().folio()
+                .padding(horizontal=12.dp).padding(bottom=9.dp)){
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+                    Box(Modifier.weight(1f)){Glow(title,17)}
+                    androidx.compose.material3.TextButton(onClick=close){Text("Закрити  ×",color=Gold)}
+                }
+                Box(Modifier.weight(1f).fillMaxWidth(),content=body)
+            }
+        }
+    }
+}
