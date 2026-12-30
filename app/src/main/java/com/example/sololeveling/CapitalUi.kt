@@ -12,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
@@ -47,6 +49,7 @@ internal fun CityScreen(g:Game, cityPage:MutableState<String>) {
         world.result?.let { ResultScreen(g,it) }
         return
     }
+    CompositionLocalProvider(LocalTownArt provides ImageBitmap.imageResource(R.drawable.kingdom_people)){
     Box(Modifier.fillMaxSize().sceneChange(page)) city@{
     if(page=="chronicle") { ChronicleScreen(g,up); return@city }
     districts[page]?.let { DistrictView(g,page,it,up){ page="chronicle" }; return@city }
@@ -84,15 +87,17 @@ internal fun CityScreen(g:Game, cityPage:MutableState<String>) {
         return@city
     }
     mapState.SaveableStateProvider("capital"){
-        Capital(g,{page=it}){directory->
+        Capital(g,{page=it}){directory,meet->
             Row(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=3.dp),
                 verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)){
                 MapHeading("Столиця")
                 Spacer(Modifier.weight(1f))
+                meet()
                 Box(Modifier.widthIn(max=136.dp).background(dusk.copy(.72f),RoundedCornerShape(9.dp)).padding(6.dp)){Wallet(g)}
                 FightButton("Місця",tone=plum,click=directory)
             }
         }
+    }
     }
     }
 }

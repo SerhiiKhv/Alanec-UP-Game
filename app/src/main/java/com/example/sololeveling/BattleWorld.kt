@@ -120,7 +120,8 @@ internal data class BattleWorld(
     val bestiary:Map<String,Int> = emptyMap(), val artisan:Artisan=Artisan(),
     val estate:Estate=Estate(),val guild:Guild=Guild(),val district:DistrictState=DistrictState(),
     val will:Will=Will(), val chronicle:Chronicle=Chronicle(),
-    val storyTest: Chronicle? = null
+    val storyTest: Chronicle? = null,
+    val people:KingdomPeople=KingdomPeople()
 ) {
     val events: List<Rift> get() = rifts + listOfNotNull(invasion,guild.patrol)
     fun refresh(now: Long, level: Int): BattleWorld {

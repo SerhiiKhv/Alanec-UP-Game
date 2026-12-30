@@ -29,12 +29,18 @@ internal fun GuildHall(g:Game,back:()->Unit) {
     val guild=world.guild
     var order by rememberSaveable { mutableStateOf<Contract?>(null) }
     var report by rememberSaveable { mutableStateOf(false) }
+    var talking by rememberSaveable { mutableStateOf(false) }
     val available=Contract.values().filter { it.active(guild.week) || guild.due(it)>0 }
         .sortedBy { when { guild.due(it)>0->0; !it.unlocked(g.rank,guild.rep)->3;guild.count(it)==it.goal->2;else->1 } }
     val patrol=guild.patrol?.takeIf { now in it.born until it.ends }
     Box(Modifier.fillMaxSize()){
         InteriorArt(R.drawable.guild_hall)
-        RoomLife("guild",R.drawable.guild_hall,order!=null || report)
+        RoomLife("guild",R.drawable.guild_hall,order!=null || report || talking)
+        BoxWithConstraints(Modifier.fillMaxSize()){
+            Box(Modifier.offset(maxWidth*.73f,maxHeight*.18f).size(maxWidth*.14f,maxHeight*.27f)
+                .clickable(interactionSource=remember{androidx.compose.foundation.interaction.MutableInteractionSource()},
+                    indication=null,role=androidx.compose.ui.semantics.Role.Button,onClickLabel="Поговорити з Лією"){talking=true})
+        }
         SceneTitle("Гільдія",back){
             Row(Modifier.folio().padding(6.dp),verticalAlignment=Alignment.CenterVertically){
                 Pic(rankIcon(g.rank),25)
@@ -87,7 +93,12 @@ internal fun GuildHall(g:Game,back:()->Unit) {
                 }
             }
         }
-        Spot(.96f,.78f,"Лія · Зведення"){report=true}
+        Column(Modifier.align(Alignment.BottomEnd).fillMaxWidth(.35f).padding(end=8.dp,bottom=5.dp),
+            horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(3.dp)){
+            TalkButton(Resident.LIA,world.people.forDay(g.cityDay)){talking=true}
+            Marker("Лія · Зведення"){report=true}
+        }
+        if(talking)ResidentDialog(g,Resident.LIA){talking=false}
         order?.let { c->
             InteriorSheet("Замовлення",{order=null}){
                 ContractCard(g,c)

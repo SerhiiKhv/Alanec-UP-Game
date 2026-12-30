@@ -119,6 +119,7 @@ internal fun ShopTab(g:Game,vendor:Int,back:()->Unit,paused:Boolean,workshop:()-
     val date=LocalDate.parse(g.day)
     val stock=remember(g,g.day,g.level,air.cycle,vendor){counterOffers(g.shopOffersNow(now),vendor)}
     var polish by rememberSaveable { mutableStateOf(false) }
+    var talking by rememberSaveable(vendor){mutableStateOf(false)}
     LaunchedEffect(g){while(true){g.refreshMarketDay();delay(15_000L)}}
     if(m==null && (!caravan || air.cycle.event!=Omen.CARAVAN)){
         LaunchedEffect(Unit){back()}
@@ -132,7 +133,9 @@ internal fun ShopTab(g:Game,vendor:Int,back:()->Unit,paused:Boolean,workshop:()-
         val curios=stallCurios[vendor]
         var inspected by rememberSaveable(vendor){mutableIntStateOf(-1)}
         val sold=stock.count {it.key in g.gear.shopBought}
-        ShopStage(art,layout,air,paused || polish || inspected>=0,sold)
+        val talkToBran:()->Unit={talking=true}
+        ShopStage(art,layout,air,paused || polish || inspected>=0 || talking,sold,
+            if(vendor==0)talkToBran else null)
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
             0f to shopInk.copy(.36f),.23f to Color.Transparent,.82f to Color.Transparent,1f to shopInk.copy(.65f))))
         // Keep the seller's face clear and both side panels above the five independent lots.
@@ -144,7 +147,9 @@ internal fun ShopTab(g:Game,vendor:Int,back:()->Unit,paused:Boolean,workshop:()-
                 Box(Modifier.weight(1f,fill=false)){Marker("‹  "+(m?.person ?: "Караван"),action=back)}
                 InspectButton(curios.first()){inspected=0}
             }
-            if(m!=null)MerchantSpeech(m,sold==stock.size)
+            if(vendor==0)TalkButton(Resident.BRAN,g.battleWorld.people.forDay(g.cityDay),talkToBran)
+            else if(m!=null)MerchantSpeech(m,sold==stock.size)
+            if(vendor==0 && m!=null && sold==stock.size)MerchantSpeech(m,true)
         }
         Column(panel.align(Alignment.TopEnd).verticalScroll(rememberScrollState()).padding(6.dp),
             horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(3.dp)){
@@ -174,6 +179,7 @@ internal fun ShopTab(g:Game,vendor:Int,back:()->Unit,paused:Boolean,workshop:()-
             }
         }
         if(inspected in curios.indices)InspectArt(art,curios,inspected,{inspected=it}){inspected=-1}
+        if(talking)ResidentDialog(g,Resident.BRAN){talking=false}
         if(polish)InteriorSheet("Майстерне гартування",{polish=false}){ MasterForge(g) }
     }
 }

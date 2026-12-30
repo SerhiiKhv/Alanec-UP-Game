@@ -40,7 +40,7 @@ internal val districts=linkedMapOf(
 )
 @Composable
 internal fun CityDirectory(close:()->Unit,open:(String)->Unit){
-    val places=linkedMapOf("guild" to "Гільдія","home" to "Маєток","market" to "Ринкова площа")+
+    val places=linkedMapOf("meetings" to "Зустрічі на площі","guild" to "Гільдія","home" to "Маєток","market" to "Ринкова площа")+
         stallSites.associate { it.id to it.title }+
         (if(climate(LocalWorldTime.current).cycle.event==Omen.CARAVAN)mapOf("caravan" to "Караван") else emptyMap())+
         districts.filterKeys { it!="forge" }.mapValues{it.value.first}

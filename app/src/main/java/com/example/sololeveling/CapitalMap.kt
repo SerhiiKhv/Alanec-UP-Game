@@ -187,7 +187,7 @@ private fun CityPin(site:TownSite,at:CityPoint,plan:CapitalPlan,ripe:Boolean,rea
 }
 
 @Composable
-internal fun Capital(g:Game,open:(String)->Unit,header:@Composable (()->Unit)->Unit){
+internal fun Capital(g:Game,open:(String)->Unit,header:@Composable (()->Unit,@Composable ()->Unit)->Unit){
     val now=LocalWorldTime.current
     val air=climate(now)
     val world=g.battleWorld
@@ -197,6 +197,8 @@ internal fun Capital(g:Game,open:(String)->Unit,header:@Composable (()->Unit)->U
     var camera by rememberSaveable(stateSaver=cameraSaver){mutableStateOf(CityCamera())}
     var market by rememberSaveable { mutableStateOf(false) }
     var directory by rememberSaveable { mutableStateOf(false) }
+    var meetings by rememberSaveable { mutableStateOf(false) }
+    val people=world.people.forDay(remember(now,g){g.cityDay})
     // Save only a completed departure. A restored map must never open a shop again.
     var returning by rememberSaveable { mutableStateOf("") }
     var entering by remember { mutableStateOf("") }
@@ -212,7 +214,7 @@ internal fun Capital(g:Game,open:(String)->Unit,header:@Composable (()->Unit)->U
             returning=""
         }
     }
-    val time=sceneTime(directory)
+    val time=sceneTime(directory || meetings)
     var scatter by remember { mutableLongStateOf(-5000L) }
     var hint by remember { mutableStateOf("") }
     LaunchedEffect(hint){ if(hint.isNotEmpty()){delay(1800);hint=""} }
@@ -240,6 +242,7 @@ internal fun Capital(g:Game,open:(String)->Unit,header:@Composable (()->Unit)->U
             if(transitioning || entering.isNotEmpty())return
             hint=""
             when{
+                id=="meetings"->meetings=true
                 id=="market"->market=true
                 !fromMenu && id=="garden" && ripe && world.battle==null && world.result==null->
                     g.cityAction(district,CityOrder(Service.HARVEST_READY))
@@ -247,6 +250,7 @@ internal fun Capital(g:Game,open:(String)->Unit,header:@Composable (()->Unit)->U
             }
         }
         if(directory)CityDirectory({directory=false}){id->directory=false;visit(id,true)}
+        if(meetings)SquareGuests(g){meetings=false}
         Box(Modifier.fillMaxSize().pointerInput(plan,market,transitioning,density){
             if(!transitioning)detectTransformGestures {focus,pan,factor,_->
                 if(market){
@@ -298,10 +302,16 @@ internal fun Capital(g:Game,open:(String)->Unit,header:@Composable (()->Unit)->U
                 }
             }
         }
-        if(!market && !transitioning)header { directory=true }
+        if(!market && !transitioning)header({directory=true}){
+            if(plan.w>=450f)MeetButton(people,plan.w<630f){meetings=true}
+        }
         if(market && !transitioning){
             FightButton("‹ Столиця",modifier=Modifier.align(Alignment.TopStart).padding(5.dp),tone=ink){close()}
-            FightButton("Місця",modifier=Modifier.align(Alignment.TopEnd).padding(5.dp),tone=ink){directory=true}
+            Row(Modifier.align(Alignment.TopEnd).padding(5.dp),verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(5.dp)){
+                if(plan.w>=540f)MeetButton(people,plan.w<700f){meetings=true}
+                FightButton("Місця",tone=ink){directory=true}
+            }
             if(air.cycle.event==Omen.CARAVAN)FightButton("Караван",true,
                 Modifier.align(Alignment.TopCenter).padding(5.dp),tone=ink,icon=R.drawable.pin_bag){visit("caravan")}
         }else if(!transitioning && plan.wide){

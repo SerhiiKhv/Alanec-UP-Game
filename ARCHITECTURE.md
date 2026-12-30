@@ -33,6 +33,7 @@
 | Крамниці, продавці, бібліотека, Колізей | DistrictUi, District, DistrictCodec, Bestiary, MarketUi, ShopLayout, ShopLayers, ShopStage, MerchantPose, MarketStock | CapitalLifeTest, WideWorldTest, DistrictTest |
 | Маєток, супутники, далекі землі | EstateUi, Expeditions, HomeTier, FrontierUi | EstateTest, HomeTierTest |
 | Гільдія, загрози та патрулі | Guild, GuildUi, Game | GuildTest |
+| Довіра, особисті історії та гості площі | KingdomPeople, KingdomStories, SquareMeetings, PeopleUi, Game, BattleStorage | KingdomPeopleTest |
 | Експорт та відновлення | BackupUi, ProgressFiles, ProgressArchive, Game, LifeCodec, BattleStorage | ArmoryTest, ProgressionTest |
 
 ## Вікна гри
@@ -52,6 +53,12 @@
 ## Збирання та пошук
 
 [Gradle модуля](app/build.gradle.kts) додає ресурси з [art](art/README.md) під час preBuild. [Інструкції до збірки](README.md) містять команди для окремого тесту й усіх перевірок. Для швидкого пошуку в Git можна виконати `git grep -n 'fun syncWill' -- app/src/main`. Згенеровані класи, кеші й картинки в app/build не редагуються.
+
+## Люди королівства
+
+`BattleWorld.people` зберігається в необов’язковому полі `peopleV1` всередині `battleWorldV1`. Стара копія отримує порожній стан. Імпорт суворо перевіряє відповіді. Локальне читання ізолює помилку нового поля від решти світу. Порядок розділів, варіантів відповіді та номерів `Guest.slot` важливий для відтворення записів.
+
+`Game.talk` перевіряє день і стан на час натискання, потім зберігає відповідь. `hearVictory` викликається після підтвердження результату. Рішення з тестової гілки Хронік не впливають на довіру. `LocalTownArt` передає один атлас `kingdom_people.webp` у вікна міста. Перші два ряди містять емоції Лії та Брана, третій — гостей.
 
 ## Жива тераса
 

@@ -733,6 +733,15 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
 
     internal val cityDay get()=clock().toEpochDay()
 
+    internal fun talk(expected:KingdomPeople,reply:TownReply):Boolean{
+        if(frozen)return false
+        val next=battleWorld.saveReply(expected,reply,cityDay)
+        if(next==battleWorld)return false
+        battleWorld=next
+        save(sync=true)
+        return true
+    }
+
     internal fun cityAction(expected:DistrictState, order:CityOrder) {
         if(frozen || expected!=battleWorld.district)return
         val tx=battleWorld.transact(gear,level,clock().toEpochDay(),System.currentTimeMillis(),order)
@@ -780,6 +789,8 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         }
         if (next == expected) return
         battleWorld = battleWorld.writeStory(next)
+        if(battleWorld.storyTest==null && expected.knot==null && next.knot!=null)
+            battleWorld=battleWorld.copy(people=battleWorld.people.freshNews(cityDay))
         save(sync = true)
     }
 
@@ -856,7 +867,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
             val updated=battleWorld.settleRound(f,today)?:return
             val award=updated.result?:return
             gear=gear.copy(gold=gear.gold.plusSafe(award.gold.toLong()),shards=gear.shards.plusSafe(award.shards.toLong()))
-            battleWorld=updated
+            battleWorld=updated.hearVictory(f.rift,today)
             save(sync=true)
             return
         }
@@ -866,7 +877,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
             val settled=battleWorld.finishPatrol(f,rank,now) ?: return
             val paid=settled.result ?: return
             gear=gear.copy(gold=gear.gold.plusSafe(paid.gold.toLong()),shards=gear.shards.plusSafe(paid.shards.toLong()))
-            battleWorld=settled
+            battleWorld=settled.hearVictory(f.rift,today)
             save(sync=true)
             return
         }
@@ -874,7 +885,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
             val resolved=battleWorld.finishInvasion(f,System.currentTimeMillis())
             if(resolved.battle!=null)return
             gear=gear.copy(shards=gear.shards.plusSafe((resolved.result?.shards ?: 0).toLong()))
-            battleWorld=resolved.report(f,rank,now)
+            battleWorld=resolved.report(f,rank,now).hearVictory(f.rift,today)
             save(sync = true)
             return
         }
@@ -917,6 +928,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         }
         // Remove/consume the rift, award XP and gear, and persist result in one preferences transaction.
         battleWorld=world.copy(result=result).report(f,rank,now)
+        if(rift!=null && won && !training)battleWorld=battleWorld.hearVictory(rift,today)
         save(sync = true)
     }
 

@@ -25,7 +25,7 @@ private val amberLight=glowBrush(Color(0xffffb04d))
 private val jewelTones=listOf(Color(0xffffb454),Color(0xffcd92ff),Color(0xffcdf6ff),Color(0xff65ffed),Gold)
 
 @Composable
-internal fun ShopStage(art:Int,layout:ShopLayout,air:Climate,paused:Boolean,sold:Int){
+internal fun ShopStage(art:Int,layout:ShopLayout,air:Climate,paused:Boolean,sold:Int,talk:(()->Unit)?){
     val vendor=layout.vendor
     val bitmap=ImageBitmap.imageResource(art).asAndroidBitmap()
     val layers=remember(bitmap,vendor){ShopLayers(bitmap,vendor)}
@@ -98,8 +98,9 @@ internal fun ShopStage(art:Int,layout:ShopLayout,air:Climate,paused:Boolean,sold
     }
     Box(Modifier.offset(layout.x(533f).dp,layout.y(52f).dp)
         .size((layout.x(724f)-layout.x(533f)).dp,(layout.y(346f)-layout.y(52f)).dp)
-        .semantics {contentDescription="Привітатися з продавцем"}
+        .semantics {contentDescription=if(talk==null)"Привітатися з продавцем" else "Поговорити з Браном"}
         .clickable(interactionSource=remember{MutableInteractionSource()},indication=null,role=Role.Button){
             touch=time.longValue
+            talk?.invoke()
         })
 }
