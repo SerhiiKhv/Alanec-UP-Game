@@ -19,7 +19,8 @@ internal enum class Channel(val label:String,val initial:Int,val test:EffectSoun
     MUSIC("Музика",32), AMBIENCE("Оточення",42), BATTLE("Бій",55,EffectSound.BLADE),
     UI("Інтерфейс",50,EffectSound.COIN)
 }
-internal data class SoundPlan(val score:Score,val place:PlaceSound,val outside:Boolean=false)
+internal data class SoundPlan(val score:Score,val place:PlaceSound?=null,val outside:Boolean=false,
+                             val ambienceGain:Float=1f)
 
 internal fun soundPlan(tab:Int,page:String,arena:Boolean,underground:Boolean,air:Climate):SoundPlan {
     if(arena)return SoundPlan(Score.FIGHT,if(underground)PlaceSound.CAVE else PlaceSound.FIELD)
@@ -33,26 +34,29 @@ internal fun soundPlan(tab:Int,page:String,arena:Boolean,underground:Boolean,air
         "home","pets","journeys","hall","armory" -> SoundPlan(Score.HOME,PlaceSound.HEARTH)
         else -> SoundPlan(Score.CITY,PlaceSound.TOWN,page.isEmpty() || page=="market")
     }
-    if(tab!=0)return SoundPlan(Score.HOME,PlaceSound.LIBRARY)
+    // Quests and achievements keep the music but have no looping room sound.
+    if(tab!=0)return SoundPlan(Score.HOME)
     val terrace=when(air.sun){
         Sun.NIGHT,Sun.EVENING->PlaceSound.NIGHT
         Sun.DAWN,Sun.MORNING->PlaceSound.GARDEN
         else->PlaceSound.WIND
     }
-    return SoundPlan(Score.HOME,terrace,true)
+    return SoundPlan(Score.HOME,terrace,outside=true,ambienceGain=.25f)
 }
 
 internal fun SoundPlan.layers(air:Climate):Map<PlaceSound,Float> {
-    if(!outside)return mapOf(place to 1f)
+    val room=place ?: return emptyMap()
+    if(!outside)return mapOf(room to ambienceGain)
     val wet=air.weight(Sky.RAIN)+air.weight(Sky.THUNDER)
     val wind=.68f*air.weight(Sky.SNOW)+.39f*air.weight(Sky.CLOUDS)+.22f*air.weight(Sky.FOG)
-    val levels=mutableMapOf(place to (1f-.74f*wet-wind))
+    val levels=mutableMapOf(room to (1f-.74f*wet-wind))
     if(wind>0f)levels[PlaceSound.WIND]=(levels[PlaceSound.WIND] ?: 0f)+wind
     if(wet>0f){
         levels[PlaceSound.RAIN]=.86f*wet-.5f*air.weight(Sky.THUNDER)
         if(air.weight(Sky.THUNDER)>0f)levels[PlaceSound.THUNDER]=air.weight(Sky.THUNDER)*.72f
     }
-    return levels
+    // Attenuate weather together with the location, independently of the saved slider.
+    return levels.mapValues { (_,level)->level*ambienceGain }
 }
 
 internal fun hitSound(kind:String,heavy:Boolean)=when(kind){

@@ -48,6 +48,7 @@ private class KingdomPlayer(private val app:Context){
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
     private val fx=SoundPool.Builder().setAudioAttributes(attrs).setMaxStreams(5).build()
     private val samples=EffectSound.values().associateWith { fx.load(app,it.clip,1) }
+    private var pageStream=0
     private val streams=mutableMapOf<Int,Voice>()
     private var ownsFocus=false
     private var audible=false
@@ -98,7 +99,9 @@ private class KingdomPlayer(private val app:Context){
     fun effect(sound:EffectSound,gain:Float){
         if(audible && gain>0f && !closed){
             val v=gain*duck
-            fx.play(samples.getValue(sound),v,v,1,0,1f)
+            if(sound==EffectSound.PAPER && pageStream!=0)fx.stop(pageStream)
+            val stream=fx.play(samples.getValue(sound),v,v,1,0,1f)
+            if(sound==EffectSound.PAPER)pageStream=stream
         }
     }
     fun mix(plan:SoundPlan,air:Climate,music:Float,ambience:Float,enabled:Boolean){
@@ -201,7 +204,7 @@ internal data class AudioSnapshot(val tab:Int,val page:String,val gold:Int,val w
                                   val receipt:RewardReceipt?,val award:Award?,val result:BattleResult?){
     fun changes(old:AudioSnapshot)=buildList {
         if(page!=old.page && (page.isNotEmpty() || tab==3))add(EffectSound.DOOR)
-        else if(tab!=old.tab)add(EffectSound.PAPER)
+        else if(tab!=old.tab && (tab==1 || tab==4))add(EffectSound.PAPER)
         if(worn!=old.worn)add(EffectSound.ARMOR)
         if(receipt!=null && receipt!==old.receipt)add(EffectSound.QUEST)
         else if(gold!=old.gold && result==null)add(EffectSound.COIN)

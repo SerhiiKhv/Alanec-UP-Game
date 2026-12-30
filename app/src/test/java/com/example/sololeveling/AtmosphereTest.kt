@@ -84,6 +84,36 @@ class AtmosphereTest {
             assertTrue(hitSound(kind,false).combat)
     }
 
+    @Test fun quietTabsPlayOnePageOnlyOnEntryAndNeverLoopLibraryAudio(){
+        val home=AudioSnapshot(0,"",15,emptyList(),null,null,null)
+        for(tab in listOf(1,4)){
+            val opened=home.copy(tab=tab)
+            assertEquals(listOf(EffectSound.PAPER),opened.changes(home))
+            assertTrue(opened.changes(opened).isEmpty())
+            assertFalse(EffectSound.PAPER in opened.copy(gold=18).changes(opened))
+            assertTrue(home.changes(opened).isEmpty())
+            val plan=soundPlan(tab,"",false,false,base)
+            assertEquals(Score.HOME,plan.score)
+            for(sky in Sky.values())assertTrue(plan.layers(base.preview(Sun.NIGHT,sky,null)).isEmpty())
+        }
+        assertEquals(PlaceSound.LIBRARY,soundPlan(3,"library",false,false,base).place)
+    }
+
+    @Test fun terraceAttenuatesEveryLayerIncludingWeatherButLeavesOtherPlacesAlone(){
+        for(sun in Sun.values())for(sky in Sky.values()){
+            val air=base.preview(sun,sky,null)
+            val plan=soundPlan(0,"",false,false,air)
+            val levels=plan.layers(air)
+            assertTrue(levels.isNotEmpty())
+            val full=SoundPlan(Score.HOME,plan.place,outside=true).layers(air)
+            assertEquals(full.keys,levels.keys)
+            full.forEach { (layer,gain)->assertEquals(gain*.25f,levels.getValue(layer),.0001f) }
+        }
+        assertEquals(1f,soundPlan(3,"",false,false,base).ambienceGain,0f)
+        assertEquals(1f,soundPlan(2,"",false,false,base).ambienceGain,0f)
+        assertEquals(1f,soundPlan(0,"forge",false,false,base).ambienceGain,0f)
+    }
+
     @Test fun onlyNewOutcomesProduceOneShotEffects(){
         val a=AudioSnapshot(0,"",15,emptyList(),null,null,null)
         assertTrue(a.changes(a).isEmpty())
