@@ -19,6 +19,10 @@ internal data class TerraceLens(val zoom:Float=1f,val x:Float=0f,val y:Float=0f)
     }
 }
 
+internal fun breeze(t:Float,air:Climate):Float {
+    val speed=breeze(t,air.sky)
+    return if(air.blend==1f)speed else speed*air.blend+breeze(t,air.previous)*(1f-air.blend)
+}
 internal fun breeze(t:Float,sky:Sky):Float {
     val gust=.54f+.23f*sin(.77f*t)+.16f*sin(1.83f*t+.6f)+.07f*sin(3.71f*t)
     return gust*when(sky){Sky.THUNDER->1.5f;Sky.RAIN->1.17f;Sky.FOG->.55f;else->1f}

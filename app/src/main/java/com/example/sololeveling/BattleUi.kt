@@ -97,6 +97,10 @@ internal fun LocationsHub(g: Game) {
     val events = world.events.filter { it.born <= now && it.ends > now && it.attempts > 0 }
     val dungeon = events.firstOrNull { it.isDepths && page == "depth:" + it.id }
     val place = if(page.startsWith("depth:")) Region.RUINS else Region.values().firstOrNull { it.name == page }
+    DisposableEffect(g,place,dungeon!=null){
+        g.audio.cellar=place==Region.CAVE || dungeon!=null
+        onDispose { g.audio.cellar=false }
+    }
     Box(Modifier.fillMaxSize().sceneChange(page)){
     when {
         page=="will" -> WillPage(g,back){page=Region.RUINS.name}
@@ -165,6 +169,14 @@ internal fun FightScreen(g: Game,f: Fight) {
         if(playing && pending==null && f.status==FightStatus.ACTIVE && !f.heroTurn) {
             delay(420)
             g.playTurn(f,"enemy",target,skin)
+        }
+    }
+    LaunchedEffect(pending?.cue?.token) {
+        val cue=pending?.cue ?: return@LaunchedEffect
+        if(playing){
+            delay(cue.length*3/10)
+            if(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && !askRetreat && inspected.isEmpty())
+                g.audio.play(hitSound(cue.kind,cue.heavy))
         }
     }
     LaunchedEffect(pending?.cue?.token,playing) {

@@ -82,7 +82,7 @@ internal fun ValleyAir(air:Climate,time:LongState) {
     val dark=1f-air.lighting.light
     Canvas(Modifier.fillMaxSize()){
         val t=time.longValue/1000f
-        val wind=breeze(t,air.sky)
+        val wind=breeze(t,air)
         val day=air.daylight
         scale(size.width/1774f,size.height/887f,Offset.Zero){
             val clear=air.sky==Sky.CLEAR
@@ -192,7 +192,7 @@ internal fun TerraceForeground(air:Climate,time:LongState,trophy:Boolean){
         val t=time.longValue/1000f
         val day=air.daylight
         scale(size.width/1774f,size.height/887f,Offset.Zero){
-            bough(t,breeze(t,air.sky),day,leaf)
+            bough(t,breeze(t,air),day,leaf)
             telescope(day)
             val flicker=.79f+.1f*sin(5.3f*t)+.065f*sin(9.7f*t)+.04f*sin(17f*t)
             val fire=Offset(1511f+2f*sin(6f*t),633f-6f*flicker)

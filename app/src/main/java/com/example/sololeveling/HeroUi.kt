@@ -349,10 +349,12 @@ private fun HeroLink(label: String, icon: Int, modifier: Modifier, click: () -> 
 }
 
 @Composable
-private fun TerracePreview(look:SetLook,sun:Sun,show:(SetLook)->Unit,light:(Sun)->Unit,
+private fun TerracePreview(look:SetLook,air:Climate,show:(SetLook)->Unit,change:(Climate)->Unit,
                            close:()->Unit,modifier:Modifier){
     val looks=SetLook.values()
     val phases=Sun.values()
+    val skies=Sky.values()
+    val events=listOf(null)+Wonder.values()
     Column(modifier.amethyst(RoundedCornerShape(17.dp)).verticalScroll(rememberScrollState())
         .padding(vertical=8.dp),horizontalAlignment=Alignment.CenterHorizontally){
         Text("Огляд  ·  ${look.ordinal+1} / ${looks.size}",color=gilded,fontSize=14.sp)
@@ -373,7 +375,17 @@ private fun TerracePreview(look:SetLook,sun:Sun,show:(SetLook)->Unit,light:(Sun)
             }
         }
         picker(look.title,"образ"){show(looks[(look.ordinal+it+looks.size)%looks.size])}
-        picker(sun.label,"час доби"){light(phases[(sun.ordinal+it+phases.size)%phases.size])}
+        picker(air.sun.label,"час доби"){
+            change(air.preview(phases[(air.sun.ordinal+it+phases.size)%phases.size],air.sky,air.wonder))
+        }
+        picker(air.sky.label,"погода"){
+            change(air.preview(air.sun,skies[(air.sky.ordinal+it+skies.size)%skies.size],air.wonder))
+        }
+        picker(air.wonder?.title ?: "Без події","явище"){
+            val next=events[(events.indexOf(air.wonder)+it+events.size)%events.size]
+            val phase=when(next){Wonder.METEORS->Sun.NIGHT;Wonder.RAINBOW->Sun.MORNING;else->air.sun}
+            change(air.preview(phase,if(next==Wonder.RAINBOW)Sky.RAIN else Sky.CLEAR,next))
+        }
         TextButton(close){Text("Завершити огляд",color=gilded,fontSize=13.sp)}
     }
 }
@@ -390,7 +402,7 @@ private fun Terrace(
     var details by rememberSaveable { mutableStateOf(false) }
     var heraldry by rememberSaveable { mutableStateOf(false) }
     var preview by remember { mutableStateOf<SetLook?>(null) }
-    var phase by remember { mutableStateOf<Sun?>(null) }
+    var sampleAir by remember { mutableStateOf<Climate?>(null) }
     BackHandler(!details && !gallery && !heraldry && (viewing || hints || preview!=null)) {
         if(preview!=null)preview=null else if(viewing)viewing=false else hints=false
     }
@@ -402,11 +414,15 @@ private fun Terrace(
             (it in world.estate.relics || world.estate.hasTrophy(it,world.records)) }
         val flags=earnedPennants(world.estate,world.records,g.perfectDays)
         val sample=preview
-        val weather=if(sample==null)air else phase?.let { air.copy(lighting=sunlight(it.previewHour)) } ?: air
+        val weather=if(sample==null)air else sampleAir ?: air
+        DisposableEffect(g,sample!=null,weather){
+            g.audio.preview=if(sample==null)null else weather
+            onDispose { g.audio.preview=null }
+        }
         TerraceScene(weather,sample ?: look,world.artisan.form,display,flags,details || gallery || heraldry,
             viewing || sample!=null,telescope,sample!=null){viewing=false}
         if(sample!=null){
-            TerracePreview(sample,weather.sun,{preview=it},{phase=it},{preview=null},
+            TerracePreview(sample,weather,{preview=it},{sampleAir=it},{preview=null},
                 Modifier.align(Alignment.CenterEnd).padding(8.dp).width((w*.31f).coerceIn(170.dp,250.dp)))
             return@BoxWithConstraints
         }
@@ -433,7 +449,10 @@ private fun Terrace(
         spot(.67f,.73f,.25f,.26f,"Карта світу"){navigate(2)}
         spot(.71f,.16f,.19f,.33f,"Столиця"){navigate(3)}
         spot(.526f,.383f,.101f,.179f,"Підзорна труба · огляд столиці"){telescope=true;viewing=true}
-        spot(.82f,.57f,.068f,.16f,"Ліхтар · огляд образів та освітлення"){phase=null;preview=look}
+        spot(.82f,.57f,.068f,.16f,"Ліхтар · образи, погода та явища"){
+            sampleAir=air.preview(air.sun,air.sky,null)
+            preview=look
+        }
         if(flags.isNotEmpty())spot(.484f,.568f,.124f,.137f,"Здобуті прапори"){heraldry=true}
         if(display!=null)spot(.683f,.647f,.074f,.14f,"Зала трофеїв · ${keepsakeNames[display]}"){gallery=true}
 

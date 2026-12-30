@@ -212,6 +212,7 @@ fun tierOf(level: Int): Int = when {
 }
 
 class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() }) {
+    internal val audio=GameAudio(ctx)
     private val sp = ctx.getSharedPreferences("sl", Context.MODE_PRIVATE)
     private var frozen = false
     internal val backups=ProgressFiles(ctx.applicationContext)

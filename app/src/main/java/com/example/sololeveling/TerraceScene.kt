@@ -75,7 +75,7 @@ private fun TerraceActor(look:SetLook,form:PathForm?,air:Climate,time:LongState,
             val p=floor-Offset(0f,height*.5f)
             drawCircle(Brush.radialGradient(listOf(Color(form.color).copy(.26f),Color.Transparent),p,r),r,p)
         }
-        pose.update(timeS,breeze(timeS,air.sky))
+        pose.update(timeS,breeze(timeS,air))
         drawIntoCanvas { canvas->
             val native=canvas.nativeCanvas
             val save=native.save()
@@ -118,8 +118,10 @@ internal fun TerraceScene(air:Climate,look:SetLook,form:PathForm?,display:Int?,f
     val time=terraceTime(paused)
     val camera=remember { mutableStateOf(TerraceLens.overlook) }
     val reveal=animateFloatAsState(if(viewing)1f else 0f,tween(280),label="Огляд тераси")
-    LaunchedEffect(viewing,telescope,preview){
+    val skyView=preview && air.wonder!=null
+    LaunchedEffect(viewing,telescope,preview,skyView){
         if(viewing)camera.value=when {
+            skyView->TerraceLens(1.32f,-.16f,.16f)
             preview->TerraceLens.portrait
             telescope->TerraceLens.castle
             else->TerraceLens.overlook

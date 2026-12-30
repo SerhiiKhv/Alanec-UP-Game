@@ -7,7 +7,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.*
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -57,7 +60,16 @@ internal fun Horizon(light:Sunlight,modifier:Modifier){
 @Composable
 internal fun WorldSky(weather:Climate,modifier:Modifier=Modifier,sceneTime:LongState?=null) {
     val event=weather.cycle.event
-    val still=weather.sky==Sky.CLEAR && weather.season==0 && event!=Omen.STARS && event!=Omen.FAIR
+    val still=weather.weight(Sky.CLEAR)==1f && weather.wonder==null && weather.season==0 && event!=Omen.STARS && event!=Omen.FAIR
+    @Composable fun amount(value:Float)=animateFloatAsState(value,tween(1800),label="Зміна погоди")
+    val storm=amount(weather.weight(Sky.THUNDER))
+    val snow=amount(weather.weight(Sky.SNOW))
+    val mist=amount(weather.weight(Sky.FOG))
+    val rain=amount(weather.weight(Sky.RAIN)+weather.weight(Sky.THUNDER))
+    val cover=amount(1f-weather.weight(Sky.CLEAR)-.5f*weather.weight(Sky.FOG))
+    val wing=remember { Path() }
+    val cloud=remember { Brush.radialGradient(listOf(Color(0xc5424c70),Color(0x8456688a),Color.Transparent),Offset.Zero,1f) }
+    val fog=remember { Brush.radialGradient(listOf(Color(0x47d7e6fa),Color.Transparent),Offset.Zero,1f) }
     val moving=sceneTime==null && LocalMovingSky.current && !still && android.animation.ValueAnimator.areAnimatorsEnabled()
     val ticks=remember { mutableLongStateOf(0L) }
     LaunchedEffect(moving) {
@@ -79,45 +91,59 @@ internal fun WorldSky(weather:Climate,modifier:Modifier=Modifier,sceneTime:LongS
         val h=size.height
         drawRect(horizon)
         if(event==Omen.BLOOD)drawRect(Color(0x31aa1022))
-        if(weather.sky==Sky.FOG) {
-            // Low, thin wisps at the edges leave the middle of each scene clear.
-            val tint=if(weather.daylight)Color(0x19E6F7FF) else Color(0x18B3B5EE)
-            repeat(4) { i ->
-                val edge=if(i%2==0).035f else .965f
-                val pos=Offset((edge+.055f*sin(s*.13f+2*i))*w,
-                    (.38f+i*.145f+.014f*cos(s*.18f+i))*h)
-                val radius=min(w*.29f,h*.34f)
-                val mist=Brush.radialGradient(listOf(tint,tint.copy(alpha=0f)),pos,radius)
-                scale(1f,.245f,pos){ drawCircle(mist,radius,pos) }
+        val clouds=cover.value
+        if(clouds>0f){
+            drawRect(Color(0xff263458).copy(.18f*clouds))
+            clipRect(bottom=h*.45f){
+                repeat(5){i->
+                    val x=w*(1.45f-1.9f*((i*.234f+s*.008f)%1f))
+                    val y=h*(.03f+.047f*(i%3))
+                    translate(x,y){scale(w*.37f,h*.25f,Offset.Zero){
+                        drawCircle(cloud,1f,Offset.Zero,alpha=clouds)
+                    }}
+                }
             }
         }
-        val wet=weather.sky==Sky.RAIN || weather.sky==Sky.THUNDER
-        val drift=.125f+.17f*breeze(s,weather.sky)
-        if(wet) drawRect(Color(0x12303c58))
-        if(weather.sky==Sky.THUNDER) {
-            val pulse=(1f-abs(s%11f-4f)*1.6f).coerceIn(0f,1f)
-            drawRect(Color(0xffadabff).copy(alpha=.18f*pulse))
+        if(mist.value>0f)repeat(7){i->
+            val x=w*(.5f+.48f*sin(s*.085f+i*1.9f))
+            val y=h*(.28f+.085f*i+.024f*cos(s*.18f+i))
+            translate(x,y){scale(w*.41f,h*.126f,Offset.Zero){
+                drawCircle(fog,1f,Offset.Zero,alpha=mist.value)
+            }}
         }
-        val snow=weather.sky==Sky.SNOW
+        if(storm.value>0f){
+            val pulse=max(1f-abs(s%14f-4f)*3.2f,.46f-abs(s%14f-4.55f)*3f).coerceAtLeast(0f)
+            drawRect(Color(0xffc2cdff).copy(alpha=.17f*pulse*storm.value))
+        }
+        val drift=.125f+.17f*breeze(s,weather)
+        if(rain.value>0f)repeat(98){i->
+            val f=(i*37%61)/61f
+            val y=(i*.61803f+s*(.54f+.46f*f))%1f
+            val x=(2f+i*.4863f-y*drift*h/w.coerceAtLeast(1f))%1f
+            val point=Offset(w*x,h*y)
+            val length=(5f+7f*f)*density
+            drawLine(Color(0xffc1dafa).copy(rain.value*(.19f+.28f*f)),point,
+                point+Offset(-drift*length,length),(.4f+.48f*f)*density)
+        }
         val seasonal=when(weather.season) {
-            0 -> Color(0xc4ecf6ff)
             1 -> Color(0xc5ffc0e0)
             2 -> Color(0xc2f9df74)
             else -> Color(0xd5ff963e)
         }
-        val count=if(still)0 else if(wet) 84 else if(snow) 65 else 14
-        repeat(count) { i ->
+        val leaf=(1f-rain.value)*(1f-snow.value)
+        if(snow.value>0f || (weather.season!=0 && leaf>0f))repeat(if(snow.value>0f)78 else 14){i->
             val f=(i*37%61)/61f
-            val y=((i*.61803f+s*(.64f+.53f*f)*(if(wet).81f else if(snow).089f else .035f))%1f)
-            val x=(1.5f+i*.4863f+(if(wet)-y*drift*h/w.coerceAtLeast(1f) else .052f*sin(2*i+s*.68f)-y*.17f))%1f
+            val y=(i*.61803f+s*(.033f+.075f*f))%1f
+            val x=(1.5f+i*.4863f+.048f*sin(2*i+s*(.36f+f*.44f))-y*.18f)%1f
             val point=Offset(w*x,h*y)
-            if(wet) drawLine(Color(0x6cc1dafa),point,point+Offset(-drift*10.dp.toPx(),10.dp.toPx()),.75.dp.toPx())
-            else if(snow || weather.season!=0) {
-                val r=(.65f+f*1.2f)*density
-                drawCircle(seasonal,r,point)
-                if(!snow)drawLine(seasonal,point,point+Offset(cos(s+i)*r*2,sin(s+i)*r),r)
+            val r=(.55f+f*1.48f)*density
+            if(snow.value>0f)drawCircle(Color(0xffecf6ff).copy(snow.value*(.39f+f*.55f)),r,point)
+            if(i<14 && weather.season!=0 && leaf>0f){
+                drawCircle(seasonal,r,point,alpha=leaf)
+                drawLine(seasonal,point,point+Offset(cos(s+i)*r*2,sin(s+i)*r),r,alpha=leaf)
             }
         }
+        weather.wonder?.let { passingWonder(it,s,wing) }
         if(event==Omen.STARS || event==Omen.FAIR) repeat(24) { i ->
             val point=Offset(w*((.786f*i)%1),h*((.37f*i)%1))
             val alpha=(.5f+.46f*sin(s*2+i))
@@ -125,7 +151,7 @@ internal fun WorldSky(weather:Climate,modifier:Modifier=Modifier,sceneTime:LongS
             drawCircle(light.copy(alpha=.21f*alpha),5.dp.toPx(),point)
             drawCircle(light.copy(alpha=alpha),1.6.dp.toPx(),point)
         }
-        if(event==Omen.STARS) repeat(3) { i ->
+        if(event==Omen.STARS && weather.wonder==null) repeat(3) { i ->
             val phase=(s/5f+i*.3333f)%1f
             if(phase<.19f) {
                 val u=phase/.19f

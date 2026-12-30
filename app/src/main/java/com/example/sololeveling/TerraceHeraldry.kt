@@ -106,7 +106,7 @@ internal fun TerraceHeraldry(air:Climate,time:LongState,flags:List<Pennant>){
     } }
     Canvas(Modifier.fillMaxSize()){
         val t=time.longValue/1000f
-        val wind=breeze(t,air.sky)
+        val wind=breeze(t,air)
         scale(size.width/1774f,size.height/887f,Offset.Zero){
             flags.forEachIndexed { i,flag->
                 val dx=(i-(flags.size-1)*.5f)*73f

@@ -690,13 +690,16 @@ fun App(g: Game) {
                 Row(Modifier.fillMaxSize(),horizontalArrangement=Arrangement.Absolute.Left) {
                     Box(Modifier.weight(1f).fillMaxHeight().then(if(rail)Modifier.absolutePadding(left=10.dp) else Modifier)
                         .sceneChange(tab)) {
-                        WorldClock(paused=overlay || g.banner!=null) { when(tab) {
-                            0 -> HeroScreen(g,{selectTab(1)},{settings=true},{report=true},{selectTab(3,"home")}) { selectTab(it) }
-                            1 -> QuestScreen(g)
-                            2 -> LocationsHub(g)
-                            3 -> CityScreen(g,cityPage)
-                            else -> AchScreen(g)
-                        } }
+                        WorldClock(paused=overlay || g.banner!=null) {
+                            KingdomAudio(g,tab,cityPage.value,inArena)
+                            when(tab) {
+                                0 -> HeroScreen(g,{selectTab(1)},{settings=true},{report=true},{selectTab(3,"home")}) { selectTab(it) }
+                                1 -> QuestScreen(g)
+                                2 -> LocationsHub(g)
+                                3 -> CityScreen(g,cityPage)
+                                else -> AchScreen(g)
+                            }
+                        }
                     }
                     if(rail) RealmRail(items,tab){selectTab(it)}
                 }

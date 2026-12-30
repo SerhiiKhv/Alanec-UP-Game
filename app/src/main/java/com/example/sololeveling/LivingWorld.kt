@@ -24,7 +24,12 @@ internal fun worldCycle(now:Long):WorldCycle {
     val active=now<start+48*HOUR
     return WorldCycle(slot,if(active)at(slot) else null,at(slot+1),start+if(active)48*HOUR else CYCLE)
 }
-internal enum class Sky(val label:String) { CLEAR("Ясно"), RAIN("Дощ"), SNOW("Сніг"), FOG("Туман"), THUNDER("Гроза") }
+internal enum class Sky(val label:String) {
+    CLEAR("Ясно"), RAIN("Дощ"), SNOW("Сніг"), FOG("Туман"), THUNDER("Гроза"), CLOUDS("Хмарно")
+}
+internal enum class Wonder(val title:String){
+    METEORS("Зорепад"), RAINBOW("Веселка"), DRAGON("Дракон")
+}
 internal enum class Sun(val label:String,val previewHour:Float) {
     DAWN("Світанок",6.25f), MORNING("Ранок",7.75f), DAY("День",13f),
     DUSK("Захід сонця",18.25f), EVENING("Вечір",19.75f), NIGHT("Ніч",23f)
@@ -52,26 +57,55 @@ internal fun sunlight(hour:Float):Sunlight {
     val shadow=-.09f+light*(.24f-.30f*ramp(7f,18f))
     return Sunlight(phase,light,gold,violet,shadow)
 }
-internal data class Climate(val lighting:Sunlight,val sky:Sky,val season:Int,val cycle:WorldCycle) {
+internal data class Climate(val lighting:Sunlight,val sky:Sky,val season:Int,val cycle:WorldCycle,
+                            val previous:Sky=sky,val blend:Float=1f,val wonder:Wonder?=null) {
     val sun get()=lighting.phase
     val daylight get()=lighting.light>=.5f
+    fun weight(type:Sky)=(if(sky==type)blend else 0f)+(if(previous==type)1f-blend else 0f)
+    fun preview(phase:Sun,type:Sky,sight:Wonder?)=copy(lighting=sunlight(phase.previewHour),
+        sky=type,previous=type,blend=1f,wonder=sight)
 }
-internal fun climate(now:Long,zone:ZoneId=ZoneId.systemDefault()):Climate {
-    val t=Instant.ofEpochMilli(now).atZone(zone)
+private fun forecast(t:java.time.ZonedDateTime,event:Omen?):Sky {
     val season=t.monthValue%12/3
-    val cycle=worldCycle(now)
-    val sun=sunlight(t.toLocalTime().toSecondOfDay()/3600f)
     val roll=Random((t.toLocalDate().toEpochDay()*8+t.hour/3)*104729L).nextInt(100)
-    val sky=when {
-        cycle.event==Omen.MIST -> Sky.FOG
-        cycle.event==Omen.STORM -> Sky.THUNDER
+    return when {
+        event==Omen.MIST -> Sky.FOG
+        event==Omen.STORM -> Sky.THUNDER
         roll<12 -> Sky.FOG
         season==0 && roll<55 -> Sky.SNOW
         roll<22 && season==2 -> Sky.THUNDER
         roll<(if(season==3) 52 else 36) -> Sky.RAIN
+        roll<73 -> Sky.CLOUDS
         else -> Sky.CLEAR
     }
-    return Climate(sun,sky,season,cycle)
+}
+
+// A brief purely visual visitor, shared by every view of the same sky.
+internal fun visitor(now:Long,sky:Sky,sun:Sunlight):Wonder? {
+    val interval=20*60_000L
+    val rng=Random(Math.floorDiv(now,interval)*982451653L)
+    val elapsed=Math.floorMod(now,interval)-rng.nextInt(1_130_000)
+    if(elapsed !in 0L..59_999L)return null
+    return when {
+        sky==Sky.RAIN && sun.light>.55f -> Wonder.RAINBOW
+        sky==Sky.CLEAR && sun.light<.25f -> Wonder.METEORS
+        sky==Sky.CLEAR || sky==Sky.CLOUDS -> Wonder.DRAGON
+        else -> null
+    }
+}
+
+internal fun climate(now:Long,zone:ZoneId=ZoneId.systemDefault()):Climate {
+    val t=Instant.ofEpochMilli(now).atZone(zone)
+    val cycle=worldCycle(now)
+    val sun=sunlight(t.toLocalTime().toSecondOfDay()/3600f)
+    val sky=forecast(t,cycle.event)
+    // A clock change can skip the local 03:00 forecast boundary entirely.
+    // Compare the actual preceding instant at local and UTC hour boundaries.
+    val elapsed=minOf(t.minute*60+t.second,Math.floorMod(now,HOUR).toInt()/1000)
+    val before=now-(elapsed+1)*1000L
+    val past=if(elapsed<180)forecast(Instant.ofEpochMilli(before).atZone(zone),worldCycle(before).event) else sky
+    val f=if(past==sky)1f else elapsed/180f
+    return Climate(sun,sky,t.monthValue%12/3,cycle,past,f*f*(3f-2f*f),visitor(now,sky,sun))
 }
 
 internal fun eligibleTier(level:Int)=GearInfo.minLevel.indexOfLast { it<=level }.coerceAtLeast(0)

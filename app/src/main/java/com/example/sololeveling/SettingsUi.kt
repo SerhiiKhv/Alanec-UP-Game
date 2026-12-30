@@ -13,6 +13,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.key
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -127,7 +129,7 @@ fun SettingsDialog(g: Game, onClose: () -> Unit) {
     var tab by rememberSaveable {mutableStateOf(0)}
     val sections=listOf("Профіль" to R.drawable.gem_hero,"Квести" to R.drawable.gem_scroll,
         "Складність" to R.drawable.gem_swords,"Нагадування" to R.drawable.gem_clock,
-        "Копії даних" to R.drawable.gem_bag)
+        "Копії даних" to R.drawable.gem_bag,"Звук" to R.drawable.gem_sound)
     LandscapeDialog("Налаштування",onClose) {
         Row(Modifier.fillMaxSize(),horizontalArrangement=Arrangement.spacedBy(12.dp)){
             Column(Modifier.fillMaxWidth(.30f).verticalScroll(rememberScrollState()),
@@ -207,6 +209,17 @@ fun SettingsDialog(g: Game, onClose: () -> Unit) {
                                 color = Dim,
                                 fontSize = 11.sp
                             )
+                        }
+                        5->{
+                            Channel.values().forEach { c->
+                                val v=g.audio.level(c)
+                                Text("${c.label} · $v%",color=Ivory,fontSize=14.sp)
+                                androidx.compose.material3.Slider(value=v.toFloat(),onValueChange={g.audio.adjust(c,it.toInt())},
+                                    valueRange=0f..100f,onValueChangeFinished={g.audio.commit(c)},
+                                    modifier=Modifier.fillMaxWidth().semantics { contentDescription=c.label })
+                            }
+                            Text("На нулі відповідний звук вимкнено. Сигнал таймера тренування працює окремо.",
+                                color=Dim,fontSize=12.sp)
                         }
                         4->{
                             SmallBtn("Локальні копії",Modifier.fillMaxWidth()){history=true}

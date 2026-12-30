@@ -1,4 +1,5 @@
 package com.example.sololeveling
+import androidx.compose.runtime.DisposableEffect
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
@@ -679,7 +680,7 @@ internal fun InventoryScreen(g: Game, onBack: () -> Unit) {
     if (si != null) {
         var preview by remember(si.id) { mutableStateOf(false) }
         GameAlertDialog(
-            onDismissRequest = { sel = -1 },
+            onDismissRequest = { if(preview)preview=false else sel = -1 },
             containerColor = Bg2,
             title = { Glow(if(preview)"ПРИМІРКА" else "ПРЕДМЕТ", 18) },
             dismissButton = {
@@ -758,6 +759,10 @@ internal fun MaterialList(pouch:Pouch, onlyDrops:Boolean=false) {
 
 @Composable
 private fun Workshop(g:Game) {
+    DisposableEffect(g){
+        g.audio.forge=true
+        onDispose { g.audio.forge=false }
+    }
     var slot by rememberSaveable { mutableIntStateOf(0) }
     var tier by rememberSaveable { mutableIntStateOf(0) }
     var section by rememberSaveable { mutableIntStateOf(0) }
