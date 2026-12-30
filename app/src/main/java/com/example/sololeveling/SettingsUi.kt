@@ -152,6 +152,9 @@ fun SettingsDialog(g: Game, onClose: () -> Unit) {
                     when(tab){
                         0->{
                             HeroIdentity(g,g.armory.display(g.gear.items),true,null)
+                            SwitchRow("Показувати шолом",g.armory.showHelm){g.updateArmory(g.armory.copy(showHelm=it))}
+                            SwitchRow("Декоративні ефекти героя",g.armory.effects){g.updateArmory(g.armory.copy(effects=it))}
+                            Text("Аура, сяйво рун, відзнаки й анімації нагород. Бойові підказки залишаються видимими.",color=NeonSoft,fontSize=13.sp)
                             OutlinedTextField(
                                 value = nameText,
                                 onValueChange = { nameText = it.take(20) },

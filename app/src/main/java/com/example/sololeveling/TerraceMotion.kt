@@ -78,10 +78,11 @@ internal class TerracePose(val aspect:Float,val plain:Boolean,private val face:F
         val t=((x-a)/(b-a)).coerceIn(0f,1f)
         return t*t*(3f-2f*t)
     }
-    fun update(t:Float,wind:Float){
+    fun update(t:Float,wind:Float,mastery:Int=0){
         mantle.advance(t,wind)
         val breath=.5f-.5f*cos(t*1.53f+.12f*sin(t*.87f))
-        val lean=.006f*sin(t*.72f)+.002f*sin(t*1.17f)
+        val stance=mastery.coerceIn(0,3)/3f
+        val lean=(.006f*sin(t*.72f)+.002f*sin(t*1.17f))*(1f-.42f*stance)+.026f*stance
         val hair=sin(t*3.7f)*wind*.002f
         val tilt=gaze(t)*.055f
         val neckY=(face?.eyeV ?: .058f)+.063f
@@ -103,12 +104,12 @@ internal class TerracePose(val aspect:Float,val plain:Boolean,private val face:F
                 val x=(u-.5f)*aspect
                 val turn=pitch*(1f-smooth(.061f,.091f,abs(x-neckX)))
                 val body=spine*(1f-smooth(right,right+.11f,u))
-                val cloth=1f-smooth(left-.16f,left,u)
+                val cloth=(1f-smooth(left-.16f,left,u))*(1f-.25f*stance)
                 val locks=(1f-smooth(.05f,.13f,y))*(1f-smooth(.34f,.48f,u))
                 val z=depth*cloth+.007f*breath*body*smooth(.12f,.2f,y)
                 val perspective=3f/(3f-z)
                 points[index++]=(x+(y-.39f)*lean*body-swing*cloth+hair*locks-(y-neckY)*turn)*perspective
-                points[index++]=.39f+(y-.39f-(.0045f*breath+x*lean)*body-lift*cloth+(x-neckX)*turn)*perspective
+                points[index++]=.39f+(y-.39f-(.0045f*breath+.009f*stance+x*lean)*body-lift*cloth+(x-neckX)*turn)*perspective
             }
         }
     }

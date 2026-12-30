@@ -65,14 +65,14 @@ internal fun Milestones(done:Int,total:Int,tone:Color=Gold) {
 }
 
 @Composable
-internal fun HeroStage(look:SetLook,modifier:Modifier,form:PathForm?=null) {
-    val day=climate(LocalWorldTime.current).daylight
+internal fun HeroStage(look:SetLook,modifier:Modifier,style:HeroStyle) {
+    val air=climate(LocalWorldTime.current)
     Box(modifier.folio()){
-        Image(painterResource(if(day)R.drawable.alanec_day else R.drawable.alanec_night),
+        Image(painterResource(if(air.lighting.dayPainting)R.drawable.alanec_day else R.drawable.alanec_night),
             null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
         Spacer(Modifier.matchParentSize().background(Brush.radialGradient(
             listOf(Color(0x22291147),Color(0xC111061E)))).giltCorners())
-        Box(Modifier.fillMaxSize().padding(8.dp)){ HeroFigure(look,form) }
+        TerraceActor(look,style,air,sceneTime(false),Modifier.fillMaxSize().padding(8.dp))
     }
 }
 

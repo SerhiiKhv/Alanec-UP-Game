@@ -58,6 +58,14 @@ final class ArenaArt {
     }
     private static final float[] span={1f,.90f,1.04f,.78f,.92f,1f};
     private final Map<String,Bitmap> active=new HashMap<>();
+    private HeroMarks marks;
+    private String heroArt;
+    private Bitmap helmet;
+    void style(Resources res,String role,HeroMarks style){
+        marks=style;
+        heroArt=role;
+        if(style.helm!=0 && helmet==null)helmet=BitmapFactory.decodeResource(res,style.helm);
+    }
     private final Rect src=new Rect();
     private final RectF dst=new RectF();
     private final Paint ink=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
@@ -95,6 +103,7 @@ final class ArenaArt {
         src.set(sx,sy,sx+CELL,sy+CELL);
         dst.set(left,top,left+size,top+size);
         canvas.drawBitmap(art,src,dst,ink);
+        if(role.equals(heroArt))marks.frame(canvas,helmet,ink,role,pose,left,top,size);
     }
     private static final int[] BASE_FEET={497,488,491,985,995,995};
 
@@ -111,6 +120,8 @@ final class ArenaArt {
             top=713;
         }
         drawPart(canvas,art,originX,originY,scale,left,top,left+cell,(pose/3+1)*cell);
+        if("PLAIN".equals(heroArt))marks.frame(canvas,helmet,ink,heroArt,pose,
+            originX+left*scale,originY+(pose/3)*cell*scale,cell*scale);
     }
 
     private void drawPart(Canvas canvas,Bitmap art,float x,float y,float scale,int l,int t,int r,int b){

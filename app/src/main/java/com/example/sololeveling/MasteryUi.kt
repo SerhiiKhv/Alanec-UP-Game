@@ -58,7 +58,7 @@ internal fun FormsScreen(g:Game,back:()->Unit) {
                         .clickable { selected=i },contentScale=ContentScale.Crop)
             }
         }
-            HeroStage(f.outfit,Modifier.fillMaxWidth().height(198.dp),f)
+            HeroStage(f.outfit,Modifier.fillMaxWidth().height(198.dp),style=g.style.copy(aura=f.color))
             ChapterHeading(R.drawable.gem_crystal,f.branch.label,"$stage / 2")
         }) {
             Text("${f.title}  →  ${f.finalTitle}",color=tone,fontWeight=FontWeight.Bold,fontSize=17.sp)

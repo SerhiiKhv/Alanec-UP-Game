@@ -103,7 +103,7 @@ internal fun BattleWorld.make(g:GearData,f:Formula):Pair<GearData,BattleWorld>? 
 internal data class Loadout(val runes:List<DamageType> = emptyList(),val potion:Formula?=null,val form:PathForm?=null,val tier:Int=0,
                             val pet:Familiar?=null,val petRank:Int=0,
                             // null denotes a fight started before appearance snapshots existed.
-                            val outfit:List<Item>?=null,val cosmetic:SetLook?=null) {
+                            val outfit:List<Item>?=null,val cosmetic:SetLook?=null,val showHelm:Boolean=false) {
     val title get()=if(tier==2)form?.finalTitle else form?.title
     fun apply(u:Fighter):Fighter {
         val high=tier==2

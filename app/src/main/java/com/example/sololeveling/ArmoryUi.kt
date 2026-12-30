@@ -28,6 +28,11 @@ internal fun ArmoryHall(g:Game) {
     val counts=remember(a.catalog) { wardrobe.associateWith { a.collected(it).size } }
     var selected by rememberSaveable { mutableStateOf(a.skin ?: g.gear.items.activeLook().takeUnless { it==SetLook.PLAIN }
         ?: wardrobe.maxBy { counts.getValue(it) }) }
+    var fitting by rememberSaveable { mutableStateOf(false) }
+    if(fitting){
+        LandscapeDialog("Примірочна",{fitting=false},width=950.dp){FittingRoom(g,selected)}
+        return
+    }
     val index=wardrobe.indexOf(selected)
     val strip=rememberLazyListState()
     LaunchedEffect(index){strip.animateScrollToItem((index-2).coerceAtLeast(0))}
@@ -45,7 +50,7 @@ internal fun ArmoryHall(g:Game) {
                 if(kotlin.math.abs(dx)>48.dp.toPx())step(if(dx<0)1 else -1)
             }) { change,move->change.consume();dx+=move }
         }) {
-            HeroStage(selected,Modifier.matchParentSize())
+            HeroStage(selected,Modifier.matchParentSize(),style=g.style)
             for(dir in listOf(-1,1)){
                 Box(Modifier.align(if(dir<0) Alignment.CenterStart else Alignment.CenterEnd).padding(7.dp)
                     .size(44.dp).clip(tile).background(ink).border(1.dp,gilt.copy(alpha=.58f),tile)
@@ -53,6 +58,7 @@ internal fun ArmoryHall(g:Game) {
                     contentAlignment=Alignment.Center){Text(if(dir<0)"‹" else "›",color=Gold,fontSize=28.sp)}
             }
         }
+        LifeButton("Порівняти в примірочній",Modifier.fillMaxWidth()){fitting=true}
         ChapterHeading(if(displayed==selected)R.drawable.gem_check else R.drawable.gem_bag,selected.title,"${pieces.size}/8")
         Milestones(pieces.size,8,if(full)Gold else AmethystLight)
         Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),horizontalArrangement=Arrangement.SpaceBetween){

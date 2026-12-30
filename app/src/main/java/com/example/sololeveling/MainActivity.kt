@@ -690,7 +690,7 @@ fun App(g: Game) {
                 Row(Modifier.fillMaxSize(),horizontalArrangement=Arrangement.Absolute.Left) {
                     Box(Modifier.weight(1f).fillMaxHeight().then(if(rail)Modifier.absolutePadding(left=10.dp) else Modifier)
                         .sceneChange(tab)) {
-                        WorldClock(paused=overlay || g.banner!=null) {
+                        WorldClock(paused=overlay || g.banner!=null || g.moments.isNotEmpty()) {
                             KingdomAudio(g,tab,cityPage.value,inArena)
                             when(tab) {
                                 0 -> HeroScreen(g,{selectTab(1)},{settings=true},{report=true},{selectTab(3,"home")}) { selectTab(it) }

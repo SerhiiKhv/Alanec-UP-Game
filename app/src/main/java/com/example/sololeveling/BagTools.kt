@@ -18,6 +18,10 @@ internal data class Difference(val title:String,val delta:Double,val percent:Boo
 internal fun compareGear(items:List<Item>,candidate:Item,streak:Int,build:CombatBuild):List<Difference> {
     val old=items.worn()
     val next=if(candidate.eq)old.filterNot { it.id==candidate.id } else old.previewWith(candidate)
+    return compareWorn(old,next,streak,build)
+}
+
+internal fun compareWorn(old:List<Item>,next:List<Item>,streak:Int,build:CombatBuild):List<Difference> {
     val a=computeBonuses(old,streak)
     val b=computeBonuses(next,streak)
     val before=old.lookCounts()
@@ -54,8 +58,13 @@ internal fun Comparison(g:Game,item:Item) {
     val diffs=remember(g.gear.items,item,g.streak,g.battleWorld.build) {
         compareGear(g.gear.items,item,g.streak,g.battleWorld.build)
     }
+    GearDifferences(when { item.eq->"Якщо зняти";current==null->"Якщо одягнути";else->"Замість «${current.name}»" },diffs)
+}
+
+@Composable
+internal fun GearDifferences(title:String,diffs:List<Difference>){
     Column(Modifier.fillMaxWidth().background(Color(0xff211632),RoundedCornerShape(10.dp)).padding(9.dp)) {
-        Text(when { item.eq->"Якщо зняти";current==null->"Якщо одягнути";else->"Замість «${current.name}»" },
+        Text(title,
             color=NeonSoft,fontSize=13.sp,fontWeight=FontWeight.Bold)
         if(diffs.isEmpty())Text("Характеристики не зміняться",color=Dim,fontSize=12.sp)
         for(d in diffs) {

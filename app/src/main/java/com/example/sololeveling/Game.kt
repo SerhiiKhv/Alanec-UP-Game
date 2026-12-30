@@ -453,6 +453,11 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         val started=lastFull==day || done.any { it=="x" || allEx[it]?.physical==true }
         changeLife(day,life.toggleRest(epoch,started))
     }
+    private fun growth()=HeroGrowth(level,combatLevel,battleWorld.build,battleWorld.records,battleWorld.artisan.form,armory.catalog)
+    private var lastGrowth=growth()
+    internal var moments by mutableStateOf(emptyList<HeroMoment>())
+        private set
+
     init { roll() }
 
     val displayName: String get() = if (playerName.isBlank()) "Мисливець" else playerName
@@ -636,6 +641,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
     }
 
     fun dismissBanner() {
+        moments=emptyList()
         banner = null
         examBannerResult = null
         receipt=null
@@ -1539,6 +1545,10 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
             if (newly.isNotEmpty() && banner == null) note("Відкрито новий шлях: " + newly.joinToString(", "),awardType=Award.DISCOVERY)
         }
         armory=armory.scan(gear)
+        val currentGrowth=growth()
+        val changes=lastGrowth.changes(currentGrowth)
+        if(changes.isNotEmpty())moments=moments+changes
+        lastGrowth=currentGrowth
         val edit = ProgressValues()
             .putString("armoryV1",armory.encode())
             .putString("lifeV1",life.encoded)

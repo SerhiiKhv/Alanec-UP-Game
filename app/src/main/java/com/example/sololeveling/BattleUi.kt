@@ -143,6 +143,8 @@ internal fun CombatLevelPanel(g: Game) {
 @Composable
 internal fun FightScreen(g: Game,f: Fight) {
     val skin=f.kit.battleLook(g.gear.items)
+    val style=g.battleWorld.build.style(f.kit,g.armory.effects)
+    val marks=remember(style,skin){style.marks(skin)}
     var selected by remember(f.rift.id) { mutableStateOf("") }
     var inspected by remember(f.rift.id) { mutableStateOf("") }
     val info=f.foes.firstOrNull { it.id==inspected && it.alive }
@@ -190,7 +192,7 @@ internal fun FightScreen(g: Game,f: Fight) {
     val closePanel = { openPanel="" }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if(maxWidth>=490.dp && maxWidth>maxHeight && maxHeight>=232.dp) {
-            CinemaBattle(f,skin,target,pending?.cue,playing,canAct,
+            CinemaBattle(f,skin,marks,target,pending?.cue,playing,canAct,
                 choose={ selected=it },inspect={ inspected=it },panel={ openPanel=it },
                 retreat={ askRetreat=true },dispatch={ action -> if(playing) g.playTurn(f,action,target,skin) })
         } else {
@@ -229,6 +231,7 @@ internal fun FightScreen(g: Game,f: Fight) {
                         view.shakeEnabled=android.animation.ValueAnimator.areAnimatorsEnabled()
                         view.setTargetListener { id -> if(!busy) selected=id }
                         view.setInspectListener { id -> if(!busy) inspected=id }
+                        view.style(skin.role,marks)
                         view.setScene(arenaActors(f,skin),target,f.current,pending?.cue,playing)
                     })
                 }
@@ -408,7 +411,7 @@ internal fun ResultScreen(g: Game,r: BattleResult) {
         Panel {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(7.dp)){
-                if(r.won)AwardSeal(R.drawable.gem_trophy,68.dp)
+                if(r.won)AwardSeal(R.drawable.gem_trophy,68.dp,effects=g.armory.effects)
                 else Pic(R.drawable.gem_swords,36)
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
                     Glow(if(r.won)"Перемога" else "Битву завершено",21,if(r.won)Gold else Ivory)

@@ -1,83 +1,167 @@
 package com.example.sololeveling
 
-import android.content.res.Resources
-import android.graphics.*
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.foundation.Canvas as PreviewCanvas
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.*
 import kotlinx.coroutines.delay
 
-/** Changing pieces within a look does not rebuild the terrace or decode any item icons. */
-@Composable
-internal fun rememberPortrait(look:SetLook,day:Boolean,form:PathForm?):ImageBitmap {
-    val res=LocalContext.current.resources
-    return remember(look,day,form,res) { terrace(res,look,day,form).asImageBitmap() }
-}
+private val poses=listOf("Стійка","Захист","Замах","Удар","Віддача","Чари")
 
-private fun terrace(res:Resources,look:SetLook,day:Boolean,form:PathForm?):Bitmap {
-    fun art(id:Int)=BitmapFactory.decodeResource(res,id)
-    val output=Bitmap.createBitmap(720,1080,Bitmap.Config.ARGB_8888)
-    val canvas=Canvas(output)
-    val ink=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    canvas.drawBitmap(art(if(day)R.drawable.wear_day else R.drawable.wear_night),null,Rect(0,0,720,1080),ink)
-    if(form!=null) {
-        val tint=(form.color and 0xffffff) or 0x62000000
-        ink.shader=RadialGradient(360f,510f,380f,tint,Color.TRANSPARENT,Shader.TileMode.CLAMP)
-        canvas.drawRect(0f,0f,720f,1080f,ink)
-        ink.shader=null
-    }
-    val body=art(look.idle)
-    val scale=minOf(844f/body.height,690f/body.width)
-    val w=body.width*scale
-    val h=body.height*scale
-    val feet=937f
-    ink.color=0x87090315.toInt()
-    canvas.drawOval(188f,feet-24,532f,feet+6,ink)
-    ink.color=Color.WHITE
-    canvas.drawBitmap(body,null,RectF(360-w/2,feet-h,360+w/2,feet),ink)
-    return output
-}
-
-/** Replay on demand using the arena's own sprite, registration points and frame sizes. */
 @Composable
-internal fun FittingPreview(look:SetLook,portrait:ImageBitmap) {
-    var playing by remember(look) { mutableStateOf(false) }
+private fun LookPanel(look:SetLook,style:HeroStyle,pose:Int,label:String,mod:Modifier){
     val res=LocalContext.current.resources
-    TextButton(onClick={playing=!playing}) {
-        Text(if(playing) "До портрета" else "Показати в бою", color=NeonSoft)
-    }
-    val box=Modifier.fillMaxWidth().heightIn(max=360.dp).aspectRatio(2f/3f)
-    if(!playing) {
-        Image(portrait,look.title,box)
-        return
-    }
-    val art=remember(res,look) { ArenaArt().apply { preparePreview(res,look.role) } }
-    var frame by remember(look) { mutableIntStateOf(ArenaMotion.READY) }
-    LaunchedEffect(look) {
-        for((pose,ms) in listOf(0 to 600L,1 to 440L,2 to 330L,3 to 310L,1 to 250L,
-                               0 to 360L,4 to 390L,1 to 330L,5 to 660L,0 to 480L)) {
-            frame=pose
-            delay(ms)
+    val shape=RoundedCornerShape(12.dp)
+    Column(mod.clip(shape).background(Color(0xff170e23)).border(gameEdge(false),shape)){
+        Text(label,Modifier.padding(horizontal=8.dp,vertical=4.dp),color=Gold,fontSize=13.sp,fontWeight=FontWeight.Bold)
+        val box=Modifier.fillMaxWidth().weight(1f)
+        if(pose<0)HeroStage(look,box,style) else Box(box){
+            Image(painterResource(R.drawable.arena_grove),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
+            val art=remember(res,look){ArenaArt().apply {preparePreview(res,look.role)}}
+            val marks=remember(style,look){style.marks(look)}
+            SideEffect { art.style(res,look.role,marks) }
+            val clock=sceneTime(!style.effects)
+            Canvas(Modifier.fillMaxSize()){
+                val h=minOf(size.height*.77f,size.width*.76f)
+                val feet=(size.height+h)*.5f
+                val x=size.width*(if(pose==ArenaMotion.STRIKE).43f else .5f)
+                drawIntoCanvas {
+                    marks.circle(it.nativeCanvas,x,feet,h,clock.longValue/1000f,1f)
+                    art.draw(it.nativeCanvas,look.role,pose,x,feet,h,1f,0f)
+                    if(pose==ArenaMotion.READY)marks.ready(it.nativeCanvas,x,feet,h,clock.longValue/1000f)
+                }
+            }
         }
-        playing=false
+        Text(look.title,Modifier.padding(horizontal=8.dp,vertical=5.dp),color=Ivory,fontSize=13.sp,
+            lineHeight=16.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
     }
-    Box(box) {
-        Image(painterResource(R.drawable.arena_grove),null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
-        PreviewCanvas(Modifier.fillMaxSize()) {
-            val pose=frame
-            val h=minOf(size.height*.62f,size.width*.76f)
-            drawIntoCanvas { art.draw(it.nativeCanvas,look.role,pose,size.width*.47f,size.height*.82f,h,1f,0f) }
+}
+
+@Composable
+internal fun FittingPreview(look:SetLook,style:HeroStyle){
+    var pose by rememberSaveable { mutableIntStateOf(-1) }
+    LookPanel(look,style,pose,poses.getOrNull(pose) ?: "Тераса",Modifier.fillMaxWidth().height(239.dp))
+    LifeButton(if(pose<0)"Показати в бою" else "До тераси",Modifier.fillMaxWidth()){
+        pose=if(pose<0)0 else -1
+    }
+    if(pose>=0)LaunchedEffect(look){
+        for(p in listOf(0,1,2,3,4,5,0)){
+            pose=p
+            delay(630)
+        }
+        pose=-1
+    }
+}
+
+/** Preview is a draft. Only the explicit actions below write to the armory or equip a kit. */
+@Composable
+internal fun FittingRoom(g:Game,initial:SetLook?=null){
+    val a=g.armory
+    val current=a.display(g.gear.items)
+    var selected by rememberSaveable { mutableStateOf(initial ?: current) }
+    var helmet by rememberSaveable { mutableStateOf(a.showHelm) }
+    var comparing by rememberSaveable { mutableStateOf(true) }
+    var kits by rememberSaveable { mutableStateOf(false) }
+    var manage by rememberSaveable { mutableStateOf(false) }
+    var index by rememberSaveable { mutableIntStateOf(a.kits.keys.minOrNull() ?: 0) }
+    var pose by rememberSaveable { mutableIntStateOf(-1) }
+    val kit=a.kits[index]
+    val trial=if(kits && kit!=null)a.applyKit(index,g.gear,g.level) else null
+    val worn=(trial?.g ?: g.gear).items.worn()
+    val style=g.battleWorld.heroStyle(worn,a).copy(helmet=if(kits)a.showHelm else helmet)
+    val look=if(kits)a.display(worn) else selected
+    val strip=rememberLazyListState()
+    val looks=SetLook.values().toList()
+    val unlocked=selected==SetLook.PLAIN || a.complete(selected)
+    if(manage)KitDialog(g){manage=false}
+    Row(Modifier.fillMaxSize().padding(vertical=5.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+        Column(Modifier.weight(1.2f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(6.dp)){
+            Row(Modifier.weight(1f).fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){
+                if(comparing)LookPanel(current,g.style,pose,"Зараз",Modifier.weight(1f).fillMaxHeight())
+                LookPanel(look,style,pose,"Примірка",Modifier.weight(1f).fillMaxHeight())
+            }
+            Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                LifeOption("Тераса",pose<0,Modifier.weight(1f)){pose=-1}
+                LifeOption("Бій",pose>=0,Modifier.weight(1f)){pose=0}
+                LifeOption("Порівняти",comparing,Modifier.weight(1.35f)){comparing=!comparing}
+            }
+        }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            verticalArrangement=Arrangement.spacedBy(7.dp)){
+            if(pose>=0)Row(verticalAlignment=Alignment.CenterVertically){
+                SmallBtn("‹",Modifier.width(48.dp)){pose=Math.floorMod(pose-1,poses.size)}
+                Box(Modifier.weight(1f),contentAlignment=Alignment.Center){Text(poses[pose],color=Gold)}
+                SmallBtn("›",Modifier.width(48.dp)){pose=(pose+1)%poses.size}
+            }
+            ChoiceStrip(listOf("Образи","Набори"),if(kits)1 else 0){kits=it==1}
+            if(!kits){
+                LaunchedEffect(selected){strip.scrollToItem((selected.ordinal-1).coerceAtLeast(0))}
+                LazyRow(state=strip,horizontalArrangement=Arrangement.spacedBy(5.dp)){
+                    items(looks,key={it.name}){ set->
+                        val chosen=selected==set
+                        Column(Modifier.width(62.dp).folio(chosen).clickable { selected=set }.padding(4.dp),
+                            horizontalAlignment=Alignment.CenterHorizontally){
+                            Image(painterResource(set.face),set.title,Modifier.size(47.dp))
+                            Text(if(set==SetLook.PLAIN)"База" else "${a.collected(set).size}/8",
+                                color=if(chosen)Gold else Ivory,fontSize=12.sp)
+                        }
+                    }
+                }
+                Text(look.title,color=Gold,fontWeight=FontWeight.Bold,fontSize=16.sp)
+                SwitchRow("Показувати шолом",helmet){helmet=it}
+                if(helmet!=a.showHelm)LifeButton("Зберегти шолом",Modifier.fillMaxWidth()){
+                    g.updateArmory(a.copy(showHelm=helmet))
+                }
+                if(selected!=SetLook.PLAIN){
+                    val fixed=a.skin==selected
+                    LifeButton(when{fixed->"Образ закріплено";unlocked->"Закріпити образ";else->"Знайди всі 8 частин"},
+                        Modifier.fillMaxWidth(),unlocked && !fixed){
+                        g.updateArmory(a.copy(skin=selected,showHelm=helmet))
+                    }
+                }
+                if(a.skin!=null)LifeButton("Вигляд за спорядженням",Modifier.fillMaxWidth()){
+                    g.updateArmory(a.copy(skin=null,showHelm=helmet))
+                    selected=g.gear.items.activeLook()
+                }
+                Passage("Чотири одягнені частини змінюють образ. Збери всі вісім, щоб закріпити його незалежно від спорядження. Образ і шолом не змінюють показників.",NeonSoft)
+            }else{
+                Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                    repeat(5){i->LifeOption("${i+1}",index==i,Modifier.width(46.dp)){index=i}}
+                }
+                Passage(kit?.name ?: "Порожній набір",Gold)
+                if(trial!=null && trial.msg==null){
+                    val before=g.gear.items.worn()
+                    Row(Modifier.fillMaxWidth()){
+                        worn.forEach { item->GearArt(item,Modifier.weight(1f).height(40.dp)) }
+                    }
+                    GearDifferences("Зміна показників",compareWorn(before,worn,g.streak,g.battleWorld.build))
+                    a.skin?.let { Passage("Закріплено образ «${it.title}».",NeonSoft) }
+                    val busy=g.battleWorld.battle!=null
+                    LifeButton(if(busy)"Доступно після бою" else if(before==worn)"Уже одягнено" else "Одягнути набір",
+                        Modifier.fillMaxWidth(),!busy && before!=worn){g.applyKit(index)}
+                }else trial?.msg?.let { Passage(it,Gold) }
+                LifeButton("Зберегти або змінити набори",Modifier.fillMaxWidth()){manage=true}
+            }
+            ReadingBlock("Майстерність · ${style.title}"){
+                Passage("Відзнаки з’являються за навичку рівня 1, 3 і 5. Пробудження також підвищує відзнаку.",NeonSoft)
+                if(style.runes.isNotEmpty())Passage(style.runes.joinToString(" · "){it.label},Gold)
+                SwitchRow("Декоративні ефекти",a.effects){g.updateArmory(a.copy(effects=it))}
+            }
         }
     }
 }

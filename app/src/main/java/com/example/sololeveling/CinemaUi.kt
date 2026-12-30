@@ -181,7 +181,7 @@ private fun RowScope.Order(label:String, art:Int, enabled:Boolean, glow:Color,
 }
 
 @Composable
-internal fun CinemaBattle(f:Fight, skin:SetLook, target:String, cue:BattleArenaView.Cue?,
+internal fun CinemaBattle(f:Fight, skin:SetLook, marks:HeroMarks, target:String, cue:BattleArenaView.Cue?,
                           playing:Boolean, canAct:Boolean, choose:(String)->Unit, inspect:(String)->Unit,
                           panel:(String)->Unit, retreat:()->Unit, dispatch:(String)->Unit) {
     val enemy=f.foes.firstOrNull { it.alive && it.id==target }
@@ -218,6 +218,7 @@ internal fun CinemaBattle(f:Fight, skin:SetLook, target:String, cue:BattleArenaV
             view.shakeEnabled=android.animation.ValueAnimator.areAnimatorsEnabled()
             view.setTargetListener { if(cue==null) choose(it) }
             view.setInspectListener { if(cue==null) inspect(it) }
+            view.style(skin.role,marks)
             view.setScene(actors,target,f.current,cue,playing)
         })
         // Rounded display corners can clip the plaque even with no reported cutout.

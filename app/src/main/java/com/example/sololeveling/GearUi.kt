@@ -661,6 +661,7 @@ internal fun InventoryScreen(g: Game, onBack: () -> Unit) {
             HeroBack(onBack)
             Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
             Chip("Спорядження",section==0){ section=0 }
+            Chip("Примірочна",section==4){ section=4 }
             Chip("Палата",section==3){ section=3 }
             Chip("Матеріали",section==1){ section=1 }
             Chip("Ефекти",section==2){ section=2 }
@@ -669,6 +670,7 @@ internal fun InventoryScreen(g: Game, onBack: () -> Unit) {
         }
         Box(Modifier.weight(1f).fillMaxWidth().sceneChange(section)){
         if (section==0) EquipmentWorkspace(g,Modifier.fillMaxSize()) { g.inspect(it);sel=it }
+        else if(section==4)FittingRoom(g)
         else if(section==3)ArmoryHall(g)
         else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
             if (section==1) Workshop(g) else GearEffects(g)
@@ -685,13 +687,13 @@ internal fun InventoryScreen(g: Game, onBack: () -> Unit) {
             title = { Glow(if(preview)"ПРИМІРКА" else "ПРЕДМЕТ", 18) },
             dismissButton = {
                 TextButton(onClick={preview=!preview}) {
-                    Text(if(preview)"Опис" else "Приміряти",color=NeonSoft)
+                    Text(if(preview)"Опис" else if(si.eq)"Огляд без речі" else "Приміряти",color=NeonSoft)
                 }
             },
             text = { Column(Modifier.verticalScroll(rememberScrollState())) {
                 if(preview) {
                     Text(si.name,color=Gold,fontWeight=FontWeight.Bold)
-                    val worn=g.gear.items.previewWith(si)
+                    val worn=if(si.eq)g.gear.items.worn().filterNot { it.id==si.id } else g.gear.items.previewWith(si)
                     val result=g.armory.display(worn)
                     val trial=SetLook.of(si)
                     val n=trial?.let { worn.lookCounts()[it] } ?: 0
@@ -710,8 +712,8 @@ internal fun InventoryScreen(g: Game, onBack: () -> Unit) {
                         n>=LOOK_THRESHOLD -> "4 + 4 · пріоритет має комплект зі зброєю"
                         else -> "${trial.title} · $n/$LOOK_THRESHOLD для зміни образу"
                     },color=Dim,fontSize=12.sp)
-                    val look=rememberPortrait(result,climate(LocalWorldTime.current).daylight,g.battleWorld.artisan.form)
-                    FittingPreview(result,look)
+                    FittingPreview(result,g.battleWorld.heroStyle(worn,g.armory))
+                    Comparison(g,si)
                 } else ItemCard(g, si)
             } },
             confirmButton = {

@@ -2,11 +2,8 @@ package com.example.sololeveling
 
 import androidx.compose.animation.core.animateFloatAsState
 
-import androidx.compose.ui.res.imageResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.background
@@ -26,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -163,7 +159,7 @@ private fun HeroHome(
             Image(painterResource(if(air.lighting.dayPainting)R.drawable.terrace_day else R.drawable.terrace_night),
                 null,contentScale=ContentScale.FillBounds)
             WorldSky(air,onlyWonders=true)
-            HeroFigure(look,world.artisan.form)
+            TerraceActor(look,g.style,air,sceneTime(false),Modifier.fillMaxSize())
             HeroIdentity(g,look,small,onSettings)
             HeroStats(g,onDaily,small){open(HeroPage.PROGRESS)}
             Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) {
@@ -273,25 +269,6 @@ private fun HeroStats(g:Game,onDaily:()->Unit,small:Boolean,showQuest:Boolean=tr
                 Text("Іспит на ранг ${g.examTarget}  ›", Modifier.padding(start=8.dp), color = gilded, fontWeight = FontWeight.Bold)
             }
         }
-    }
-}
-
-@Composable
-internal fun HeroFigure(look:SetLook,form:PathForm?) {
-    Box(Modifier.fillMaxSize().drawWithCache {
-        val mid=Offset(size.width*.5f,size.height*.52f)
-        val halo=form?.let { Brush.radialGradient(listOf(Color(it.color).copy(alpha=.21f),
-            Color.Transparent),mid,size.minDimension*.52f) }
-        val foot=Offset(size.width*.5f,size.height*.986f)
-        val shade=Brush.radialGradient(listOf(Color(0xAB0C071B),Color.Transparent),foot,size.minDimension*.235f)
-        onDrawBehind {
-            if(halo!=null)drawRect(halo)
-            scale(1f,.11f,foot){drawCircle(shade,size.minDimension*.235f,foot)}
-        }
-    },contentAlignment=Alignment.BottomCenter) {
-        Image(androidx.compose.ui.graphics.ImageBitmap.imageResource(look.idle),look.title,Modifier.fillMaxSize(),
-            contentScale=ContentScale.Fit,alignment=Alignment.BottomCenter,
-            filterQuality=androidx.compose.ui.graphics.FilterQuality.High)
     }
 }
 
@@ -419,7 +396,7 @@ private fun Terrace(
             g.audio.preview=if(sample==null)null else weather
             onDispose { g.audio.preview=null }
         }
-        TerraceScene(weather,sample ?: look,world.artisan.form,display,flags,details || gallery || heraldry,
+        TerraceScene(weather,sample ?: look,g.style,display,flags,details || gallery || heraldry,
             viewing || sample!=null,telescope,sample!=null){viewing=false}
         if(sample!=null){
             TerracePreview(sample,weather,{preview=it},{sampleAir=it},{preview=null},
@@ -542,7 +519,7 @@ private fun Terrace(
         if(gallery)InteriorSheet("Зала трофеїв",{gallery=false}){Gallery(g)}
         if(details) LandscapeDialog("Профіль героя",{details=false}) {
             ReadingPanes(.39f,first={
-                HeroStage(look,Modifier.fillMaxWidth().height(193.dp),g.battleWorld.artisan.form)
+                HeroStage(look,Modifier.fillMaxWidth().height(193.dp),style=g.style)
                 LifeButton(look.title,Modifier.fillMaxWidth(),icon=R.drawable.gem_bag){open(HeroPage.INVENTORY)}
             }) {
                 Column(Modifier.fillMaxWidth().folio()){

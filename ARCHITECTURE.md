@@ -21,8 +21,8 @@
 | Англійська та словник | StudyUi, WordTopicsUi, Language, WordTopics, Life | WordTopicsTest, LifeTest |
 | Особисті цілі, рекорди й трофеї | PersonalUi, PersonalPath, PathCodec, EstateUi | PersonalPathTest |
 | Есенція, вівтарі, експедиція духа | WillUi, Will, Game, BattleStorage | WillTest |
-| Герой, спорядження, збройна палата | HeroUi, HeroFrame, GearUi, Gear, GearCatalog, BagTools, Armory, ArmoryUi | HeroFrameTest, ArmoryTest, WearPlanTest |
-| Пози, комплекти та анімації | WearPlan, SetTalents, OutfitArt, OutfitCatalog, ArenaArt, ArenaMotion | TailoringTest, VisualCombatTest |
+| Герой, спорядження, збройна палата | HeroUi, HeroFrame, GearUi, Gear, GearCatalog, BagTools, Armory, ArmoryUi, HeroGrowth, RewardUi | HeroFrameTest, ArmoryTest, WearPlanTest, HeroStyleTest |
+| Пози, комплекти та анімації | WearPlan, SetTalents, OutfitArt, OutfitCatalog, HeroStyle, HeroMarks, ArenaArt, ArenaMotion | TailoringTest, VisualCombatTest, HeroStyleTest |
 | Мапи, події, розломи й нашестя | AtlasUi, FrontierUi, IllustratedMap, WorldSky, LivingWorld, BattleWorld, Locations, HuntRules | IllustratedMapTest, LivingWorldTest, LocationTest |
 | Глибини підземель, печатки й кімнати | Depths, DepthsUi, AtlasUi, BattleUi, BattleEngine, BattleStorage, Game | DepthsTest |
 | Бій, черга ходів і шкода | BattleUi, BattleEngine, BattleTactics, BattleDamage, BattleDifficulty, CombatMath, EncounterHealth | BattleEngineTest, BattleTacticsTest, DamagePreviewTest, EnemyHealthTest |
@@ -42,6 +42,9 @@
 
 ## Потоки даних
 
+- `OutfitArt.FittingRoom` порівнює поточний вигляд із чернеткою. Примірка набору працює на копії спорядження. `HeroStyle` визначає майстерність, колір аури й руни. `HeroMarks` містить прив’язки шолома до шести поз, а `weaponPoint` задає місце відблиску для кожного образу.
+- `armoryV1` читає старі вісім полів і два додаткові прапорці `showHelm` та `effects`. За замовчуванням шолом схований, ефекти ввімкнено. `Armory.snapshot` фіксує вигляд і шолом на початку бою. Відсутнє поле `fight.showHelm` означає false. Ключі архіву прогресу ті самі.
+- `HeroGrowth.changes` порівнює стан при збереженні з попереднім станом у пам’яті. `HeroMoment` лише показує зміни й не виконує повторних нарахувань.
 - Реальна дія проходить через `Game.complete`, `completeBoss` або відповідний метод тренування. Зіставляй запис із методом скасування та переходом доби в `roll`. Збережені суми нагород дозволяють скасувати дію після зміни спорядження.
 - Бій проходить через `startBattle`, `playTurn` і `acceptFight`. Це місце розподілу нагород. Для особливих режимів перевіряй також їхні власні методи завершення. Відображення результату саме собою не має повторювати виплату.
 - `RewardBalance.changeTo` обчислює показані суми з різниці балансів. `RewardReceipt`, підпис нагороди та список ілюстрацій існують у пам’яті до закриття. Бойовий підсумок читає збережений `BattleResult`. Анімації не змінюють прогрес, попередня сцена одразу звільняє обробники керування.

@@ -24,7 +24,9 @@ internal data class Armory(
     val kits:Map<Int,KitSlot> = emptyMap(),
     val skin:SetLook? = null,
     val order:BagOrder = BagOrder.POWER,
-    val next:Int = 1
+    val next:Int = 1,
+    val showHelm:Boolean=false,
+    val effects:Boolean=true
 ) {
     fun scan(gear:GearData,initial:Boolean=false):Armory {
         val ids=gear.items.map { it.id }.toSet()
@@ -37,7 +39,7 @@ internal data class Armory(
     fun complete(look:SetLook)=look!=SetLook.PLAIN && collected(look).size==GearInfo.slotNames.size
     private fun unlockedSkin()=skin?.takeIf { complete(it) }
     fun display(items:List<Item>)=unlockedSkin() ?: items.activeLook()
-    fun snapshot(kit:Loadout,items:List<Item>)=kit.copy(outfit=items.worn(),cosmetic=unlockedSkin())
+    fun snapshot(kit:Loadout,items:List<Item>)=kit.copy(outfit=items.worn(),cosmetic=unlockedSkin(),showHelm=showHelm)
     fun reserved(id:Int)=kits.values.any { id in it.ids }
     fun protected(id:Int)=id in locks || reserved(id)
     fun orderOf(items:List<Item>):List<Item> = items.sortedWith(when(order) {
@@ -75,14 +77,15 @@ internal data class Armory(
         val saved=kits.toSortedMap().entries.joinToString(";") { (i,k) ->
             "$i:"+Base64.getEncoder().encodeToString(k.name.toByteArray())+":"+k.ids.sorted().joinToString(",")
         }
-        return listOf("1",next.toString(),catalog.sorted().joinToString(","),locks.sorted().joinToString(","),
+        val base=listOf("1",next.toString(),catalog.sorted().joinToString(","),locks.sorted().joinToString(","),
             fresh.sorted().joinToString(","),saved,skin?.name.orEmpty(),order.name).joinToString("|")
+        return if(!showHelm && effects)base else "$base|${if(showHelm)1 else 0}|${if(effects)1 else 0}"
     }
     companion object {
         fun read(text:String?,gear:GearData):Armory {
             if(text==null)return Armory().scan(gear,true)
             val p=text.split('|')
-            require(p.size==8 && p[0]=="1" && p[1].toInt()==gear.nextId)
+            require((p.size==8 || p.size==10 && p.takeLast(2).all { it=="0" || it=="1" }) && p[0]=="1" && p[1].toInt()==gear.nextId)
             val byId=gear.items.associateBy { it.id }
             fun numbers(s:String):Set<Int> = if(s.isEmpty()) emptySet() else s.split(',').map { it.toInt() }.toSet()
             fun refs(s:String)=numbers(s).also { require(byId.keys.containsAll(it)) }
@@ -98,7 +101,7 @@ internal data class Armory(
                 kits[i]=KitSlot(name,ids)
             }
             val state=Armory(numbers(p[2]),refs(p[3]),refs(p[4]),kits,p[6].takeIf { it.isNotEmpty() }?.let { SetLook.valueOf(it) },
-                BagOrder.valueOf(p[7]),gear.nextId)
+                BagOrder.valueOf(p[7]),gear.nextId,p.getOrNull(8)=="1",p.getOrNull(9)!="0")
             require(state.catalog.all { it in 0 until (GearCatalog.MAX_VARIANT+1)*40 })
             require(state.skin==null || state.complete(state.skin))
             return state.scan(gear,true)

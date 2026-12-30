@@ -60,6 +60,11 @@ public final class BattleArenaView extends View {
     private Map<String,ArenaHudLayout.Box> idleHud;
     private float idleWidth,idleHeight;
     private int ambience=0xffd09cff;
+    private HeroMarks marks;
+    void style(String role,HeroMarks value){
+        marks=value;
+        art.style(getResources(),role,value);
+    }
     public void setAmbience(int color){ambience=color;}
     private void form(List<Actor> list){
         art.prepare(getResources(),list);
@@ -134,6 +139,9 @@ public final class BattleArenaView extends View {
         r.previousFrame=ArenaMotion.pose(cue==null?"":cue.kind,p-span,source,hit);
         if(source && "RISE_WIND".equals(a.artwork) && "MAGIC".equals(cue.kind)){
             r.frame=windPose(p);r.previousFrame=windPose(p-span);
+        }
+        if(hero && marks!=null && marks.effects && marks.mastery>=2 && a.shield>0 && cue==null){
+            r.frame=r.previousFrame=ArenaMotion.BLOCK;
         }
         r.mix=1f;
         if(r.previousFrame!=r.frame){
@@ -245,7 +253,9 @@ public final class BattleArenaView extends View {
             boolean chosen=a.id.equals(selected);
             int accent=chosen?0xffffca69:(a.aura!=0?a.aura:ArenaMotion.tint(a.role));
             fx.contact(c,r.hpX,r.footY,r.height,accent,chosen||a.id.equals(current),r.opacity,dt);
-            if(a.radiance!=0)fx.crown(c,r.hpX,r.feet,r.height,dt,a.radiance,r.opacity);
+            boolean hero=a.id.equals("hero");
+            if(hero && marks!=null)marks.circle(c,r.hpX,r.footY,r.height,dt,r.opacity);
+            if(a.radiance!=0 && (!hero || marks==null || marks.effects))fx.crown(c,r.hpX,r.feet,r.height,dt,a.radiance,r.opacity);
         }
         for(Rendered r:renders){
             Actor a=r.actor;
@@ -267,9 +277,11 @@ public final class BattleArenaView extends View {
             if(a.warning>=0 && (cue==null || progress<ArenaMotion.IMPACT || !cue.interrupted.contains(a.id)) && !source)
                 fx.sigil(c,r.hpX,r.torso(),r.height*.155f,dt*(a.warning==1?2f:1f),a.weakTint,r.opacity*(.83f+.16f*(float)Math.sin(dt*5)));
             if(r.frame==ArenaMotion.READY && r.opacity==1){
-                fx.idle(c,a.role,r.hpX,r.feet,r.height,dt+(a.id.hashCode()&15)*.3f,a.aura!=0?a.aura:ArenaMotion.tint(a.role));
-                fx.status(c,a.status,r.hpX,r.feet,r.height,dt);
+                if(dir>0 && marks!=null)marks.ready(c,r.hpX,r.feet,r.height,dt);
+                else fx.idle(c,a.role,r.hpX,r.feet,r.height,dt+(a.id.hashCode()&15)*.3f,a.aura!=0?a.aura:ArenaMotion.tint(a.role));
             }
+            if(r.opacity==1 && (r.frame==ArenaMotion.READY || (dir>0 && cue==null && r.frame==ArenaMotion.BLOCK)))
+                fx.status(c,a.status,r.hpX,r.feet,r.height,dt);
             int shield=cue!=null&&progress>=ArenaMotion.IMPACT?cue.afterShield.getOrDefault(a.id,a.shield):a.shield;
             if(shield>0)fx.ward(c,r.hpX,r.torso(),r.height*.53f,dt,0xff77dfff,.57f*r.opacity);
             if(r.opacity<1)fx.ashes(c,r.hpX,r.torso(),r.height,ArenaMotion.tint(a.role),1-r.opacity);

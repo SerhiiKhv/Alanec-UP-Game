@@ -20,7 +20,13 @@ import kotlin.math.sin
 
 // One short burst per appearance. Only the drawing phase reads the animation clock.
 @Composable
-internal fun AwardSeal(icon:Int,size:Dp,tone:Color=Gold,item:Item?=null) {
+internal fun AwardSeal(icon:Int,size:Dp,tone:Color=Gold,item:Item?=null,effects:Boolean=true) {
+    if(!effects){
+        Box(Modifier.size(size),contentAlignment=Alignment.Center){
+            if(item!=null)GearArt(item,Modifier.fillMaxSize(.75f)) else Pic(icon,(size.value*.72f).toInt())
+        }
+        return
+    }
     val reveal=remember { Animatable(0f) }
     LaunchedEffect(Unit){reveal.animateTo(1f,tween(850,easing=LinearEasing))}
     Box(Modifier.size(size),contentAlignment=Alignment.Center){
@@ -108,8 +114,10 @@ private fun RewardToast(g:Game,receipt:RewardReceipt){
 
 @Composable
 internal fun RewardOverlay(g:Game){
-    val receipt=g.receipt
-    val message=g.banner
+    if(g.arenaPlayback!=null)return
+    val moments=g.moments
+    val receipt=g.receipt?.takeIf { g.banner!=null || moments.isEmpty() }
+    val message=g.banner ?: if(moments.isEmpty())null else ""
     if(message==null){
         if(receipt!=null)key(receipt){RewardToast(g,receipt)}
         return
@@ -117,21 +125,23 @@ internal fun RewardOverlay(g:Game){
     val exam=g.examBannerResult
     val award=g.award
     val close={g.dismissBanner()}
-    if(exam==null && award==null && receipt==null){
+    if(exam==null && award==null && receipt==null && moments.isEmpty()){
         GameAlertDialog(onDismissRequest=close,title={Glow("Повідомлення")},
             text={Text(message,Modifier.verticalScroll(rememberScrollState()),color=Ivory)},
             confirmButton={androidx.compose.material3.TextButton(onClick=close){Text("Гаразд",color=Gold)}})
         return
     }
     val leveled=receipt?.leveled==true
+    val lead=moments.firstOrNull()?.takeIf { exam==null }
     val title=when {
+        lead!=null->lead.title
         exam==ExamResult.FAILED->"Іспит завершено"
         exam==ExamResult.PASSED->"Відкрито ранг ${g.rank}"
         leveled->"Новий рівень"
         else->award?.title ?: "Нагорода"
     }
     val item=g.awardItems.maxByOrNull { it.tier }
-    val icon=when {
+    val icon=lead?.icon ?: when {
         exam==ExamResult.FAILED->R.drawable.exam_fail
         exam==ExamResult.PASSED->R.drawable.exam_pass
         leveled->R.drawable.fx_levelup
@@ -148,26 +158,36 @@ internal fun RewardOverlay(g:Game){
                 verticalArrangement=Arrangement.spacedBy(8.dp)){
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(10.dp)){
-                    AwardSeal(icon,94.dp,if(exam==ExamResult.FAILED)Danger else Gold,
-                        item?.takeIf { !leveled && exam==null })
+                    AwardSeal(icon,94.dp,lead?.let { Color(it.color) } ?: if(exam==ExamResult.FAILED)Danger else Gold,
+                        item?.takeIf { lead==null && !leveled && exam==null },g.armory.effects)
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){
                         Glow(title,20)
+                        if(lead!=null)Passage(lead.detail)
                         if(receipt!=null){
-                            if(leveled)Text("${receipt.previousLevel}  →  ${receipt.currentLevel}"+if(exam==null)"   ·   Ранг ${g.rank}" else "",
+                            if(leveled && lead==null && moments.isEmpty())Text("${receipt.previousLevel}  →  ${receipt.currentLevel}"+if(exam==null)"   ·   Ранг ${g.rank}" else "",
                                 color=Ivory,fontSize=18.sp,fontWeight=FontWeight.Bold)
                             RewardValues(receipt.xp,receipt.gold,receipt.shards,receipt.will)
                         }
                     }
                 }
-                Spacer(Modifier.fillMaxWidth().height(1.dp).background(leafEdge))
-                if(g.awardItems.size>1 || (item!=null && (leveled || exam!=null))){
+                for(extra in moments.drop(if(lead==null)0 else 1)){
+                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                        AwardSeal(extra.icon,56.dp,Color(extra.color),effects=g.armory.effects)
+                        Column(Modifier.weight(1f)){
+                            Text(extra.title,color=Gold,fontWeight=FontWeight.Bold)
+                            Passage(extra.detail)
+                        }
+                    }
+                }
+                if(message.isNotBlank())Spacer(Modifier.fillMaxWidth().height(1.dp).background(leafEdge))
+                if(g.awardItems.size>1 || (item!=null && (lead!=null || leveled || exam!=null))){
                     Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)){
                         g.awardItems.forEach { drop->
                             GearArt(drop,Modifier.size(54.dp).border(1.dp,tierColors[drop.tier],RoundedCornerShape(8.dp)))
                         }
                     }
                 }
-                Text(message,color=Ivory,fontSize=14.sp,lineHeight=19.sp)
+                if(message.isNotBlank())Text(message,color=Ivory,fontSize=14.sp,lineHeight=19.sp)
             }
             LifeButton("Продовжити",Modifier.fillMaxWidth(),icon=R.drawable.gem_check,action=close)
         }

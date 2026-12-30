@@ -44,8 +44,10 @@ internal fun sceneTime(paused:Boolean):LongState {
 }
 
 @Composable
-private fun TerraceActor(look:SetLook,form:PathForm?,air:Climate,time:LongState,modifier:Modifier){
+internal fun TerraceActor(look:SetLook,style:HeroStyle,air:Climate,time:LongState,modifier:Modifier){
     val art=ImageBitmap.imageResource(look.idle).asAndroidBitmap()
+    val helm=if(style.helmet)ImageBitmap.imageResource(R.drawable.hero_sallet).asAndroidBitmap() else null
+    val marks=remember(style,look){style.marks(look)}
     val face=remember(look){look.landmarks()}
     val pose=remember(look){TerracePose(art.width.toFloat()/art.height,look==SetLook.PLAIN,face)}
     val sun=air.lighting
@@ -59,7 +61,7 @@ private fun TerraceActor(look:SetLook,form:PathForm?,air:Climate,time:LongState,
     }
     Canvas(modifier.semantics { contentDescription=look.title }){
         val timeS=time.longValue/1000f
-        val height=min(size.height,size.width/pose.aspect)
+        val height=min(size.height*.973f,size.width/pose.aspect)
         val floor=Offset(size.width/2,size.height)
         val shadow=floor+Offset(sun.shadow*height,-.012f*height)
         scale(1f,.115f,shadow){
@@ -71,12 +73,13 @@ private fun TerraceActor(look:SetLook,form:PathForm?,air:Climate,time:LongState,
             val r=height*.18f
             drawCircle(Brush.radialGradient(listOf(Color(0xD2090615),Color.Transparent),contact,r),r,contact)
         }
-        if(form!=null){
+        drawIntoCanvas { marks.circle(it.nativeCanvas,floor.x,contact.y,height,timeS,1f) }
+        if(style.effects && (style.aura!=0 || style.mastery>0)){
             val r=height*.38f
             val p=floor-Offset(0f,height*.5f)
-            drawCircle(Brush.radialGradient(listOf(Color(form.color).copy(.26f),Color.Transparent),p,r),r,p)
+            drawCircle(Brush.radialGradient(listOf(Color(if(style.aura==0)0xffae74ff.toInt() else style.aura).copy(.09f+.055f*style.mastery),Color.Transparent),p,r),r,p)
         }
-        pose.update(timeS,breeze(timeS,air))
+        pose.update(timeS,breeze(timeS,air),if(style.effects)style.mastery else 0)
         drawIntoCanvas { canvas->
             val native=canvas.nativeCanvas
             val save=native.save()
@@ -87,6 +90,27 @@ private fun TerraceActor(look:SetLook,form:PathForm?,air:Climate,time:LongState,
         }
         fun anchor(u:Float,v:Float)=floor+Offset(pose.project(u,v,0),pose.project(u,v,1)-1f)*height
         val eye=anchor(face.eyeU,face.eyeV)
+        if(helm!=null)drawIntoCanvas {
+            val width=height*(if(look==SetLook.PLAIN).145f else 119f/face.height)
+            marks.head(it.nativeCanvas,helm,ink,eye.x+width*.035f,eye.y,width,gaze(timeS)*3.15f)
+        }
+        if(style.effects && style.mastery>0){
+            val pin=anchor(face.metalU,face.metalV)
+            val d=height*.0062f
+            for(i in 0 until style.mastery){
+                val p=pin+Offset((i-(style.mastery-1)*.5f)*d*2.3f,d*2.3f)
+                rotate(45f,p){
+                    drawRect(Color(0xff422231),p-Offset(d,d),androidx.compose.ui.geometry.Size(2*d,2*d))
+                    drawRect(Gold,p-Offset(.72f*d,.72f*d),androidx.compose.ui.geometry.Size(1.44f*d,1.44f*d))
+                }
+            }
+        }
+        if(style.effects){
+            // The traveller carries a sheathed weapon on the terrace and draws it in battle.
+            val weapon=if(look==SetLook.PLAIN)anchor(.652f,.465f)
+                else anchor((.5f+marks.weaponX/pose.aspect).coerceIn(0f,1f),marks.weaponY)
+            drawIntoCanvas { marks.glint(it.nativeCanvas,weapon.x,weapon.y,height,timeS) }
+        }
         val glance=gaze(timeS+.18f)
         val iris=eye+Offset(-.0016f,.0011f)*(height*glance)
         val blink=(1f-abs((timeS%5.7f)-2.04f)/.105f).coerceAtLeast(0f)
@@ -98,7 +122,7 @@ private fun TerraceActor(look:SetLook,form:PathForm?,air:Climate,time:LongState,
             drawLine(Color(0xff301918).copy(blink),eye+Offset(-2.6f*r,r),eye+Offset(1.7f*r,r),r)
         }
         val phase=(timeS%7.6f-1.65f)/.58f
-        if(abs(phase)<1f){
+        if(style.effects && abs(phase)<1f){
             val center=anchor(face.metalU,face.metalV)+Offset(.006f,-.003f)*(phase*height)
             val shine=lerp(Color(0xffb9dfff),Color(0xffffedb3),sun.light)
             val strength=(1f-phase*phase).pow(3)*(.67f+.33f*sun.light)
@@ -114,7 +138,7 @@ private fun TerraceActor(look:SetLook,form:PathForm?,air:Climate,time:LongState,
 }
 
 @Composable
-internal fun TerraceScene(air:Climate,look:SetLook,form:PathForm?,display:Int?,flags:List<Pennant>,paused:Boolean,
+internal fun TerraceScene(air:Climate,look:SetLook,style:HeroStyle,display:Int?,flags:List<Pennant>,paused:Boolean,
                           viewing:Boolean,telescope:Boolean,preview:Boolean,exitView:()->Unit){
     val time=sceneTime(paused)
     val camera=remember { mutableStateOf(TerraceLens.overlook) }
@@ -146,7 +170,7 @@ internal fun TerraceScene(air:Climate,look:SetLook,form:PathForm?,display:Int?,f
             ValleyAir(air,time)
             WorldSky(air,Modifier.matchParentSize(),time,onlyWonders=!preview)
             TerraceHeraldry(air,time,flags)
-            TerraceActor(look,form,air,time,Modifier.offset(w*.19f,h*.09f).size(w*.36f,h*.82f)
+            TerraceActor(look,style,air,time,Modifier.offset(w*.19f,h*.09f).size(w*.36f,h*.82f)
                 .graphicsLayer { translationX=camera.value.x*size.width*.065f*reveal.value })
             TerraceForeground(air,time,display!=null)
             if(display!=null){
