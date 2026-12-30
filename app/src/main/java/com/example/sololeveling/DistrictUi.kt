@@ -40,7 +40,7 @@ internal val districts=linkedMapOf(
 )
 @Composable
 internal fun CityDirectory(close:()->Unit,open:(String)->Unit){
-    val places=linkedMapOf("guild" to "Гільдія","home" to "Маєток")+
+    val places=linkedMapOf("guild" to "Гільдія","home" to "Маєток","market" to "Ринкова площа")+
         stallSites.associate { it.id to it.title }+
         (if(climate(LocalWorldTime.current).cycle.event==Omen.CARAVAN)mapOf("caravan" to "Караван") else emptyMap())+
         districts.filterKeys { it!="forge" }.mapValues{it.value.first}
@@ -80,6 +80,7 @@ internal fun DistrictView(g:Game,id:String,place:Pair<String,Int>,back:()->Unit,
     var selected by rememberSaveable(id){mutableIntStateOf(-1)}
     Box(Modifier.fillMaxSize()){
         InteriorArt(place.second)
+        RoomLife(id,place.second,selected>=0)
         SceneTitle(place.first,back){
             if(id !in listOf("palace","dark","coliseum")){
                 Row(Modifier.folio().padding(7.dp),verticalAlignment=Alignment.CenterVertically){

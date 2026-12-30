@@ -34,6 +34,7 @@ internal fun GuildHall(g:Game,back:()->Unit) {
     val patrol=guild.patrol?.takeIf { now in it.born until it.ends }
     Box(Modifier.fillMaxSize()){
         InteriorArt(R.drawable.guild_hall)
+        RoomLife("guild",R.drawable.guild_hall,order!=null || report)
         SceneTitle("Гільдія",back){
             Row(Modifier.folio().padding(6.dp),verticalAlignment=Alignment.CenterVertically){
                 Pic(rankIcon(g.rank),25)

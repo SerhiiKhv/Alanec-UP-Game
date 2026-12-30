@@ -54,6 +54,37 @@ internal class CapitalPlan(val w:Float,val h:Float) {
     }
     fun point(c:CityCamera,x:Float,y:Float)=CityPoint(
         w/2+c.dx+(x-.5f)*width*c.scale,h/2+c.dy+((y-.5f)*height+sky/2)*c.scale)
+    // Doors are lower than the roof labels on the original paintings.
+    fun entrance(id:String):CityPoint {
+        val stall=shops.find { it.id==id }
+        if(stall!=null)return CityPoint(stall.x,stall.y+if(wide).023f else .012f)
+        if(id=="caravan")return if(wide)CityPoint(.306f,.475f) else CityPoint(.296f,.436f)
+        val site=sites.first { it.id==id }
+        val y=if(wide)when(id){
+            "palace"->.205f
+            "home"->.75f
+            "market"->.47f
+            "guild"->.51f
+            "coliseum","temple"->.25f
+            else->site.y+.04f
+        }else when(id){
+            "palace"->.108f
+            "market"->.435f
+            "home"->.638f
+            "guild"->.258f
+            "temple"->.215f
+            else->site.y+.028f
+        }
+        return CityPoint(site.x,y)
+    }
+    fun approach(from:CityCamera,id:String):CityCamera{
+        val target=entrance(id)
+        val scale=maxOf(if(id.startsWith("stall") || id=="caravan")3.3f else 2.08f,from.scale*1.32f)
+            .coerceAtMost(3.4f)
+        val p=point(CityCamera(scale),target.x,target.y)
+        return clamp(CityCamera(scale,w/2-p.x,h*.54f-p.y))
+    }
+    fun namesAt(scale:Float)=scale>=if(wide)1.56f else 1.82f
     fun gesture(c:CityCamera,x:Float,y:Float,panX:Float,panY:Float,factor:Float):CityCamera {
         val z=(c.scale*factor).coerceIn(1f,3.4f)
         return clamp(CityCamera(z,c.dx+panX+(x-w/2-c.dx)*(1-z/c.scale),

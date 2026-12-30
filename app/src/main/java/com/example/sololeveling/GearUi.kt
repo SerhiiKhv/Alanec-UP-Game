@@ -726,7 +726,7 @@ internal fun InventoryScreen(g: Game, onBack: () -> Unit) {
 internal fun MarketScreen(g:Game,back:()->Unit,direct:Int) {
     var workshop by rememberSaveable(direct) { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
-        ShopTab(g,direct,back){workshop=true}
+        ShopTab(g,direct,back,workshop){workshop=true}
         if(workshop) InteriorSheet("Майстерня",{workshop=false}) { Workshop(g) }
     }
 }

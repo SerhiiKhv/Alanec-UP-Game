@@ -24,7 +24,7 @@ import kotlinx.coroutines.isActive
 import kotlin.math.*
 
 @Composable
-private fun terraceTime(paused:Boolean):LongState {
+internal fun sceneTime(paused:Boolean):LongState {
     val running=LocalMovingSky.current && !paused && ValueAnimator.areAnimatorsEnabled()
     val ticks=remember { mutableLongStateOf(0L) }
     LaunchedEffect(running){
@@ -115,7 +115,7 @@ private fun TerraceActor(look:SetLook,form:PathForm?,air:Climate,time:LongState,
 @Composable
 internal fun TerraceScene(air:Climate,look:SetLook,form:PathForm?,display:Int?,flags:List<Pennant>,paused:Boolean,
                           viewing:Boolean,telescope:Boolean,preview:Boolean,exitView:()->Unit){
-    val time=terraceTime(paused)
+    val time=sceneTime(paused)
     val camera=remember { mutableStateOf(TerraceLens.overlook) }
     val reveal=animateFloatAsState(if(viewing)1f else 0f,tween(280),label="Огляд тераси")
     val skyView=preview && air.wonder!=null

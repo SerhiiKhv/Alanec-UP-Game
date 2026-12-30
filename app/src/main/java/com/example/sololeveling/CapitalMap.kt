@@ -134,7 +134,7 @@ private fun Cartouche(title:String,color:Color,compact:Boolean=false){
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun CityPin(site:TownSite,at:CityPoint,plan:CapitalPlan,ripe:Boolean,ready:Boolean,
+private fun CityPin(site:TownSite,at:CityPoint,plan:CapitalPlan,ripe:Boolean,ready:Boolean,near:Boolean,
                     enabled:Boolean,showName:Boolean,hold:()->Unit,go:()->Unit){
     val stall=site.id.startsWith("stall")
     val harvest=site.id=="garden" && ripe
@@ -158,10 +158,11 @@ private fun CityPin(site:TownSite,at:CityPoint,plan:CapitalPlan,ripe:Boolean,rea
     val x=if(!plan.wide && site.id=="coliseum")at.x+(42f-plan.point(CityCamera(),site.x,site.y).x).coerceAtLeast(0f) else at.x
     val touchHeight=if(stall)70.dp else 48.dp
     Box(Modifier.offset((x-width/2).dp,(centerY-24).dp).size(width.dp,touchHeight),contentAlignment=Alignment.TopCenter){
-        Box(Modifier.height(48.dp).widthIn(min=48.dp).combinedClickable(enabled=enabled,
+        val target=if(stall)Modifier.fillMaxSize() else Modifier.height(48.dp).widthIn(min=48.dp)
+        Box(target.combinedClickable(enabled=enabled,
             role=Role.Button,onLongClick=if(site.label || stall)null else hold,onClick=go)
-            .semantics {contentDescription=action},contentAlignment=Alignment.Center){
-            if(site.label)Cartouche(site.title,rim)
+            .semantics {contentDescription=action},contentAlignment=if(stall)Alignment.TopCenter else Alignment.Center){
+            if(site.label)Cartouche(site.title,rim,compact=!near && plan.w<700f)
             else {
                 val diameter=if(stall)44.dp else if(harvest)39.dp else 33.dp
                 Box(Modifier.size(diameter).background(Brush.radialGradient(listOf(Color(0xff513466),ink)),CircleShape)
@@ -172,19 +173,20 @@ private fun CityPin(site:TownSite,at:CityPoint,plan:CapitalPlan,ripe:Boolean,rea
             if(ready || harvest)Box(Modifier.align(Alignment.TopEnd).offset((-2).dp,4.dp)
                 .size(10.dp).background(if(harvest)leaf else Gold,CircleShape).border(1.dp,ink,CircleShape))
         }
-        if(stall)Box(Modifier.align(Alignment.BottomCenter).clickable(enabled=enabled,onClick=go)){
+        if(stall)Box(Modifier.align(Alignment.BottomCenter)){
             Cartouche(site.title,brass,true)
         }
     }
-    if(showName){
+    if(showName && !site.label && !stall && x in 0f..plan.w && centerY in 0f..plan.h){
         val w=minOf(154f,plan.w)
-        Box(Modifier.offset((x-w/2).coerceIn(0f,plan.w-w).dp,(centerY-49).coerceAtLeast(0f).dp)
+        val y=if(centerY<52f)centerY+21f else centerY-49f
+        Box(Modifier.offset((x-w/2).coerceIn(0f,plan.w-w).dp,y.dp)
             .size(w.dp,27.dp),contentAlignment=Alignment.Center){Cartouche(site.title,rim,true)}
     }
 }
 
 @Composable
-internal fun Capital(g:Game,open:(String)->Unit,header:@Composable ()->Unit){
+internal fun Capital(g:Game,open:(String)->Unit,header:@Composable (()->Unit)->Unit){
     val now=LocalWorldTime.current
     val air=climate(now)
     val world=g.battleWorld
@@ -193,24 +195,57 @@ internal fun Capital(g:Game,open:(String)->Unit,header:@Composable ()->Unit){
     val ripe=district.beds.any { it!=null && it.ready<=now }
     var camera by rememberSaveable(stateSaver=cameraSaver){mutableStateOf(CityCamera())}
     var market by rememberSaveable { mutableStateOf(false) }
+    var directory by rememberSaveable { mutableStateOf(false) }
+    // Save only a completed departure. A restored map must never open a shop again.
+    var returning by rememberSaveable { mutableStateOf("") }
+    var entering by remember { mutableStateOf("") }
+    val travel=remember { Animatable(if(returning.isEmpty())0f else 1f) }
+    val latestOpen by rememberUpdatedState(open)
+    LaunchedEffect(entering){
+        if(entering.isNotEmpty()){
+            travel.animateTo(1f,tween(390,easing=FastOutSlowInEasing))
+            returning=entering
+            latestOpen(entering)
+        }else if(returning.isNotEmpty() || travel.value>0f){
+            travel.animateTo(0f,tween(350,easing=FastOutSlowInEasing))
+            returning=""
+        }
+    }
+    val time=sceneTime(directory)
+    var scatter by remember { mutableLongStateOf(-5000L) }
     var hint by remember { mutableStateOf("") }
     LaunchedEffect(hint){ if(hint.isNotEmpty()){delay(1800);hint=""} }
     val mix by animateFloatAsState(if(market)1f else 0f,tween(500,easing=FastOutSlowInEasing),label="Ринкова площа")
-    val transitioning=mix>0f && mix<1f
+    val destination=entering.ifEmpty { returning }
+    val transitioning=destination.isNotEmpty() || mix!=(if(market)1f else 0f)
     val density=LocalDensity.current.density
     fun close(){
-        if(market) {
-            market=false
-            if(camera.scale>=1.36f)camera=CityCamera()
-        } else camera=CityCamera()
+        if(entering.isNotEmpty()){
+            returning=entering
+            entering=""
+        }else if(returning.isEmpty()){
+            if(market)market=false else camera=CityCamera()
+        }
         hint=""
     }
-    BackHandler(market || camera!=CityCamera()){close()}
+    BackHandler(transitioning || market || camera!=CityCamera()){close()}
     BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()){
         val plan=remember(maxWidth,maxHeight){CapitalPlan(maxWidth.value,maxHeight.value)}
         if(plan.w<=0 || plan.h<=0)return@BoxWithConstraints
         val normal=plan.clamp(camera)
-        val cam=normal.towards(plan.market(normal),mix)
+        val base=normal.towards(plan.market(normal),mix)
+        val cam=if(destination.isEmpty())base else base.towards(plan.approach(base,destination),travel.value)
+        fun visit(id:String,fromMenu:Boolean=false){
+            if(transitioning || entering.isNotEmpty())return
+            hint=""
+            when{
+                id=="market"->market=true
+                !fromMenu && id=="garden" && ripe && world.battle==null && world.result==null->
+                    g.cityAction(district,CityOrder(Service.HARVEST_READY))
+                else->entering=id
+            }
+        }
+        if(directory)CityDirectory({directory=false}){id->directory=false;visit(id,true)}
         Box(Modifier.fillMaxSize().pointerInput(plan,market,transitioning,density){
             if(!transitioning)detectTransformGestures {focus,pan,factor,_->
                 if(market){
@@ -223,18 +258,9 @@ internal fun Capital(g:Game,open:(String)->Unit,header:@Composable ()->Unit){
             }
         }){
             CapitalScene(plan,cam,air.lighting.light,e.home)
+            CapitalLife(plan,cam,air,time,scatter)
             Horizon(air.lighting,Modifier.matchParentSize())
-            WorldSky(air,Modifier.matchParentSize())
-            fun visit(id:String){
-                if(transitioning)return
-                hint=""
-                when{
-                    id=="market"->market=true
-                    id=="garden" && ripe && world.battle==null && world.result==null->
-                        g.cityAction(district,CityOrder(Service.HARVEST_READY))
-                    else->open(id)
-                }
-            }
+            WorldSky(air,Modifier.matchParentSize(),time)
             if(mix==0f && !market){
                 // The architecture itself is tappable as well as its title or pin.
                 val areas=if(plan.wide) plan.sites.map { site ->
@@ -248,8 +274,18 @@ internal fun Capital(g:Game,open:(String)->Unit,header:@Composable ()->Unit){
                         .clickable {visit(b.id)}.clearAndSetSemantics{})
                 }
             }
+            if(market && !transitioning){
+                val fountain=plan.entrance("market")
+                val point=plan.point(cam,fountain.x,fountain.y)
+                val diameter=minOf(92f,plan.width*cam.scale*.073f).coerceAtLeast(44f)
+                Box(Modifier.offset((point.x-diameter/2).dp,(point.y-diameter/2).dp).size(diameter.dp)
+                    .semantics { contentDescription="Фонтан · торкнутися води" }
+                    .clickable(role=Role.Button){scatter=time.longValue})
+            }
             val sites=if(market)plan.shops else plan.sites
-            val fade=if(market)((mix-.6f)*2.5f).coerceIn(0f,1f) else (1f-mix*3f).coerceIn(0f,1f)
+            val fade=(if(market)((mix-.6f)*2.5f).coerceIn(0f,1f) else (1f-mix*3f).coerceIn(0f,1f))*
+                (1f-travel.value*3f).coerceIn(0f,1f)
+            val near=plan.namesAt(cam.scale)
             if(fade>0f)Box(Modifier.matchParentSize().graphicsLayer { alpha=fade }){
                 for(s in sites){
                     val ready=when(s.id){
@@ -258,16 +294,17 @@ internal fun Capital(g:Game,open:(String)->Unit,header:@Composable ()->Unit){
                         "tavern"->district.done && district.jobDay==g.cityDay
                         else->false
                     }
-                    CityPin(s,plan.point(cam,s.x,s.y),plan,ripe,ready,!transitioning,hint==s.id,
+                    CityPin(s,plan.point(cam,s.x,s.y),plan,ripe,ready,near,!transitioning,near || hint==s.id,
                         {hint=s.id},{visit(s.id)})
                 }
             }
         }
-        if(!market && !transitioning)header()
-        if(market){
-            FightButton("‹ Столиця",modifier=Modifier.align(Alignment.TopStart).padding(8.dp),tone=ink){close()}
-            if(air.cycle.event==Omen.CARAVAN)FightButton("Караван",!transitioning,
-                Modifier.align(Alignment.TopEnd).padding(7.dp),tone=ink,icon=R.drawable.pin_bag){open("caravan")}
+        if(!market && !transitioning)header { directory=true }
+        if(market && !transitioning){
+            FightButton("‹ Столиця",modifier=Modifier.align(Alignment.TopStart).padding(5.dp),tone=ink){close()}
+            FightButton("Місця",modifier=Modifier.align(Alignment.TopEnd).padding(5.dp),tone=ink){directory=true}
+            if(air.cycle.event==Omen.CARAVAN)FightButton("Караван",true,
+                Modifier.align(Alignment.TopCenter).padding(5.dp),tone=ink,icon=R.drawable.pin_bag){visit("caravan")}
         }else if(!transitioning && plan.wide){
             Row(Modifier.align(Alignment.BottomStart).padding(7.dp).background(ink,RoundedCornerShape(10.dp))
                 .border(1.dp,brass.copy(alpha=.65f),RoundedCornerShape(10.dp)).padding(horizontal=4.dp),

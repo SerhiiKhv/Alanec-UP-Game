@@ -1,8 +1,6 @@
 package com.example.sololeveling
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.*
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,7 +9,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -50,8 +47,6 @@ internal fun CityScreen(g:Game, cityPage:MutableState<String>) {
         world.result?.let { ResultScreen(g,it) }
         return
     }
-    var listOpen by rememberSaveable { mutableStateOf(false) }
-    if(listOpen)CityDirectory({listOpen=false}){listOpen=false;page=it}
     Box(Modifier.fillMaxSize().sceneChange(page)) city@{
     if(page=="chronicle") { ChronicleScreen(g,up); return@city }
     districts[page]?.let { DistrictView(g,page,it,up){ page="chronicle" }; return@city }
@@ -89,13 +84,13 @@ internal fun CityScreen(g:Game, cityPage:MutableState<String>) {
         return@city
     }
     mapState.SaveableStateProvider("capital"){
-        Capital(g,{page=it}){
+        Capital(g,{page=it}){directory->
             Row(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=3.dp),
                 verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)){
                 MapHeading("Столиця")
                 Spacer(Modifier.weight(1f))
                 Box(Modifier.widthIn(max=136.dp).background(dusk.copy(.72f),RoundedCornerShape(9.dp)).padding(6.dp)){Wallet(g)}
-                FightButton("Місця",tone=plum){listOpen=true}
+                FightButton("Місця",tone=plum,click=directory)
             }
         }
     }
@@ -113,13 +108,7 @@ private fun GreatHall(e:Estate,open:(String)->Unit,back:()->Unit,upgrade:()->Uni
         val artH=maxOf(maxHeight,maxWidth*(623f/1254f))
         val top=(maxHeight-artH)/2
         val badgeSize=minOf(artH*.145f,maxHeight*.18f)
-        val glow=rememberInfiniteTransition(label="Вогнище")
-        val flicker by glow.animateFloat(.08f,.23f,infiniteRepeatable(tween(930),RepeatMode.Reverse),label="Жар")
-        Canvas(Modifier.matchParentSize()){
-            val p=Offset(size.width/2,(top+artH*home.fireY).toPx())
-            val r=artH.toPx()*.21f
-            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFA444).copy(alpha=flicker),Color.Transparent),p,r),r,p)
-        }
+        RoomLife("home",home.interior,fireY=home.fireY)
         e.display?.let { index->
             Image(painterResource(keepsakes[index]),keepsakeNames[index],
                 Modifier.align(Alignment.TopCenter).offset(y=top+artH*home.nicheY-badgeSize/2).size(badgeSize)

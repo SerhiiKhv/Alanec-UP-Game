@@ -29,7 +29,8 @@
 | Арена та ефекти | BattleArenaView, ArenaEffects, ArenaHudLayout, CinemaUi, CinemaStage, CinemaArt, ArenaMesh, BattlePresentation | VisualCombatTest, ArenaCommandTest, tools/CinemaSmoke.java, tools/check.py |
 | Навички, ремесло, пробудження | SkillTree, BattleSkills, SkillIcons, Mastery, MasteryUi, Loot, Locations | MasteryTest, LocationTest |
 | Хроніки героя, діалоги, Перший міст і журнал | TwoShores, Chronicle, StoryArt, ChronicleUi, CapitalUi, DistrictUi, Game, BattleStorage | ChronicleTest, StoryTestModeTest |
-| Столиця, магазини, бібліотека, Колізей | InteriorUi, GuildUi, CapitalUi, CapitalMap, CapitalPlan, DistrictUi, District, DistrictCodec, Bestiary, MarketUi, ShopLayout, MarketStock | CapitalPlanTest, WideWorldTest, DistrictTest |
+| Столиця, площа, камера та огляд інтер’єрів | CapitalUi, CapitalMap, CapitalPlan, CapitalLife, CityDetails, InteriorUi, GuildUi | CapitalPlanTest, CapitalLifeTest, WideWorldTest |
+| Крамниці, продавці, бібліотека, Колізей | DistrictUi, District, DistrictCodec, Bestiary, MarketUi, ShopLayout, ShopStage, MerchantPose, MarketStock | CapitalLifeTest, WideWorldTest, DistrictTest |
 | Маєток, супутники, далекі землі | EstateUi, Expeditions, HomeTier, FrontierUi | EstateTest, HomeTierTest |
 | Гільдія, загрози та патрулі | Guild, GuildUi, Game | GuildTest |
 | Експорт та відновлення | BackupUi, ProgressFiles, ProgressArchive, Game, LifeCodec, BattleStorage | ArmoryTest, ProgressionTest |

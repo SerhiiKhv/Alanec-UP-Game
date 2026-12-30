@@ -21,9 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import java.time.LocalDate
@@ -113,7 +111,7 @@ private fun restock(day: LocalDate, weekly: Boolean) =
     restockDate(day,weekly).format(marketDate) + " · 00:00"
 
 @Composable
-internal fun ShopTab(g:Game,vendor:Int,back:()->Unit,workshop:()->Unit) {
+internal fun ShopTab(g:Game,vendor:Int,back:()->Unit,paused:Boolean,workshop:()->Unit) {
     val now=LocalWorldTime.current
     val air=climate(now)
     val caravan=vendor==4
@@ -127,46 +125,41 @@ internal fun ShopTab(g:Game,vendor:Int,back:()->Unit,workshop:()->Unit) {
         return
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val layout=ShopLayout(maxWidth.value,maxHeight.value,if(caravan)3 else vendor)
+        val layout=remember(maxWidth,maxHeight,vendor){ShopLayout(maxWidth.value,maxHeight.value,vendor)}
         val shelf=maxHeight-layout.top.dp
         val w=maxWidth
-        val h=maxHeight
-        Image(painterResource(m?.art ?: R.drawable.plaza_room_7),null,Modifier.matchParentSize(),
-            contentScale=ContentScale.Crop,alignment=Alignment.BottomCenter)
+        val art=m?.art ?: R.drawable.plaza_room_7
+        val curios=stallCurios[vendor]
+        var inspected by rememberSaveable(vendor){mutableIntStateOf(-1)}
+        val sold=stock.count {it.key in g.gear.shopBought}
+        ShopStage(art,layout,air,paused || polish || inspected>=0,sold)
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
-            0f to shopInk.copy(.56f),.23f to Color.Transparent,.82f to Color.Transparent,1f to shopInk.copy(.65f))))
-        val stacked=w.value/androidx.compose.ui.platform.LocalDensity.current.fontScale<715f
-        // The middle third is independent of the seller's name and the wallet balance.
-        Row(Modifier.fillMaxWidth().padding(horizontal=8.dp,vertical=3.dp),verticalAlignment=Alignment.Top){
-            Box(Modifier.weight(1f),contentAlignment=Alignment.TopStart){
-                Marker("‹  "+(m?.person ?: "Караван"),action=back)
-            }
-            Column(Modifier.weight(1f).padding(horizontal=3.dp,vertical=3.dp)
-                .background(shopInk.copy(.82f),RoundedCornerShape(10.dp))
-                .padding(vertical=5.dp,horizontal=2.dp),horizontalAlignment=Alignment.CenterHorizontally){
+            0f to shopInk.copy(.36f),.23f to Color.Transparent,.82f to Color.Transparent,1f to shopInk.copy(.65f))))
+        // Keep the seller's face clear and both side panels above the five independent lots.
+        val panel=Modifier.width(w*.30f).heightIn(max=layout.top.dp)
+        Column(panel.verticalScroll(rememberScrollState()).padding(6.dp),
+            verticalArrangement=Arrangement.spacedBy(3.dp)){
+            Marker("‹  "+(m?.person ?: "Караван"),action=back)
+            if(m!=null)MerchantSpeech(m,sold==stock.size)
+        }
+        Column(panel.align(Alignment.TopEnd).verticalScroll(rememberScrollState()).padding(6.dp),
+            horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(3.dp)){
+            Marker("Майстерня",action=workshop)
+            Box(Modifier.folio().padding(4.dp)){Wallet(g)}
+            if(vendor==0)Marker("Гартування"){polish=true}
+            if(!caravan && air.cycle.event==Omen.FAIR)Text("Свято · −15%",color=Gold,modifier=Modifier.folio().padding(5.dp))
+            Column(Modifier.background(shopInk.copy(.82f),RoundedCornerShape(10.dp)).padding(5.dp),
+                horizontalAlignment=Alignment.CenterHorizontally){
                 Text(if(caravan)"Караван · −20%" else "Оновлення",color=Gold,fontWeight=FontWeight.Bold,
                     fontSize=12.sp,lineHeight=14.sp,textAlign=TextAlign.Center)
                 Text(if(caravan)"Від’їзд через "+duration(air.cycle.until-now) else restock(date,false),
                     color=parchment,fontSize=11.sp,lineHeight=14.sp,textAlign=TextAlign.Center)
             }
-            Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(5.dp,Alignment.End),
-                verticalAlignment=Alignment.CenterVertically){
-                if(!stacked)Box(Modifier.weight(1f,fill=false).folio().padding(5.dp)){Wallet(g)}
-                Marker("Майстерня",action=workshop)
-            }
         }
-        Column(Modifier.align(Alignment.TopEnd).padding(top=49.dp,end=9.dp).width(w*.30f)
-            .heightIn(max=(layout.top.dp-51.dp).coerceAtLeast(46.dp)).verticalScroll(rememberScrollState()),
-            horizontalAlignment=Alignment.End){
-            if(stacked)Box(Modifier.folio().padding(4.dp)){Wallet(g)}
-            if(vendor==0)Marker("Гартування"){polish=true}
-            if(!caravan && air.cycle.event==Omen.FAIR)Text("Свято · −15%",color=Gold,modifier=Modifier.folio().padding(5.dp))
-        }
-        if(m!=null) {
-            Box(Modifier.align(Alignment.TopStart).padding(start=10.dp,top=50.dp).width(maxWidth*.29f).heightIn(max=(h-shelf-94.dp).coerceAtLeast(40.dp))){
-                MerchantSpeech(m,stock.all {it.key in g.gear.shopBought})
-            }
-        }
+        val detail=curios.first()
+        val cx=layout.x(detail.x*1254f).dp.coerceIn(minOf(w*.30f+22.dp,w/2),maxOf(w*.70f-22.dp,w/2))
+        val cy=layout.y(detail.y*623f).dp.coerceIn(23.dp,(layout.top.dp-23.dp).coerceAtLeast(23.dp))
+        InspectPoint(detail,cx,cy){inspected=0}
         key(vendor,g.day) {
             Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(shelf)
                 .padding(horizontal=if(w<550.dp)5.dp else 12.dp),
@@ -175,17 +168,21 @@ internal fun ShopTab(g:Game,vendor:Int,back:()->Unit,workshop:()->Unit) {
                 if(stock.isEmpty())Text("На цій полиці поки порожньо",color=parchment,modifier=Modifier.folio().padding(7.dp))
                 stock.forEach { o -> key(o.key){
                     Box(Modifier.weight(1f,fill=false).widthIn(max=160.dp).fillMaxHeight()){
-                        MarketOffer(g,o,m?.accent ?: Gold,layout.icon.dp,layout.labelGap.dp)
+                        MarketOffer(g,o,m?.accent ?: Gold,layout)
                     }
                 }}
             }
         }
+        if(inspected in curios.indices)InspectArt(art,curios,inspected,{inspected=it}){inspected=-1}
         if(polish)InteriorSheet("Майстерне гартування",{polish=false}){ MasterForge(g) }
     }
 }
 
 @Composable
-private fun MarketOffer(g:Game,o:Offer,accent:Color,icon:Dp,gap:Dp) {
+private fun MarketOffer(g:Game,o:Offer,accent:Color,layout:ShopLayout) {
+    val icon=layout.icon.dp
+    val fontScale=LocalDensity.current.fontScale
+    val compact=layout.compactTag(fontScale)
     val item=o.preview
     val price=offerPrice(o,g.saleDiscount(LocalWorldTime.current))
     val sold=o.key in g.gear.shopBought
@@ -199,15 +196,15 @@ private fun MarketOffer(g:Game,o:Offer,accent:Color,icon:Dp,gap:Dp) {
                 .background(Color(0x990A060E),androidx.compose.foundation.shape.CircleShape))
             GearArt(item,Modifier.size(icon),if(sold).4f else 1f,onCounter=true)
         }
-        Spacer(Modifier.height(gap))
+        Spacer(Modifier.height(layout.tagGap(fontScale).dp))
         Column(Modifier.fillMaxWidth().background(shopInk.copy(.91f),RoundedCornerShape(8.dp))
             .border(1.dp,tierColors[o.tier],RoundedCornerShape(8.dp)).padding(2.dp),
             horizontalAlignment=Alignment.CenterHorizontally){
-            Text(item.name.substringBefore(" ·"),color=parchment,fontSize=11.sp,lineHeight=13.sp,
+            if(!compact)Text(item.name.substringBefore(" ·"),color=parchment,fontSize=11.sp,lineHeight=13.sp,
                 maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Row(verticalAlignment=Alignment.CenterVertically) {
                 if(!sold) Pic(R.drawable.ic_gold,14)
-                Text(if(sold)"Продано" else " $price"+if(locked)" · Рів. ${o.minLevel}" else "",
+                Text(if(sold)"Продано" else " $price"+if(locked && !compact)" · Рів. ${o.minLevel}" else "",
                     color=if(sold)Dim else Gold,fontSize=11.sp,lineHeight=14.sp,maxLines=1)
             }
         }
