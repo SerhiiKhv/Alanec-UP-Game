@@ -11,12 +11,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 
 private val binding=RoundedCornerShape(14.dp)
-private val pageColor=Color(0xff171020)
+private val pageColor=Twilight
 
 @Composable
 internal fun Passage(text:String,color:Color=Ivory) {
@@ -25,7 +24,7 @@ internal fun Passage(text:String,color:Color=Ivory) {
 
 @Composable
 internal fun ReadingBlock(title:String,content:@Composable ColumnScope.()->Unit) {
-    Column(Modifier.fillMaxWidth().background(Color(0xff271c35),binding)
+    Column(Modifier.fillMaxWidth().background(SlateBlue,binding)
         .padding(horizontal=14.dp,vertical=11.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
         Text(title,color=Gold,fontSize=17.sp,lineHeight=22.sp,fontWeight=FontWeight.Bold)
         content()
@@ -38,13 +37,13 @@ internal fun ReadingSheet(title:String,close:()->Unit,width:Dp=540.dp,atTable:Bo
                           sections:List<String> = emptyList(),selected:Int=0,select:(Int)->Unit={},
                           body:@Composable ColumnScope.()->Unit) {
     BackHandler(onBack=close)
-    Box(Modifier.fillMaxSize().background(Color(0xff0b0615).copy(if(atTable).27f else .66f))
+    Box(Modifier.fillMaxSize().background(Bg1.copy(if(atTable).27f else .66f))
         .clickable(interactionSource=remember{MutableInteractionSource()},indication=null){}
         .padding(10.dp),contentAlignment=if(atTable)Alignment.BottomCenter else Alignment.Center){
         Column(Modifier.widthIn(max=width).fillMaxWidth().windowArrival().clip(binding)
             .background(pageColor).border(gameEdge(true),binding).padding(horizontal=13.dp)){
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-                Text(title,Modifier.weight(1f),color=Gold,fontFamily=FontFamily.Serif,
+                Text(title,Modifier.weight(1f),color=Gold,fontFamily=TitleFont,
                     fontSize=19.sp,lineHeight=23.sp,fontWeight=FontWeight.Bold)
                 TextButton(onClick=close){Text("Закрити  ×",color=Ivory,fontSize=14.sp)}
             }

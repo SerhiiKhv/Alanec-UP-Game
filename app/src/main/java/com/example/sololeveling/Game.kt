@@ -863,10 +863,10 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         if (current == f || current.rift.id != f.rift.id) return
         if (f.rift.onBridge) {
             battleWorld = battleWorld.resolveBridge(f)
-            save(sync = true)
+            save()
             return
         }
-        if (f.status == FightStatus.ACTIVE) { battleWorld = battleWorld.copy(battle=f,bestiary=battleWorld.bestiary.observe(f)); save(sync = true); return }
+        if (f.status == FightStatus.ACTIVE) { battleWorld = battleWorld.copy(battle=f,bestiary=battleWorld.bestiary.observe(f)); save(); return }
         val now=System.currentTimeMillis()
         val today=clock().toEpochDay()
         if(f.rift.colRound>0) {
@@ -874,7 +874,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
             val award=updated.result?:return
             gear=gear.copy(gold=gear.gold.plusSafe(award.gold.toLong()),shards=gear.shards.plusSafe(award.shards.toLong()))
             battleWorld=updated.hearVictory(f.rift,today)
-            save(sync=true)
+            save()
             return
         }
         if(f.rift.type!=RiftType.TRAINING && f.status==FightStatus.WON)
@@ -884,7 +884,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
             val paid=settled.result ?: return
             gear=gear.copy(gold=gear.gold.plusSafe(paid.gold.toLong()),shards=gear.shards.plusSafe(paid.shards.toLong()))
             battleWorld=settled.hearVictory(f.rift,today)
-            save(sync=true)
+            save()
             return
         }
         if (f.rift.type == RiftType.INVASION) {
@@ -892,7 +892,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
             if(resolved.battle!=null)return
             gear=gear.copy(shards=gear.shards.plusSafe((resolved.result?.shards ?: 0).toLong()))
             battleWorld=resolved.report(f,rank,now).hearVictory(f.rift,today)
-            save(sync = true)
+            save()
             return
         }
         val training = f.rift.type == RiftType.TRAINING
@@ -935,7 +935,7 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         // Remove/consume the rift, award XP and gear, and persist result in one preferences transaction.
         battleWorld=world.copy(result=result).report(f,rank,now)
         if(rift!=null && won && !training)battleWorld=battleWorld.hearVictory(rift,today)
-        save(sync = true)
+        save()
     }
 
     internal fun makeFormula(f:Formula) {
@@ -1549,10 +1549,13 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
         val changes=lastGrowth.changes(currentGrowth)
         if(changes.isNotEmpty())moments=moments+changes
         lastGrowth=currentGrowth
+        // Capture immutable model versions here. The worker must never read live Compose state.
+        val savedWorld=battleWorld
+        val savedGear=gear
+        val savedArmory=armory
+        val savedLife=life
+        val savedJournal=journal
         val edit = ProgressValues()
-            .putString("armoryV1",armory.encode())
-            .putString("lifeV1",life.encoded)
-            .putString("battleWorldV1", BattleStorage.encode(battleWorld))
             .putInt("xp", xp).putInt("combatXp", combatXp).putInt("cStr", cStr).putInt("cEnd", cEnd)
             .putInt("cInt", cInt).putInt("cDisc", cDisc).putInt("prevBest", prevBest)
             .putInt("streak", streak).putInt("bestStreak", bestStreak)
@@ -1567,7 +1570,6 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
             .putString("done", done.joinToString(","))
             .putString("bossDone", bossDone.joinToString(","))
             .putString("playerName", playerName)
-            .putString("gear", gear.encode())
             .putInt("gearFocus", gearFocus)
             .putString("marketDaily", marketDaily).putString("marketWeekly", marketWeekly)
             .putString("grants", encGrants(grants))
@@ -1580,11 +1582,17 @@ class Game(ctx: Context, private val clock: () -> LocalDate = { LocalDate.now() 
             .putInt("wkXp", wkXp).putInt("wkGold", wkGold).putInt("wkQuests", wkQuests)
             .putString("lastReport", lastReport?.enc() ?: "")
             .putBoolean("reportPending", reportPending)
-            .putString("journal", encJournal(journal))
             .putBoolean("remMOn", remMOn).putInt("remMMin", remMMin)
             .putBoolean("remEOn", remEOn).putInt("remEMin", remEMin)
             .putBoolean("remBossOn", remBossOn).putBoolean("remWOn", remWOn)
-        backups.persist(edit.fields,sync)
+        backups.persist(sync) {
+            edit.putString("armoryV1",savedArmory.encode())
+                .putString("lifeV1",savedLife.encoded)
+                .putString("gear", savedGear.encode())
+                .putString("journal", encJournal(savedJournal))
+                .putString("battleWorldV1", BattleStorage.encode(savedWorld))
+                .fields
+        }
     }
 }
 

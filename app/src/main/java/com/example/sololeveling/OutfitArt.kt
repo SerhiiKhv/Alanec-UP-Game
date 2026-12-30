@@ -14,7 +14,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -25,18 +24,21 @@ private val poses=listOf("Стійка","Захист","Замах","Удар","
 
 @Composable
 private fun LookPanel(look:SetLook,style:HeroStyle,pose:Int,label:String,mod:Modifier){
-    val res=LocalContext.current.resources
     val shape=RoundedCornerShape(12.dp)
-    Column(mod.clip(shape).background(Color(0xff170e23)).border(gameEdge(false),shape)){
+    Column(mod.clip(shape).background(Twilight).border(gameEdge(false),shape)){
         Text(label,Modifier.padding(horizontal=8.dp,vertical=4.dp),color=Gold,fontSize=13.sp,fontWeight=FontWeight.Bold)
         val box=Modifier.fillMaxWidth().weight(1f)
         if(pose<0)HeroStage(look,box,style) else Box(box){
-            Image(painterResource(R.drawable.arena_grove),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
-            val art=remember(res,look){ArenaArt().apply {preparePreview(res,look.role)}}
+            Image(scenePainter(R.drawable.arena_grove),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
+            val art=remember(look){ArenaArt()}
             val marks=remember(style,look){style.marks(look)}
-            SideEffect { art.style(res,look.role,marks) }
+            val id=ArenaArt.resource(look.role)
+            val body=sceneBitmap(id)
+            val helmet=if(marks.helm!=0)sceneBitmap(marks.helm) else null
+            SideEffect { art.style(mapOf(id to body,marks.helm to helmet),look.role,marks) }
             val clock=sceneTime(!style.effects)
             Canvas(Modifier.fillMaxSize()){
+                if(body==null)return@Canvas
                 val h=minOf(size.height*.77f,size.width*.76f)
                 val feet=(size.height+h)*.5f
                 val x=size.width*(if(pose==ArenaMotion.STRIKE).43f else .5f)

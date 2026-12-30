@@ -44,7 +44,7 @@ internal fun TopicBar(g:Game,created:()->Unit) {
         }
     }else Row(Modifier.fillMaxWidth().padding(bottom=6.dp),verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(7.dp)){
-        Row(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(Color(0xFF302041))
+        Row(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(SlateBlue)
             .clickable(role=Role.Button){picker=true}.heightIn(min=48.dp).padding(horizontal=12.dp,vertical=6.dp),
             verticalAlignment=Alignment.CenterVertically){
             Column(Modifier.weight(1f)){
@@ -66,7 +66,7 @@ internal fun TopicBar(g:Game,created:()->Unit) {
                         val active=name==l.selectedTopic
                         val n=if(name.isEmpty())l.cards.size else counts[name]?:0
                         val repeat=if(name.isEmpty())due.values.sum() else due[name]?:0
-                        Row(Modifier.fillMaxWidth().background(if(active)Color(0xFF502B72) else Color(0xFF291B3A),RoundedCornerShape(12.dp)),
+                        Row(Modifier.fillMaxWidth().background(if(active)Mulberry else SlateBlue,RoundedCornerShape(12.dp)),
                             verticalAlignment=Alignment.CenterVertically){
                             Column(Modifier.weight(1f).clickable(role=Role.Button){
                                 g.changeLife(day,l.chooseTopic(name));picker=false

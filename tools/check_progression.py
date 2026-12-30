@@ -88,8 +88,8 @@ def check_human_art(entry):
         else:
             assert data[12:16]==b"VP8 " and data[23:26]==bytes.fromhex("9d012a"),entry
             width,height=(int.from_bytes(data[i:i+2],"little")&0x3fff for i in (26,28))
-    if entry.endswith("/alanec_combat.png"):
-        assert (width,height)==(1536,1024) and data[25]==6,entry
+    if entry.endswith("/alanec_combat.webp"):
+        assert (width,height)==(1536,1024) and b"ALPH" in data,entry
     elif "/actor_" in entry:
         assert (width,height)==(1068,712) and b"ALPH" in data,entry
     elif "/dress_" in entry:
@@ -103,7 +103,7 @@ def check_human_art(entry):
 res = root / "app/src/main/res"
 names = set(images)
 used = set()
-for p in src.glob("*.kt"):
+for p in [*src.glob("*.kt"), *src.glob("*.java")]:
     used.update(re.findall(r"\bR\.drawable\.([a-z0-9_]+)", p.read_text(encoding="utf-8")))
 assert not (used - names), used - names
 test = root / "app/src/test/java/com/example/sololeveling/ProgressionTest.kt"
@@ -193,7 +193,10 @@ settle = method("acceptFight")
 assert "f.status == FightStatus.WON" in settle
 assert "if (!training && rift != null)" in settle
 assert "world.rifts.filterNot { it.id==rift.id }" in settle
-assert "save(sync = true)" in settle
+assert "save(sync" not in settle
+assert re.search(r"battleWorld=world.copy\(result=result\)[\s\S]*?hearVictory\(rift,today\)\s+save\(\)",settle)
+assert "backups.persist(sync)" in method("save")
+assert "BattleStorage.encode(savedWorld)" in method("save").split("backups.persist(sync)")[1]
 assert "battleWorld.finishInvasion" in settle
 assert "battleWorld.events.firstOrNull" in method("startBattle")
 assert "save(sync = true)" in method("useRecipe")
@@ -233,5 +236,33 @@ for role,face in roles:
     assert all(0<int(h)<=cell for h in heights.split(','))
     assert all(0<float(p.rstrip('f'))<1 for p in pivots.split(','))
     for resource in (art,face):
-        check_human_art("app/src/main/res/drawable-nodpi/"+resource+(".png" if resource=="alanec_combat" else ".webp"))
+        check_human_art("app/src/main/res/drawable-nodpi/"+resource+".webp")
 print("PASS: 28 sets + base, 29 distinct portraits and registered six-pose sheets.")
+
+# Verify the decoded size and alpha layout used by the runtime shaders and hit targets.
+for key, size, alpha in [
+    ("alanec_day",(1774,887),False), ("alanec_night",(1774,887),False),
+    ("alanec_hero",(1024,1536),True), ("alanec_combat",(1536,1024),True),
+    ("guild_hall",(1858,846),False), ("plaza_room_4",(1254,623),False)
+]:
+    data=images[key].read_bytes()
+    assert data[8:12]==b"WEBP",key
+    if data[12:16]==b"VP8X":
+        actual=tuple(int.from_bytes(data[i:i+3],"little")+1 for i in (24,27))
+    else:
+        assert data[12:16]==b"VP8 ",key
+        actual=tuple(int.from_bytes(data[i:i+2],"little") & 0x3fff for i in (26,28))
+    assert actual==size and (data[12:16]==b"VP8X" and bool(data[20]&16))==alpha,key
+
+theme=(src/"Amethyst.kt").read_text(encoding="utf-8")
+colors=dict(re.findall(r"val (\w+) = Color\(0xFF([0-9A-F]{6})\)",theme))
+def luminance(key):
+    def linear(channel):
+        v=channel/255
+        return v/12.92 if v<=0.04045 else ((v+0.055)/1.055)**2.4
+    return sum(k*linear(v) for k,v in zip((.2126,.7152,.0722),bytes.fromhex(colors[key])))
+stops=re.search(r"raisedSurface = Brush.verticalGradient\(listOf\(([^)]+)\)",theme)
+assert stops
+contrast=(luminance("Dim")+.05)/(max(luminance(s.strip()) for s in stops[1].split(","))+.05)
+assert contrast>=4.5,contrast
+print(f"PASS: WebP dimensions, alpha and active panel contrast {contrast:.2f}:1")

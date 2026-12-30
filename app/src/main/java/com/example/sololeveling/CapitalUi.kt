@@ -12,15 +12,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import kotlin.math.roundToInt
 
-private val dusk=Color(0xFF110C1F)
-private val plum=Color(0xFF483264)
+private val dusk=Bg1
+private val plum=Stone
 
 @Composable
 internal fun CityScreen(g:Game, cityPage:MutableState<String>) {
@@ -49,7 +48,7 @@ internal fun CityScreen(g:Game, cityPage:MutableState<String>) {
         world.result?.let { ResultScreen(g,it) }
         return
     }
-    CompositionLocalProvider(LocalTownArt provides ImageBitmap.imageResource(R.drawable.kingdom_people)){
+    CompositionLocalProvider(LocalTownArt provides sceneImage(R.drawable.kingdom_people)){
     Box(Modifier.fillMaxSize().sceneChange(page)) city@{
     if(page=="chronicle") { ChronicleScreen(g,up); return@city }
     districts[page]?.let { DistrictView(g,page,it,up){ page="chronicle" }; return@city }
@@ -144,16 +143,16 @@ private fun RenovationDialog(next:HomeTier,gold:Int,dismiss:()->Unit,confirm:()-
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)){
                 val height=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp
-                Image(painterResource(next.interior),next.title,
+                Image(scenePainter(next.interior),next.title,
                     Modifier.fillMaxWidth().height(minOf(height*.38f,310.dp)),contentScale=ContentScale.Fit)
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)){
-                    Pic(R.drawable.ic_gold,22)
+                    Pic(R.drawable.gem_coin,22)
                     Text("Золото · ${coins(gold)} / ${coins(next.price)}",color=Gold,fontSize=15.sp)
                 }
                 Text(if(balance>=0)"Після оплати залишиться ${coins(balance)}" else "Бракує ${coins(-balance)} золота",
-                    color=if(balance>=0)NeonSoft else Color(0xFFFFAD99),fontSize=14.sp)
+                    color=if(balance>=0)NeonSoft else Peach,fontSize=14.sp)
             }
         },
-        confirmButton={FightButton("Покращити за ${coins(next.price)}",balance>=0,icon=R.drawable.ic_gold,click=confirm)},
+        confirmButton={FightButton("Покращити за ${coins(next.price)}",balance>=0,icon=R.drawable.gem_coin,click=confirm)},
         dismissButton={TextButton(onClick=dismiss){Text("Назад",color=NeonSoft)}})
 }

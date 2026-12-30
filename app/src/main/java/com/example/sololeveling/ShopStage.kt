@@ -9,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import kotlin.math.*
@@ -21,14 +20,18 @@ private val lanterns=listOf(
     listOf(335f to 68f,1013f to 74f)
 )
 private fun glowBrush(color:Color)=Brush.radialGradient(listOf(color,Color.Transparent),Offset.Zero,1f)
-private val amberLight=glowBrush(Color(0xffffb04d))
-private val jewelTones=listOf(Color(0xffffb454),Color(0xffcd92ff),Color(0xffcdf6ff),Color(0xff65ffed),Gold)
+private val amberLight=glowBrush(Honey)
+private val jewelTones=listOf(Honey,Neon,Frost,MintLeaf,Gold)
 
 @Composable
 internal fun ShopStage(art:Int,layout:ShopLayout,air:Climate,paused:Boolean,sold:Int,talk:(()->Unit)?){
     val vendor=layout.vendor
-    val bitmap=ImageBitmap.imageResource(art).asAndroidBitmap()
-    val layers=remember(bitmap,vendor){ShopLayers(bitmap,vendor)}
+    val bitmap=sceneBitmap(art) ?: return
+    val layers=key(bitmap,vendor) {
+        produceState<ShopLayers?>(null) {
+            value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { ShopLayers(bitmap,vendor) }
+        }.value
+    } ?: return
     val projection=remember(layout){RoomProjection(layout)}
     val pose=remember(layout){MerchantPose(layout)}
     val paint=remember { Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG) }
@@ -63,7 +66,7 @@ internal fun ShopStage(art:Int,layout:ShopLayout,air:Climate,paused:Boolean,sold
             native.drawBitmapMesh(layers.seller,MerchantPose.COLS,MerchantPose.ROWS,pose.points,0,null,0,paint)
             native.restoreToCount(saved)
         }
-        drawRect(Color(0xff211438).copy(.16f*dark))
+        drawRect(Bg2.copy(.16f*dark))
         fun at(x:Float,y:Float)=Offset(layout.x(x)*density,layout.y(y)*density)
         val unit=layout.y(100f)*density/100f
         for((x,y) in lanterns[min(vendor,3)]){

@@ -50,7 +50,7 @@ internal fun SkillTree(graph:AtlasGraph,selected:String,modifier:Modifier,form:S
                     Pic(skillIconResource(option.nodes.first().id),31)
                     Column(Modifier.weight(1f)){
                         Text(option.branch.label,color=tone,fontSize=14.sp,lineHeight=16.sp,fontWeight=FontWeight.Bold)
-                        Text("$learned / ${option.nodes.size}",color=Color(0xffe3d8f1),fontSize=11.sp,lineHeight=13.sp)
+                        Text("$learned / ${option.nodes.size}",color=NeonSoft,fontSize=11.sp,lineHeight=13.sp)
                         Spacer(Modifier.height(3.dp))
                         Milestones(learned,option.nodes.size,tone)
                     }
@@ -60,7 +60,7 @@ internal fun SkillTree(graph:AtlasGraph,selected:String,modifier:Modifier,form:S
         key(group.branch){
             val color=Color(group.color)
             Box(Modifier.weight(1f,fill=false).widthIn(max=420.dp).fillMaxSize().windowArrival()
-                .clip(RoundedCornerShape(14.dp)).background(Color(0xff100c20))
+                .clip(RoundedCornerShape(14.dp)).background(Bg1)
                 .background(Brush.radialGradient(listOf(color.copy(.19f),Color.Transparent)))
                 .border(1.dp,color.copy(.54f),RoundedCornerShape(14.dp))
                 .verticalScroll(rememberScrollState())){
@@ -118,7 +118,7 @@ private fun Fork(count:Int,color:Color) {
 @Composable
 private fun Link(color:Color,lit:Boolean) {
     Canvas(Modifier.width(18.dp).height(12.dp)) {
-        val c=if(lit)color else Color(0xff665779)
+        val c=if(lit)color else Raised
         val x=center.x
         val y=center.y
         val r=3.dp.toPx()
@@ -130,7 +130,7 @@ private fun Link(color:Color,lit:Boolean) {
 @Composable
 private fun SkillJewel(node:TreeNode,color:Color,selected:Boolean,choose:(String)->Unit) {
     val learned=node.level>0
-    val rim=when { selected || learned -> Gold; node.ready -> color; else -> Color(0xff756487) }
+    val rim=when { selected || learned -> Gold; node.ready -> color; else -> Bronze }
     val state=when { learned -> "Рівень ${node.level}";node.ready -> "Доступна";else -> "Закрита" }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
         .clickable(role=Role.Button,onClickLabel="$state. Деталі") { choose(node.id) }
@@ -140,7 +140,7 @@ private fun SkillJewel(node:TreeNode,color:Color,selected:Boolean,choose:(String
                 val radius=size.minDimension*.43f
                 if(learned || node.ready || selected)
                     drawCircle(Brush.radialGradient(listOf(rim.copy(alpha=.52f),Color.Transparent)))
-                drawCircle(Color(0xff1b122b),radius)
+                drawCircle(Twilight,radius)
                 drawCircle(rim,radius,style=Stroke((if(selected) 2.5f else 1.25f).dp.toPx()))
                 drawCircle(rim.copy(alpha=.5f),radius-3.dp.toPx(),style=Stroke(.7.dp.toPx()))
                 if(node.skill.kind==SkillKind.ULTIMATE) {
@@ -151,14 +151,14 @@ private fun SkillJewel(node:TreeNode,color:Color,selected:Boolean,choose:(String
             }
             Pic(skillIconResource(node.id),35,Modifier.alpha(if(learned || node.ready)1f else .52f))
             Text(if(learned)node.level.toString() else if(node.ready)"+" else "◇",
-                Modifier.align(Alignment.BottomEnd).background(Color(0xff21152d),CircleShape)
+                Modifier.align(Alignment.BottomEnd).background(Bg2,CircleShape)
                     .border(1.dp,rim,CircleShape).size(18.dp),textAlign=TextAlign.Center,
                 color=if(learned || node.ready)rim else Color.White,fontWeight=FontWeight.Bold,fontSize=11.sp,lineHeight=16.sp)
-            if(node.equipped) Text("✓",Modifier.align(Alignment.TopStart).background(Color(0xff143529),CircleShape)
-                .size(18.dp),color=Color(0xff9bfacb),fontSize=12.sp,textAlign=TextAlign.Center,lineHeight=16.sp)
+            if(node.equipped) Text("✓",Modifier.align(Alignment.TopStart).background(SlateBlue,CircleShape)
+                .size(18.dp),color=MintLeaf,fontSize=12.sp,textAlign=TextAlign.Center,lineHeight=16.sp)
         }
         Text(node.skill.name,Modifier.fillMaxWidth(),textAlign=TextAlign.Center,minLines=1,
-            color=if(learned)Gold else if(node.ready)Color.White else Color(0xffc9badb),
+            color=if(learned)Gold else if(node.ready)Color.White else Dim,
             fontSize=12.sp,lineHeight=14.sp,fontWeight=if(learned)FontWeight.Bold else FontWeight.Medium)
     }
 }

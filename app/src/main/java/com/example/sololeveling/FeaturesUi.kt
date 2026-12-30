@@ -260,7 +260,7 @@ fun ReportDialog(g: Game, onClose: () -> Unit) {
                             Spacer(Modifier.weight(1.4f))
                             for((value,tone) in listOf(previous to NeonSoft,now to Gold)){
                                 Box(Modifier.weight(1f).padding(horizontal=5.dp).height(4.dp)
-                                    .clip(RoundedCornerShape(2.dp)).background(Color(0xFF513560))){
+                                    .clip(RoundedCornerShape(2.dp)).background(Stone)){
                                     Spacer(Modifier.fillMaxHeight().fillMaxWidth(value.toFloat()/peak).background(tone))
                                 }
                             }
@@ -272,7 +272,7 @@ fun ReportDialog(g: Game, onClose: () -> Unit) {
                 metric("Квести",R.drawable.gem_scroll,{it.quests}){it.quests.toString()}
                 metric("Ідеальні дні",R.drawable.ach_perfect_day,{it.perfect}){"${it.perfect} / 7"}
                 metric("Бос тижня",R.drawable.gem_swords){if(it.bossWon)"Перемога" else "${it.bossTasks} / 3"}
-                metric("Серія днів",R.drawable.ic_streak){it.streak.toString()}
+                metric("Серія днів",R.drawable.gem_streak){it.streak.toString()}
                 metric("Рівень",R.drawable.ic_upgrade){it.level.toString()}
                 if(last==null)Text("Порівняння з’явиться після першого повного тижня.",color=Dim,fontSize=12.sp)
             }

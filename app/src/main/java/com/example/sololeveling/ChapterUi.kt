@@ -13,7 +13,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
@@ -41,8 +40,8 @@ internal fun CountSeal(done:Int,total:Int,diameter:Dp=54.dp) {
         Canvas(Modifier.matchParentSize()){
             val w=4.dp.toPx()
             val r=size.minDimension/2
-            drawCircle(Color(0xFF190B2B),r)
-            drawCircle(Color(0xFF523565),r-w,style=Stroke(w))
+            drawCircle(Twilight,r)
+            drawCircle(Mulberry,r-w,style=Stroke(w))
             if(fraction>0)drawArc(Brush.sweepGradient(listOf(tone,Ivory,tone)), -90f,
                 fraction*360,false,Offset(w,w),Size(size.width-w*2,size.height-w*2),
                 style=Stroke(w,cap=StrokeCap.Round))
@@ -59,7 +58,7 @@ internal fun Milestones(done:Int,total:Int,tone:Color=Gold) {
     },horizontalArrangement=Arrangement.spacedBy(3.dp)){
         repeat(total){ i->
             Spacer(Modifier.weight(1f).fillMaxHeight().clip(CircleShape)
-                .background(if(i<done)tone else Color(0xFF503661)))
+                .background(if(i<done)tone else Stone))
         }
     }
 }
@@ -68,10 +67,10 @@ internal fun Milestones(done:Int,total:Int,tone:Color=Gold) {
 internal fun HeroStage(look:SetLook,modifier:Modifier,style:HeroStyle) {
     val air=climate(LocalWorldTime.current)
     Box(modifier.folio()){
-        Image(painterResource(if(air.lighting.dayPainting)R.drawable.alanec_day else R.drawable.alanec_night),
+        Image(scenePainter(if(air.lighting.dayPainting)R.drawable.alanec_day else R.drawable.alanec_night),
             null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
         Spacer(Modifier.matchParentSize().background(Brush.radialGradient(
-            listOf(Color(0x22291147),Color(0xC111061E)))).giltCorners())
+            listOf(Bg2.copy(alpha=.133f),Bg1.copy(alpha=.757f)))).giltCorners())
         TerraceActor(look,style,air,sceneTime(false),Modifier.fillMaxSize().padding(8.dp))
     }
 }

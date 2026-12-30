@@ -2,6 +2,27 @@ package com.example.sololeveling
 
 import kotlin.math.*
 
+/** The 1774 × 887 painting, decorations and hit targets all use this centre crop. */
+internal class TerraceViewport(val screenWidth:Float,val screenHeight:Float){
+    val width=max(screenWidth,screenHeight*2f)
+    val height=width*.5f
+    fun x(u:Float)=(screenWidth-width)*.5f+u*width
+    fun y(v:Float)=(screenHeight-height)*.5f+v*height
+
+    // Keep access to edge objects on narrow tablets even when the artwork is clipped.
+    fun touch(x:Float,y:Float,w:Float,h:Float):List<Float>{
+        fun span(a:Float,b:Float,max:Float):Pair<Float,Float>{
+            val minTouch=minOf(44f,max)
+            val length=(minOf(max,b)-maxOf(0f,a)).coerceIn(minTouch,max)
+            val start=((a+b-length)*.5f).coerceIn(0f,max-length)
+            return start to length
+        }
+        val (l,r)=span(this.x(x),this.x(x+w),screenWidth)
+        val (t,b)=span(this.y(y),this.y(y+h),screenHeight)
+        return listOf(l,t,r,b)
+    }
+}
+
 /** Offsets are fractions of the viewport measured from its centre. */
 internal data class TerraceLens(val zoom:Float=1f,val x:Float=0f,val y:Float=0f) {
     fun move(focusX:Float,focusY:Float,panX:Float,panY:Float,factor:Float):TerraceLens {

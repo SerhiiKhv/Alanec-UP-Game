@@ -1,6 +1,7 @@
 package com.example.sololeveling;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -61,19 +62,18 @@ public final class BattleArenaView extends View {
     private float idleWidth,idleHeight;
     private int ambience=0xffd09cff;
     private HeroMarks marks;
-    void style(String role,HeroMarks value){
+    void style(String role,HeroMarks value,Map<Integer,Bitmap> images){
         marks=value;
-        art.style(getResources(),role,value);
+        art.style(images,role,value);
+        cinemaArt.prepare(images.get(R.drawable.cinema_foes));
     }
     public void setAmbience(int color){ambience=color;}
     private void form(List<Actor> list){
-        art.prepare(getResources(),list);
         renders.clear();byId.clear();idleHud=null;
         int count=0,index=0;
         for(Actor a:list)if(a.hp>0&&!a.id.equals("hero"))count++;
         boolean tankFirst=count==2 && list.stream().anyMatch(a->a.hp>0&&a.role.equals("TANK"))
             && list.stream().anyMatch(a->a.hp>0&&a.role.equals("GRUNT"));
-        if(cinema)cinemaArt.prepare(getResources(),list.stream().anyMatch(a->cutout(a)));
         for(Actor a:list){
             if(a.hp<=0)continue;
             Rendered r=new Rendered();r.actor=a;
@@ -184,7 +184,7 @@ public final class BattleArenaView extends View {
         if(!hero)r.feet-=cam.unit*.018f*(float)Math.sin(phase);
     }
 
-    private static boolean cutout(Actor a){
+    static boolean cutout(Actor a){
         return a.role.equals("GRUNT") || a.role.equals("TANK");
     }
     private void stage(Rendered r,float w,float h,float p){
@@ -338,7 +338,7 @@ public final class BattleArenaView extends View {
                     cue.finisher&&cue.targets.contains(a.id)?"ФІНІШ":critical?"КРИТ":"";
                 if(!label.isEmpty()){
                     float tx=Math.max(41*density,Math.min(w-41*density,r.hpX));
-                    text(c,label,tx,Math.max(r.hpY+16*density,damageY-23*density),11*density,critical?0xffffcd54:0xffa4f4ff);
+                    text(c,label,tx,Math.max(r.hpY+16*density,damageY-23*density),12*density,critical?0xffffcd54:0xffa4f4ff);
                 }
                 if(delta!=0)text(c,(delta>0?"+":"")+delta,r.hpX,damageY,(critical?23:19)*density,delta>0?0xffa0ffc5:critical?0xffffc73e:0xffffe6b3);
                 else if(absorbed>0)text(c,"−"+absorbed,r.hpX,damageY,16*density,0xff88ddff);
@@ -377,7 +377,7 @@ public final class BattleArenaView extends View {
             fill(0xee120e1b);c.drawRoundRect(b.left,b.top,b.right,b.bottom,5*density,5*density,paint);
             stroke(a.warning>=0?0xffff7b57:chosen?0xfff4cc85:0xff947e71,chosen?1.5f*density:.8f*density);
             c.drawRoundRect(b.left,b.top,b.right,b.bottom,5*density,5*density,paint);
-            fittedText(c,hero?"ВИ":a.warning>=0?"! "+a.label+" · "+a.warning:a.label,b.centerX(),b.top+6.8f*density,9.6f*density,b.right-b.left-5*density,chosen?0xffffe19f:0xfff8f2ff);
+            fittedText(c,hero?"ВИ":a.warning>=0?"! "+a.label+" · "+a.warning:a.label,b.centerX(),b.top+6.8f*density,11.4f*density,b.right-b.left-5*density,chosen?0xffffe19f:0xfff8f2ff);
             float left=b.left+2*density,right=b.right-2*density;
             resourceBar(c,left,b.top+12*density,right,b.top+26*density,hp,a.maxHp,hero?"HP ":"",hero?0xff277b50:0xff9e3c55);
             if(a.maxMp>0)resourceBar(c,left,b.top+27*density,right,b.top+41*density,mp,a.maxMp,"MP ",0xff345fa9);
@@ -404,7 +404,7 @@ public final class BattleArenaView extends View {
             fill(color);c.drawRoundRect(left,top,right,bottom,rounding,rounding,paint);
             c.restoreToCount(save);
         }
-        fittedText(c,prefix+Math.max(0,value)+"/"+max,(left+right)*.5f,(top+bottom)*.5f,9.7f*density,right-left-3*density,Color.WHITE);
+        fittedText(c,prefix+Math.max(0,value)+"/"+max,(left+right)*.5f,(top+bottom)*.5f,11.8f*density,right-left-3*density,Color.WHITE);
     }
     private void effects(Canvas c,float p,float t){
         Rendered from=byId.get(cue.source);

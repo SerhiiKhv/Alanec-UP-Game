@@ -16,7 +16,6 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
@@ -45,17 +44,18 @@ internal fun sceneTime(paused:Boolean):LongState {
 
 @Composable
 internal fun TerraceActor(look:SetLook,style:HeroStyle,air:Climate,time:LongState,modifier:Modifier){
-    val art=ImageBitmap.imageResource(look.idle).asAndroidBitmap()
-    val helm=if(style.helmet)ImageBitmap.imageResource(R.drawable.hero_sallet).asAndroidBitmap() else null
+    val art=sceneBitmap(look.idle)
+    if(art==null){ Spacer(modifier);return }
+    val helm=if(style.helmet)sceneBitmap(R.drawable.hero_sallet) else null
     val marks=remember(style,look){style.marks(look)}
     val face=remember(look){look.landmarks()}
     val pose=remember(look){TerracePose(art.width.toFloat()/art.height,look==SetLook.PLAIN,face)}
     val sun=air.lighting
     val ink=remember(sun){
         Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply {
-            val base=lerp(Color(0xffc2c4ee),Color.White,sun.light)
-            val tint=lerp(base,Color(0xffffd6b5),sun.gold*.74f)
-            val glow=lerp(Color(0xff080315),Color.Black,sun.light)
+            val base=lerp(Dim,Color.White,sun.light)
+            val tint=lerp(base,Gold,sun.gold*.74f)
+            val glow=lerp(Bg1,Color.Black,sun.light)
             colorFilter=LightingColorFilter(tint.toArgb(),glow.toArgb())
         }
     }
@@ -66,12 +66,12 @@ internal fun TerraceActor(look:SetLook,style:HeroStyle,air:Climate,time:LongStat
         val shadow=floor+Offset(sun.shadow*height,-.012f*height)
         scale(1f,.115f,shadow){
             val r=height*.31f
-            drawCircle(Brush.radialGradient(listOf(Color(0xAA140B22),Color.Transparent),shadow,r),r,shadow)
+            drawCircle(Brush.radialGradient(listOf(Twilight.copy(alpha=.667f),Color.Transparent),shadow,r),r,shadow)
         }
         val contact=floor-Offset(0f,.012f*height)
         scale(1f,.1f,contact){
             val r=height*.18f
-            drawCircle(Brush.radialGradient(listOf(Color(0xD2090615),Color.Transparent),contact,r),r,contact)
+            drawCircle(Brush.radialGradient(listOf(Bg1.copy(alpha=.824f),Color.Transparent),contact,r),r,contact)
         }
         drawIntoCanvas { marks.circle(it.nativeCanvas,floor.x,contact.y,height,timeS,1f) }
         if(style.effects && (style.aura!=0 || style.mastery>0)){
@@ -100,7 +100,7 @@ internal fun TerraceActor(look:SetLook,style:HeroStyle,air:Climate,time:LongStat
             for(i in 0 until style.mastery){
                 val p=pin+Offset((i-(style.mastery-1)*.5f)*d*2.3f,d*2.3f)
                 rotate(45f,p){
-                    drawRect(Color(0xff422231),p-Offset(d,d),androidx.compose.ui.geometry.Size(2*d,2*d))
+                    drawRect(Rosewood,p-Offset(d,d),androidx.compose.ui.geometry.Size(2*d,2*d))
                     drawRect(Gold,p-Offset(.72f*d,.72f*d),androidx.compose.ui.geometry.Size(1.44f*d,1.44f*d))
                 }
             }
@@ -115,16 +115,16 @@ internal fun TerraceActor(look:SetLook,style:HeroStyle,air:Climate,time:LongStat
         val iris=eye+Offset(-.0016f,.0011f)*(height*glance)
         val blink=(1f-abs((timeS%5.7f)-2.04f)/.105f).coerceAtLeast(0f)
         val r=height*.0025f
-        drawCircle(Color(0xbd230f0a),r,iris)
+        drawCircle(Twilight.copy(alpha=.741f),r,iris)
         drawCircle(Color.White.copy((1f-blink)*(.43f+.4f*sun.light)),r*.42f,iris-Offset(r*.4f,r*.4f))
         if(blink>0f){
-            drawLine(Color(0xff9f6046).copy(blink),eye-Offset(2.6f*r,0f),eye+Offset(1.7f*r,0f),2.7f*r)
-            drawLine(Color(0xff301918).copy(blink),eye+Offset(-2.6f*r,r),eye+Offset(1.7f*r,r),r)
+            drawLine(Bronze.copy(blink),eye-Offset(2.6f*r,0f),eye+Offset(1.7f*r,0f),2.7f*r)
+            drawLine(Twilight.copy(blink),eye+Offset(-2.6f*r,r),eye+Offset(1.7f*r,r),r)
         }
         val phase=(timeS%7.6f-1.65f)/.58f
         if(style.effects && abs(phase)<1f){
             val center=anchor(face.metalU,face.metalV)+Offset(.006f,-.003f)*(phase*height)
-            val shine=lerp(Color(0xffb9dfff),Color(0xffffedb3),sun.light)
+            val shine=lerp(Frost,Gold,sun.light)
             val strength=(1f-phase*phase).pow(3)*(.67f+.33f*sun.light)
             val radius=.032f*height
             drawCircle(Brush.radialGradient(listOf(shine.copy(.6f*strength),Color.Transparent),center,radius),radius,center)
@@ -153,29 +153,33 @@ internal fun TerraceScene(air:Climate,look:SetLook,style:HeroStyle,display:Int?,
         }
     }
     BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()){
-        val w=maxWidth
-        val h=maxHeight
+        val viewport=TerraceViewport(maxWidth.value,maxHeight.value)
+        val w=viewport.width.dp
+        val h=viewport.height.dp
         Box(Modifier.fillMaxSize().graphicsLayer {
             val lens=camera.value
             val t=reveal.value
             scaleX=1f+(lens.zoom-1f)*t
             scaleY=scaleX
             translationX=lens.x*size.width*t
-            translationY=lens.y*size.height*t
+            val lift=if(lens==TerraceLens.castle) (viewport.height-viewport.screenHeight)*.5f/viewport.screenHeight*lens.zoom else 0f
+            translationY=min(lens.y+lift,(lens.zoom-1f)/2)*size.height*t
         }){
-            val art=ImageBitmap.imageResource(if(air.lighting.dayPainting)R.drawable.alanec_day else R.drawable.alanec_night)
-            Canvas(Modifier.matchParentSize()){
-                drawImage(art,dstSize=IntSize(size.width.toInt(),size.height.toInt()))
-            }
-            ValleyAir(air,time)
-            WorldSky(air,Modifier.matchParentSize(),time,onlyWonders=!preview)
-            TerraceHeraldry(air,time,flags)
-            TerraceActor(look,style,air,time,Modifier.offset(w*.19f,h*.09f).size(w*.36f,h*.82f)
-                .graphicsLayer { translationX=camera.value.x*size.width*.065f*reveal.value })
-            TerraceForeground(air,time,display!=null)
-            if(display!=null){
-                Image(painterResource(keepsakes[display]),keepsakeNames[display],
-                    Modifier.offset(w*.719f-h*.056f,h*.664f).size(h*.112f),contentScale=ContentScale.Fit)
+            Box(Modifier.align(Alignment.Center).requiredSize(w,h)){
+                val art=sceneImage(if(air.lighting.dayPainting)R.drawable.alanec_day else R.drawable.alanec_night)
+                Canvas(Modifier.matchParentSize()){
+                    if(art!=null)drawImage(art,dstSize=IntSize(size.width.toInt(),size.height.toInt()),filterQuality=FilterQuality.Low)
+                }
+                ValleyAir(air,time)
+                WorldSky(air,Modifier.matchParentSize(),time,onlyWonders=!preview)
+                TerraceHeraldry(air,time,flags)
+                TerraceActor(look,style,air,time,Modifier.offset(w*.19f,h*.09f).size(w*.36f,h*.82f)
+                    .graphicsLayer { translationX=camera.value.x*size.width*.065f*reveal.value })
+                TerraceForeground(air,time,display!=null)
+                if(display!=null){
+                    Image(painterResource(keepsakes[display]),keepsakeNames[display],
+                        Modifier.offset(w*.719f-h*.056f,h*.664f).size(h*.112f),contentScale=ContentScale.Fit)
+                }
             }
         }
         if(viewing){

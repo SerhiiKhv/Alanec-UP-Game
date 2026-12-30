@@ -16,7 +16,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -25,10 +24,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val ember = Color(0xFFFFB375)
-private val portal = Color(0xFFDBBCFF)
-private val night = Color(0xFF100B1D)
-private val pale = Color(0xFFECE6FC)
+private val ember = Peach
+private val portal = Dim
+private val night = Bg1
+private val pale = NeonSoft
 internal val Region.light: Int get() = when(this) {
     Region.WOOD -> 0xffdc93ff.toInt()
     Region.CAVE -> 0xff77dfff.toInt()
@@ -44,9 +43,9 @@ internal fun AtlasBack(back: () -> Unit) {
 @Composable
 internal fun MapHeading(title:String,subtitle:String?=null) {
     val shadow=androidx.compose.ui.graphics.Shadow(Color.Black,androidx.compose.ui.geometry.Offset(0f,2f),6f)
-    Column(Modifier.background(Brush.horizontalGradient(listOf(Color(0xAD160B1F),Color.Transparent)),
+    Column(Modifier.background(Brush.horizontalGradient(listOf(Twilight.copy(alpha=.678f),Color.Transparent)),
         RoundedCornerShape(9.dp)).padding(start=8.dp,end=20.dp,top=3.dp,bottom=3.dp)){
-        Text(title,color=Gold,fontFamily=androidx.compose.ui.text.font.FontFamily.Serif,
+        Text(title,color=Gold,fontFamily=TitleFont,
             style=androidx.compose.ui.text.TextStyle(shadow=shadow),fontSize=19.sp,fontWeight=FontWeight.Bold)
         if(subtitle!=null)Text(subtitle,fontSize=12.sp,lineHeight=14.sp,color=Color.White,
             style=androidx.compose.ui.text.TextStyle(shadow=shadow),fontWeight=FontWeight.Bold)
@@ -77,7 +76,7 @@ internal fun AtlasMap(g:Game, events:List<Rift>, open:(String)->Unit) {
         var info by remember { mutableStateOf(false) }
         val air=climate(LocalWorldTime.current)
         IllustratedMap(panorama=true,painting={ size ->
-            Image(painterResource(R.drawable.wide_atlas0),null,size,colorFilter=if(air.daylight)null else nightFilter,contentScale=ContentScale.FillBounds)
+            Image(scenePainter(R.drawable.wide_atlas0),null,size,colorFilter=if(air.daylight)null else nightFilter,contentScale=ContentScale.FillBounds)
             WorldSky(air,Modifier.fillMaxSize())
         }) {
             air.cycle.event?.let { event ->
@@ -90,7 +89,7 @@ internal fun AtlasMap(g:Game, events:List<Rift>, open:(String)->Unit) {
                 val hunts=here.any { it.type==RiftType.INVASION }
                 val dispatch=here.any { it.incident!=null }
                 val portals=here.count { it.type!=RiftType.INVASION && it.incident==null }
-                val accent=if(dispatch) Gold else if(hunts) ember else if(portals>0) portal else Color(0xFFB7B0C9)
+                val accent=if(dispatch) Gold else if(hunts) ember else if(portals>0) portal else Neon
                 val (x,y)=when(zone){
                     Region.WOOD -> .18f to .44f
                     Region.CAVE -> .852f to .45f
@@ -137,7 +136,7 @@ internal fun WorldNotes(world:BattleWorld,now:Long) {
 @Composable
 private fun WorldEntry(icon:Int,accent:Color,title:String,timer:String,note:String,active:String?=null) {
     val shape=RoundedCornerShape(14.dp)
-    Column(Modifier.fillMaxWidth().background(Color(0xFF211830),shape).border(1.dp,accent.copy(alpha=.42f),shape).padding(12.dp),
+    Column(Modifier.fillMaxWidth().background(Bg2,shape).border(1.dp,accent.copy(alpha=.42f),shape).padding(12.dp),
         verticalArrangement=Arrangement.spacedBy(7.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
             Pic(icon,36)
@@ -165,16 +164,16 @@ private fun Beacon(icon:Int, accent:Color, pulse:State<Float>) {
 @Composable
 internal fun RegionView(g:Game, region:Region, events:List<Rift>, now:Long, back:()->Unit, depths:(Rift)->Unit) {
     Box(Modifier.fillMaxSize().background(night)) {
-        Image(painterResource(region.scenery),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
+        Image(scenePainter(region.scenery),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
         val air=climate(now)
         WorldSky(air,Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
-            0f to Color(0xAE0C0715),.19f to Color.Transparent,.49f to Color(0xAA0C0715),1f to night)))
+            0f to Bg1.copy(alpha=.682f),.19f to Color.Transparent,.49f to Bg1.copy(alpha=.667f),1f to night)))
         Box(Modifier.fillMaxSize().padding(horizontal=10.dp)) {
             ReadingPanes(.39f,first={
                 Box(Modifier.folio()){AtlasBack(back)}
                 Spacer(Modifier.height(32.dp))
-                Column(Modifier.fillMaxWidth().background(Color(0xD5100B1D),RoundedCornerShape(14.dp)).padding(13.dp)) {
+                Column(Modifier.fillMaxWidth().background(Bg1.copy(alpha=.835f),RoundedCornerShape(14.dp)).padding(13.dp)) {
                     Text(region.title,color=Color(region.light),fontSize=22.sp,fontWeight=FontWeight.Bold)
                     Text(region.description,color=pale,fontSize=13.sp,lineHeight=18.sp)
                     Spacer(Modifier.height(7.dp))
@@ -204,19 +203,19 @@ internal fun RegionView(g:Game, region:Region, events:List<Rift>, now:Long, back
                             Text(incident.story,color=Color.White,fontSize=14.sp,lineHeight=18.sp)
                             Text(incident.enemies.joinToString("  ·  "){it.label}+"  ·  +${r.danger*4/10}% HP",color=NeonSoft,fontSize=13.sp)
                             Text("${r.patrolGold} золота · ${incident.material.title} ×${r.patrolAmount} · Уламки ×${r.patrolShards}",color=Gold,fontSize=13.sp)
-                            FightButton("Вийти в патруль",modifier=Modifier.fillMaxWidth(),tone=Color(0xFF634377)){g.startBattle(r.id)}
+                            FightButton("Вийти в патруль",modifier=Modifier.fillMaxWidth(),tone=Raised){g.startBattle(r.id)}
                         }
                         return@forEach
                     }
                     val hunt = r.type==RiftType.INVASION
                     val accent = if(hunt) ember else if(r.type.boss) Gold else portal
                     val shape = RoundedCornerShape(14.dp)
-                    Column(Modifier.fillMaxWidth().background(Color(0xEF140D22),shape)
+                    Column(Modifier.fillMaxWidth().background(Twilight.copy(alpha=.937f),shape)
                         .border(1.dp,accent.copy(alpha=.7f),shape).padding(12.dp),
                         verticalArrangement=Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
                             if (hunt) Pic(R.drawable.face_berserk,44)
-                            else Image(painterResource(if(r.isDepths) R.drawable.rift_crypt else arenaArt(r.type)),null,Modifier.size(60.dp,51.dp)
+                            else Image(scenePainter(if(r.isDepths) R.drawable.rift_crypt else arenaArt(r.type)),null,Modifier.size(60.dp,51.dp)
                                 .clip(RoundedCornerShape(8.dp)),contentScale=ContentScale.Crop)
                             Column(Modifier.weight(1f).padding(start=9.dp)) {
                                 Text(if(r.isDepths)"Глибини підземель" else if(r.vault)VAULT else if(hunt) r.type.label else "Розлом · "+r.type.label,color=accent,fontSize=17.sp,fontWeight=FontWeight.Bold)
@@ -233,10 +232,10 @@ internal fun RegionView(g:Game, region:Region, events:List<Rift>, now:Long, back
                             Text(if(r.isDepths)"3 маршрути · 2 бої · загадка й кімната" else "За порталом · "+riftPlace(r.type)+if(r.waves>1)" · ${r.waves} хвилі" else "",color=Color.White,fontSize=15.sp)
                             if(prep.target>0) Text(if(prep.ready) "Спорядження готове" else
                                 "Підготовка ${(prep.ratio*100).toInt()}% · шкода ${(prep.damageFactor*100).toInt()}%\nПотрібні атака або мана й захист +${f1(prep.target)}",
-                                color=if(prep.ready)Color(0xFF8FE8BB) else ember,fontSize=12.sp)
+                                color=if(prep.ready)MintLeaf else ember,fontSize=12.sp)
                         }
                         FightButton(if(r.isDepths) "Обрати маршрут" else if(hunt) "Відбити нашестя" else "Увійти в розлом",modifier=Modifier.fillMaxWidth(),
-                            tone=if(hunt)Color(0xFF953D2D) else if(r.type.boss)Color(0xFF942F51) else Color(0xFF6931A9)) { if (r.isDepths) depths(r) else g.startBattle(r.id) }
+                            tone=if(hunt)Wine else if(r.type.boss)Wine else AmethystCore) { if (r.isDepths) depths(r) else g.startBattle(r.id) }
                     }
                 }
             }

@@ -49,7 +49,7 @@ internal fun HistoryDialog(g:Game,close:()->Unit,choose:(String)->Unit) {
             if(feedback.isNotBlank())Text(feedback,color=Gold,fontSize=12.sp)
             for(point in entries) {
                 val gear=GearData.decode(point.fields.getValue("gear") as String)
-                Column(Modifier.fillMaxWidth().background(Color(0xff231736),androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                Column(Modifier.fillMaxWidth().background(Bg2,androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
                     .clickable { choose(ProgressCodec.encode(point.fields)) }.padding(12.dp)){
                     Text(point.reason,color=Gold,fontSize=14.sp)
                     Text(dateLabel(point.time),color=Color.White,fontSize=13.sp)

@@ -20,16 +20,15 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.delay
 
-private val brass = Color(0xFFE7C282)
-private val ivory = Color(0xFFFFEED4)
-private val ink = Color(0xDC110C1E)
+private val brass = Peach
+private val ivory = Ivory
+private val ink = Bg1.copy(alpha=.863f)
 private val cut = GenericShape { size, _ ->
     val w=size.width
     val h=size.height
@@ -56,10 +55,10 @@ private val gem = GenericShape { s, _ ->
 @Composable
 private fun Inscription(label:String, size:Int, color:Color=ivory, modifier:Modifier=Modifier) {
     Text(label, modifier, color=color, fontSize=size.sp, lineHeight=(size+2).sp,
-        style=TextStyle(shadow=Shadow(Color.Black,Offset(0f,2f),4f)),fontFamily=FontFamily.Serif, fontWeight=FontWeight.Bold, maxLines=1, overflow=TextOverflow.Ellipsis)
+        style=TextStyle(shadow=Shadow(Color.Black,Offset(0f,2f),4f)),fontFamily=TitleFont, fontWeight=FontWeight.Bold, maxLines=1, overflow=TextOverflow.Ellipsis)
 }
 
-private val gilding=Brush.verticalGradient(listOf(Color(0xFFFFE7B5),Color(0xFFA37549),Color(0xFFFDE1A3)))
+private val gilding=Brush.verticalGradient(listOf(Gold,Bronze,Gold))
 
 @Composable
 private fun Tool(label:String, click:()->Unit) {
@@ -104,7 +103,7 @@ private fun Flourish(modifier:Modifier) {
 @Composable
 private fun Portrait(id:Int, side:Dp, active:Boolean, description:String) {
     Box(Modifier.size(side).clip(gem).background(ink).border(if(active)2.dp else 1.dp,
-        if(active)Color(0xFFFFD579) else Color(0xFFA48772),gem), contentAlignment=Alignment.Center) {
+        if(active)Gold else Bronze,gem), contentAlignment=Alignment.Center) {
         Image(painterResource(id),description, Modifier.fillMaxSize(.97f),contentScale=ContentScale.Crop)
     }
 }
@@ -116,26 +115,26 @@ private fun Vital(value:Int, max:Int, tone:Color) {
         moveTo(0f,end);lineTo(end,0f);lineTo(s.width-end,0f);lineTo(s.width,end)
         lineTo(s.width-end,s.height);lineTo(end,s.height);close()
     }
-    Box(Modifier.fillMaxWidth().height(17.dp).clip(shape).background(ink)
+    Box(Modifier.fillMaxWidth().height(19.dp).clip(shape).background(ink)
         .border(1.dp,gilding,shape),contentAlignment=Alignment.Center) {
         Box(Modifier.align(Alignment.CenterStart).fillMaxHeight().fillMaxWidth((value/max.coerceAtLeast(1).toFloat()).coerceIn(0f,1f))
             .background(Brush.verticalGradient(listOf(tone,tone.copy(alpha=.48f)))))
-        Inscription("$value / $max",11, Color.White)
+        Inscription("$value / $max",12, Color.White)
     }
 }
 
 @Composable
 private fun Energy(f:Fight, energy:Int, available:Boolean, click:()->Unit) {
-    val color=if(available)Color(0xFFFFDA76) else Color(0xFFC987FF)
+    val color=if(available)Gold else Neon
     Box(Modifier.size(54.dp).clickable(enabled=available,role=Role.Button,
             onClickLabel=f.ultimate?.name ?: "Пробудження",onClick=click)
-        .drawBehind { drawCircle(Brush.radialGradient(listOf(if(available)Color(0xFFFFA534) else Color(0xFFB754FF),Color.Transparent),radius=size.width*.75f),radius=size.width*.75f) }
-        .padding(2.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Color(0xFF652899),ink)))
+        .drawBehind { drawCircle(Brush.radialGradient(listOf(if(available)Honey else AmethystLight,Color.Transparent),radius=size.width*.75f),radius=size.width*.75f) }
+        .padding(2.dp).clip(CircleShape).background(Brush.radialGradient(listOf(AmethystCore,ink)))
         .border(1.5.dp,gilding,CircleShape), contentAlignment=Alignment.Center) {
         Canvas(Modifier.matchParentSize().padding(3.dp)) {
             drawArc(color,-90f,3.6f*energy,false,style=androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
         }
-        Inscription(if(available)"Ульта" else "${energy}%",11,if(available)color else ivory)
+        Inscription(if(available)"Ульта" else "${energy}%",12,if(available)color else ivory)
     }
 }
 
@@ -143,13 +142,13 @@ private fun Energy(f:Fight, energy:Int, available:Boolean, click:()->Unit) {
 private fun RowScope.Order(label:String, art:Int, enabled:Boolean, glow:Color,
                            compact:Boolean, hint:String?=null, click:()->Unit) {
     val lit=enabled && art==R.drawable.order_blade
-    val frame=if(lit)Brush.verticalGradient(listOf(Color(0xFFFFE998),Color(0xFFFF962F),brass)) else gilding
+    val frame=if(lit)Brush.verticalGradient(listOf(Gold,Honey,brass)) else gilding
     Box(Modifier.weight(1f).fillMaxHeight().alpha(if(enabled)1f else .64f)
         .clickable(enabled=enabled,role=Role.Button,onClick=click)
         .drawBehind {
-            if(lit)drawCircle(Brush.radialGradient(listOf(Color(0x99FF9A39),Color.Transparent),
+            if(lit)drawCircle(Brush.radialGradient(listOf(Honey.copy(alpha=.600f),Color.Transparent),
                 radius=size.width*.73f),radius=size.width*.73f)
-        }.clip(cut).background(Color(0xFF140E1D))
+        }.clip(cut).background(Twilight)
         .border(if(lit)2.dp else 1.dp,frame,cut)) {
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(glow.copy(alpha=.34f),ink))))
         Image(painterResource(art),null,Modifier.align(Alignment.TopCenter).fillMaxWidth()
@@ -174,8 +173,8 @@ private fun RowScope.Order(label:String, art:Int, enabled:Boolean, glow:Color,
         }
         Column(Modifier.align(Alignment.BottomCenter).padding(bottom=3.dp,end=4.dp),
             horizontalAlignment=Alignment.CenterHorizontally) {
-            Inscription(label,if(compact)10 else 13)
-            if(hint!=null) Inscription(hint,if(compact)9 else 11,Color(0xFFFFD889))
+            Inscription(label,if(compact)12 else 13)
+            if(hint!=null) Inscription(hint,12,Gold)
         }
     }
 }
@@ -209,16 +208,17 @@ internal fun CinemaBattle(f:Fight, skin:SetLook, marks:HeroMarks, target:String,
     BoxWithConstraints(Modifier.fillMaxSize().background(ink)) {
         val compact=maxWidth<650.dp || maxHeight<315.dp
         val dock=(maxHeight*.225f).coerceIn(55.dp,94.dp)
-        Image(painterResource(scene.image),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
+        Image(scenePainter(scene.image),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
-            0f to Color(0xAD0D0815),.27f to Color.Transparent,.68f to Color.Transparent,1f to Color(0xE50B0614))))
+            0f to Bg1.copy(alpha=.678f),.27f to Color.Transparent,.68f to Color.Transparent,1f to Bg1.copy(alpha=.898f))))
+        val images=actorImages(actors,true,marks)
         AndroidView(factory={ BattleArenaView(it) },modifier=Modifier.matchParentSize(),update={ view ->
             view.setCinema(true)
             view.setAmbience(scene.light)
             view.shakeEnabled=android.animation.ValueAnimator.areAnimatorsEnabled()
             view.setTargetListener { if(cue==null) choose(it) }
             view.setInspectListener { if(cue==null) inspect(it) }
-            view.style(skin.role,marks)
+            view.style(skin.role,marks,images)
             view.setScene(actors,target,f.current,cue,playing)
         })
         // Rounded display corners can clip the plaque even with no reported cutout.
@@ -227,11 +227,11 @@ internal fun CinemaBattle(f:Fight, skin:SetLook, marks:HeroMarks, target:String,
         val left=maxOf(18.dp,safe.calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr))
         val right=maxOf(12.dp,safe.calculateRightPadding(androidx.compose.ui.unit.LayoutDirection.Ltr))
         Column(Modifier.align(Alignment.TopStart).padding(start=left,top=5.dp).widthIn(max=maxWidth*.31f-left)
-            .background(Brush.horizontalGradient(listOf(ink,Color(0xA9191024))),plaque)
+            .background(Brush.horizontalGradient(listOf(ink,Twilight.copy(alpha=.663f))),plaque)
             .border(.8.dp,gilding,plaque).padding(start=10.dp,end=16.dp,top=3.dp,bottom=3.dp)) {
             Inscription(title,if(compact)13 else 16)
             Inscription((f.depths?.let { "Кімната ${it.step(f.wave)}/4" }
-                ?: "Хвиля ${f.wave}/${f.rift.waves}")+"  ·  Хід ${f.heroTurns}",10,brass)
+                ?: "Хвиля ${f.wave}/${f.rift.waves}")+"  ·  Хід ${f.heroTurns}",12,brass)
         }
         val side=if(compact)32.dp else 40.dp
         val count=if(maxWidth>=890.dp)5 else 3
@@ -255,23 +255,23 @@ internal fun CinemaBattle(f:Fight, skin:SetLook, marks:HeroMarks, target:String,
                 if(threat!=null && cue==null) {
                     Column(Modifier.fillMaxWidth().background(ink,RoundedCornerShape(7.dp))
                         .clickable { choose(threat.id);inspect(threat.id) }.padding(4.dp)) {
-                        Inscription("${threat.castTitle} · ${threat.charge} х. · ${f.castRange(threat).damageText()}",11,Color(0xFFFFAB88))
-                        Inscription("Слабкість · ${threat.weakPoint?.label}   Щит ${threat.shield}",10)
+                        Inscription("${threat.castTitle} · ${threat.charge} х. · ${f.castRange(threat).damageText()}",12,Peach)
+                        Inscription("Слабкість · ${threat.weakPoint?.label}   Щит ${threat.shield}",12)
                     }
                 } else if(available) {
                     val ult=f.ultimate
                     val range=if(enemy!=null && (ult==null || ult.multiplier>0))
                         f.damageRange(enemy,ult,base=AWAKENING_MULTIPLIER).damageText() else ""
-                    Inscription((ult?.name ?: "Пробудження")+"  "+range,11,brass)
+                    Inscription((ult?.name ?: "Пробудження")+"  "+range,12,brass)
                 } else if(enemy!=null) {
                     Inscription(listOfNotNull(if(enemy.phase>0)enemy.phaseName else fighterLabel(enemy),
                         if(enemy.has(Effect.BREACH))"Пробиття" else if(enemy.shield>0)"Щит ${enemy.shield}"
-                        else BattleEngine.intent(enemy,f),enemy.mark?.label).joinToString(" · "),10,ivory,
+                        else BattleEngine.intent(enemy,f),enemy.mark?.label).joinToString(" · "),12,ivory,
                         Modifier.background(ink,RoundedCornerShape(5.dp)).padding(horizontal=5.dp,vertical=2.dp))
                 }
                 if(f.hero.shield>0 || f.hero.statuses.isNotEmpty()) {
                     Inscription((listOfNotNull(if(f.hero.shield>0)"Щит ${f.hero.shield}" else null)+
-                        f.hero.statuses.map { "${it.effect.label} ${it.turns}" }).joinToString(" · "),10,brass,
+                        f.hero.statuses.map { "${it.effect.label} ${it.turns}" }).joinToString(" · "),12,brass,
                         Modifier.clickable { panel("targets") })
                 }
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -279,8 +279,8 @@ internal fun CinemaBattle(f:Fight, skin:SetLook, marks:HeroMarks, target:String,
                         Portrait(skin.face,if(compact)44.dp else 60.dp,true,"Цілі та стан")
                     }
                     Column(Modifier.weight(1f).clickable { panel("targets") },verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                        Vital(hp,f.hero.maxHp,Color(0xFFD8264B))
-                        Vital(mp,f.hero.maxMp,Color(0xFF317FF2))
+                        Vital(hp,f.hero.maxHp,Ember)
+                        Vital(mp,f.hero.maxMp,Azure)
                     }
                     Energy(f,if(impact && cue!=null)cue.afterEnergy else f.energy,available) { dispatch("ultimate") }
                 }
@@ -291,16 +291,16 @@ internal fun CinemaBattle(f:Fight, skin:SetLook, marks:HeroMarks, target:String,
                     horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                     Flourish(Modifier.weight(1f))
                     Inscription(cue?.title ?: if(f.heroTurn)"ВАШ ХІД" else "ХІД ВОРОГА",
-                        if(compact)12 else 15,if(f.heroTurn)Color(0xFFFFDB8F) else Color(0xFFFFBAB3))
+                        if(compact)12 else 15,if(f.heroTurn)Gold else Peach)
                     Flourish(Modifier.weight(1f).graphicsLayer { scaleX=-1f })
                 }
                 Row(Modifier.fillMaxWidth().height(dock),horizontalArrangement=Arrangement.spacedBy(2.dp)) {
                     Order(if(enemy?.finishable==true)"Добити" else if(f.basicType==DamageType.PHYSICAL)"Атака" else f.basicType.short,
-                        R.drawable.order_blade,canAct,Color(0xE68B2731),compact,enemy?.let { f.damageRange(it,null).damageText() }) { dispatch("attack") }
-                    Order("Захист",R.drawable.order_guard,canAct,Color(0xE631538D),compact,
+                        R.drawable.order_blade,canAct,Wine.copy(alpha=.902f),compact,enemy?.let { f.damageRange(it,null).damageText() }) { dispatch("attack") }
+                    Order("Захист",R.drawable.order_guard,canAct,Sapphire.copy(alpha=.902f),compact,
                         if(threat?.charge==1)"↓ "+f.castRange(threat,guard=true).damageText() else null) { dispatch("defend") }
-                    Order("Навички",R.drawable.order_spell,canAct,Color(0xDF7029A3),compact) { panel("skills") }
-                    Order("Предмети",R.drawable.order_potion,canAct,Color(0xDF245F52),compact) { panel("items") }
+                    Order("Навички",R.drawable.order_spell,canAct,AmethystCore.copy(alpha=.875f),compact) { panel("skills") }
+                    Order("Предмети",R.drawable.order_potion,canAct,Pine.copy(alpha=.875f),compact) { panel("items") }
                 }
             }
         }

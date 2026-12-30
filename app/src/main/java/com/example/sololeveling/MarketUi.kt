@@ -33,7 +33,7 @@ private data class Merchant(
 )
 
 private val merchants = listOf(
-    Merchant("Кузня", "Коваль Бран", R.drawable.plaza_room_4, Color(0xFFFFB46B),
+    Merchant("Кузня", "Коваль Бран", R.drawable.plaza_room_4, Peach,
         listOf(
             "Приміряй руків’я. Добрий клинок має лягати в руку.",
             "Чуєш цей дзвін? Оце добра сталь.",
@@ -42,7 +42,7 @@ private val merchants = listOf(
             "Дід навчив мене слухати метал."
         ),
         listOf("Розібрали все до останнього клинка.", "Час знову розпалювати горно.")),
-    Merchant("Вежа магії", "Чаклунка Еліра", R.drawable.plaza_room_5, Color(0xFFE0B1FF),
+    Merchant("Вежа магії", "Чаклунка Еліра", R.drawable.plaza_room_5, Dim,
         listOf(
             "Посох чи амулет? Поглянь, який відгукнеться на твою магію.",
             "Он той кристал світиться, коли ти поруч.",
@@ -51,7 +51,7 @@ private val merchants = listOf(
             "Відчуваєш, як тремтить повітря?"
         ),
         listOf("Сьогодні всі чари знайшли господарів.", "Зазирни ще. Нові руни вже зріють.")),
-    Merchant("Бронярня", "Бронярка Міра", R.drawable.plaza_room_6, Color(0xFF8CE8CD),
+    Merchant("Бронярня", "Бронярка Міра", R.drawable.plaza_room_6, MintLeaf,
         listOf(
             "Від легких рукавиць до важких лат. Що підберемо?",
             "Підніми руку. Ремінь не тисне?",
@@ -60,7 +60,7 @@ private val merchants = listOf(
             "Ці лати я полірувала до самого світанку."
         ),
         listOf("Усі обладунки вже в дорозі.", "Трохи часу, і вітрина знову буде повна.")),
-    Merchant("Ювелір", "Ювелір Каїр", R.drawable.plaza_room_7, Color(0xFFFFDA7E),
+    Merchant("Ювелір", "Ювелір Каїр", R.drawable.plaza_room_7, Gold,
         listOf(
             "Спробуй цей перстень. А ось і підвіски з останнього каравану.",
             "Бірюза любить сонце. Підійди ближче до вікна.",
@@ -99,13 +99,13 @@ private fun MerchantSpeech(merchant: Merchant, soldOut: Boolean) {
         }
     }
     Text(lines[index],Modifier.graphicsLayer { alpha=entrance.value }
-        .background(Color(0xC911091A),RoundedCornerShape(9.dp)).padding(8.dp),
+        .background(Bg1.copy(alpha=.788f),RoundedCornerShape(9.dp)).padding(8.dp),
         color=Color.White,fontSize=13.sp,lineHeight=17.sp,textAlign=TextAlign.Center)
 }
 
-private val parchment = Color(0xFFF6E6CC)
-private val subtext = Color(0xFFD4C9DE)
-private val shopInk = Color(0xFF141120)
+private val parchment = Ivory
+private val subtext = Dim
+private val shopInk = Twilight
 private val marketDate = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 private fun restock(day: LocalDate, weekly: Boolean) =
     restockDate(day,weekly).format(marketDate) + " · 00:00"
@@ -199,7 +199,7 @@ private fun MarketOffer(g:Game,o:Offer,accent:Color,layout:ShopLayout) {
         horizontalAlignment=Alignment.CenterHorizontally){
         Box(Modifier.height(icon).fillMaxWidth(),contentAlignment=Alignment.BottomCenter){
             Box(Modifier.width(icon*.84f).height(icon*.12f).offset(y=icon*.045f)
-                .background(Color(0x990A060E),androidx.compose.foundation.shape.CircleShape))
+                .background(Bg1.copy(alpha=.600f),androidx.compose.foundation.shape.CircleShape))
             GearArt(item,Modifier.size(icon),if(sold).4f else 1f,onCounter=true)
         }
         Spacer(Modifier.height(layout.tagGap(fontScale).dp))
@@ -209,7 +209,7 @@ private fun MarketOffer(g:Game,o:Offer,accent:Color,layout:ShopLayout) {
             if(!compact)Text(item.name.substringBefore(" ·"),color=parchment,fontSize=11.sp,lineHeight=13.sp,
                 maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Row(verticalAlignment=Alignment.CenterVertically) {
-                if(!sold) Pic(R.drawable.ic_gold,14)
+                if(!sold) Pic(R.drawable.gem_coin,14)
                 Text(if(sold)"Продано" else " $price"+if(locked && !compact)" · Рів. ${o.minLevel}" else "",
                     color=if(sold)Dim else Gold,fontSize=11.sp,lineHeight=14.sp,maxLines=1)
             }
@@ -250,7 +250,7 @@ private fun MarketOffer(g:Game,o:Offer,accent:Color,layout:ShopLayout) {
         dismissButton={ TextButton(onClick={open=false}) { Text("Назад",color=subtext) } },
         confirmButton={ Button(enabled=canBuy,onClick={g.buy(o,price);open=false},
             colors=ButtonDefaults.buttonColors(containerColor=accent,contentColor=shopInk,
-                disabledContainerColor=Color(0xFF373044),disabledContentColor=subtext)) {
+                disabledContainerColor=Stone,disabledContentColor=subtext)) {
             Text(if(sold) "Продано" else "Купити за $price",fontWeight=FontWeight.Bold)
         }}
     )

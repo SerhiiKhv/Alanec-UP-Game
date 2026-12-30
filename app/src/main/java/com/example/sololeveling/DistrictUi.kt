@@ -24,7 +24,6 @@ import java.time.LocalDate
 import kotlinx.coroutines.delay
 
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 
 internal val districts=linkedMapOf(
     "tavern" to ("Таверна" to R.drawable.plaza_district_0),
@@ -45,7 +44,7 @@ internal fun CityDirectory(close:()->Unit,open:(String)->Unit){
         (if(climate(LocalWorldTime.current).cycle.event==Omen.CARAVAN)mapOf("caravan" to "Караван") else emptyMap())+
         districts.filterKeys { it!="forge" }.mapValues{it.value.first}
     GameAlertDialog(onDismissRequest=close,title={Glow("Місця столиці")},
-        containerColor=Color(0xff170d29),
+        containerColor=Twilight,
         text={Column(Modifier.verticalScroll(rememberScrollState())){
             places.forEach{ (id,name)->
                 val closed=id=="dark" || id=="palace"
@@ -84,7 +83,7 @@ internal fun DistrictView(g:Game,id:String,place:Pair<String,Int>,back:()->Unit,
         SceneTitle(place.first,back){
             if(id !in listOf("palace","dark","coliseum")){
                 Row(Modifier.folio().padding(7.dp),verticalAlignment=Alignment.CenterVertically){
-                    Pic(R.drawable.ic_gold,17)
+                    Pic(R.drawable.gem_coin,17)
                     Text(" ${g.gear.gold}",color=Gold,fontSize=13.sp)
                 }
             }
@@ -112,7 +111,7 @@ internal fun DistrictView(g:Game,id:String,place:Pair<String,Int>,back:()->Unit,
                 Spot(.48f,.58f,"Молитва"){selected=0}
                 Spot(.88f,.82f,"Очищення"){selected=1}
             }
-            "bank"->Spot(.85f,.62f,"Сховище · ${s.bank}",R.drawable.ic_gold){selected=0}
+            "bank"->Spot(.85f,.62f,"Сховище · ${s.bank}",R.drawable.gem_coin){selected=0}
             "tavern"->{
                 Spot(.5f,.54f,"Запитати Нелю"){selected=0}
                 Spot(.15f,.84f,if(s.jobDay==day && s.done && s.job!=null)"Забрати платню" else "Доручення"){selected=1}
@@ -249,7 +248,7 @@ private fun Tavern(g:Game,day:Long,now:Long,index:Int){
             Passage("Платня   ·   ${j.gold} золота   ·   ${j.mat.title} ×2",Gold)
             when {
                 active && s.done->LifeButton("Забрати платню",Modifier.fillMaxWidth()){g.cityAction(s,CityOrder(Service.CLAIM))}
-                active->Passage("Доручення прийнято",Color(0xffa5ebcd))
+                active->Passage("Доручення прийнято",MintLeaf)
                 j==Errand.DUEL && s.score(day)==3->Passage("Кубок уже здобуто")
                 else->LifeButton("Взяти доручення",Modifier.fillMaxWidth()){g.cityAction(s,CityOrder(Service.TAKE,j.ordinal))}
             }
@@ -369,7 +368,7 @@ internal fun MasterForge(g:Game){
             }
         }
     }
-    if(picker)GameAlertDialog(onDismissRequest={picker=false},title={Glow("Спорядження")},containerColor=Color(0xff170d29),
+    if(picker)GameAlertDialog(onDismissRequest={picker=false},title={Glow("Спорядження")},containerColor=Twilight,
         text={LazyColumn(Modifier.heightIn(max=420.dp)){
             items(items,key={it.id}){it->
                 Row(Modifier.fillMaxWidth().clickable{selected=it.id;picker=false}.padding(vertical=7.dp),verticalAlignment=Alignment.CenterVertically){

@@ -52,7 +52,7 @@ internal fun FormsScreen(g:Game,back:()->Unit) {
         ReadingPanes(.43f,first={
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){
             forms.forEachIndexed { i,form ->
-                val border=when(form){ f->tone;active->Gold;else->Color(0xff564367) }
+                val border=when(form){ f->tone;active->Gold;else->Stone }
                 Image(painterResource(form.outfit.face),form.branch.label,
                     Modifier.weight(1f).aspectRatio(1f).clip(shape).border(if(i==selected)3.dp else 1.dp,border,shape)
                         .clickable { selected=i },contentScale=ContentScale.Crop)
@@ -146,16 +146,16 @@ internal fun FormulaList(g:Game,runes:Boolean){
                 for(m in MaterialDrop.values()){
                     val need=f.ingredients[m.name] ?: continue
                     val have=world.materials.countOf(m)
-                    Text("${m.title} · $have/$need",color=if(have>=need)Color.White else Color(0xffffaa99),fontSize=13.sp)
+                    Text("${m.title} · $have/$need",color=if(have>=need)Color.White else Peach,fontSize=13.sp)
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top=7.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)){
                 if(!runes || count==0)FightButton(if(count>=20)"Запас повний" else (if(runes)"Викувати" else "Зварити")+" · ${f.cost} зол.",
-                    world.make(g.gear,f)!=null,Modifier.weight(1f),Color(0xff34597a)){g.makeFormula(f)}
+                    world.make(g.gear,f)!=null,Modifier.weight(1f),Sapphire){g.makeFormula(f)}
                 if(count>0) {
                     val full=runes && !on && a.sockets.size>=2
                     FightButton(when { on->"Зняти";full->"Слоти зайняті";runes->"Вставити";else->"Підготувати" },
-                        !busy && !full,Modifier.weight(1f),if(on)Color(0xff714150) else Color(0xff236b5b)){g.toggleFormula(f)}
+                        !busy && !full,Modifier.weight(1f),if(on)Wine else Pine){g.toggleFormula(f)}
                 }
             }
         }

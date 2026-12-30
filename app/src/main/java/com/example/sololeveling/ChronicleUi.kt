@@ -1,13 +1,9 @@
 package com.example.sololeveling
 
-import android.graphics.BitmapFactory
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.BiasAlignment
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -23,27 +19,25 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 
-private val paper = Color(0xFFFFF1D8)
-private val ink = Color(0xFF150E23)
+private val paper = Ivory
+private val ink = Twilight
 private val binding = RoundedCornerShape(15.dp)
 
 @Composable
 internal fun ChronicleEntry(c: Chronicle, testing: Boolean, open: () -> Unit) {
     Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 5.dp).clip(binding)
-        .border(1.dp, Color(0xFF896B58), binding).clickable(role = Role.Button, onClick = open)) {
-        Image(painterResource(R.drawable.chronicle_bridge), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+        .border(1.dp, Bronze, binding).clickable(role = Role.Button, onClick = open)) {
+        Image(scenePainter(R.drawable.chronicle_bridge), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
         Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(ink, ink.copy(.84f), ink.copy(.1f))))
             .padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Хроніки героя", color = paper, fontFamily = FontFamily.Serif, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("Хроніки героя", color = paper, fontFamily = TitleFont, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 LifeCaption("Два береги  ·  " + when {
                     testing -> "Тестове проходження"
                     c.finished -> "Журнал"
@@ -56,19 +50,13 @@ internal fun ChronicleEntry(c: Chronicle, testing: Boolean, open: () -> Unit) {
     }
 }
 
-private val brass = Color(0xFFE9C58B)
-private val night = Color(0xFF110D1C)
-private val mist = Color(0xFFDCD8ED)
+private val brass = Peach
+private val night = Bg1
+private val mist = Dim
 
 @Composable
 private fun FrameImage(shot: Shot, mod: Modifier, fit: Boolean = false) {
-    val resources = LocalContext.current.resources
-    // Decode only the current illustration off the UI thread. Crossfade keeps the outgoing shot briefly.
-    val bitmap by produceState<ImageBitmap?>(null, shot, resources) {
-        value = withContext(Dispatchers.Default) {
-            BitmapFactory.decodeResource(resources, shot.art)?.asImageBitmap()
-        }
-    }
+    val bitmap=sceneImage(shot.art)
     Crossfade(bitmap, mod, animationSpec = tween(240), label = "Перехід між кадрами") { image ->
         if (image != null) Image(image, null, Modifier.fillMaxSize(),
             contentScale = if (fit) ContentScale.Fit else ContentScale.Crop,
@@ -80,7 +68,7 @@ private fun FrameImage(shot: Shot, mod: Modifier, fit: Boolean = false) {
 private fun SceneRail(scene: Int) {
     Canvas(Modifier.fillMaxWidth().height(14.dp)) {
         val step = (size.width-14.dp.toPx())/4
-        val muted = Color(0xff62566D)
+        val muted = Sapphire
         for (i in 0..4) {
             val center = Offset(7.dp.toPx()+i*step,size.height/2)
             val tint = if (i <= scene) brass else muted
@@ -99,15 +87,15 @@ private fun SceneRail(scene: Int) {
 @Composable
 private fun StoryButton(label: String, index: Int = 0, enabled: Boolean = true,
                         portrait: Shot? = null, onClick: () -> Unit) {
-    val tone = if (!enabled) mist else if (index == 2) Color(0xFF9FDBFA) else brass
+    val tone = if (!enabled) mist else if (index == 2) Frost else brass
     val shape = RoundedCornerShape(6.dp)
     val from = when (index) {
-        1 -> Color(0xFF533133)
-        2 -> Color(0xFF183B54)
-        else -> Color(0xFF513263)
+        1 -> Umber
+        2 -> SlateBlue
+        else -> Mulberry
     }
     Row(Modifier.fillMaxWidth().clip(shape)
-        .background(Brush.horizontalGradient(listOf(from,Color(0xff23192F))))
+        .background(Brush.horizontalGradient(listOf(from,Bg2)))
         .border(1.dp,tone.copy(.65f),shape).clickable(enabled=enabled,role=Role.Button,onClick=onClick)
         .heightIn(min=50.dp).padding(horizontal=12.dp,vertical=6.dp),
         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
@@ -132,7 +120,7 @@ private fun ShotView(shot: Shot, scene: Int, ep: Episode, beat: Beat, enlarge: (
                     Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(
                         Brush.verticalGradient(listOf(night.copy(.68f),night.copy(.97f)))).padding(12.dp)) {
                         Text(ep.place,color=brass,fontSize=14.sp)
-                        Text(ep.title,color=paper,fontSize=20.sp,fontFamily=FontFamily.Serif,fontWeight=FontWeight.Bold)
+                        Text(ep.title,color=paper,fontSize=20.sp,fontFamily=TitleFont,fontWeight=FontWeight.Bold)
                         SceneRail(scene)
                     }
                 }
@@ -169,7 +157,7 @@ private fun ShotView(shot: Shot, scene: Int, ep: Episode, beat: Beat, enlarge: (
                     val label = if (scene==4) "ФІНАЛ" else "СЦЕНА ${scene+1}"
                     Text("$label   /   ${ep.place.uppercase()}",color=brass,fontSize=11.sp,
                         fontWeight=FontWeight.Bold,letterSpacing=1.4.sp)
-                    Text(ep.title,color=paper,fontWeight=FontWeight.Bold,fontFamily=FontFamily.Serif,
+                    Text(ep.title,color=paper,fontWeight=FontWeight.Bold,fontFamily=TitleFont,
                         fontSize=24.sp,lineHeight=28.sp)
                     Spacer(Modifier.height(6.dp))
                     SceneRail(scene)
@@ -182,8 +170,8 @@ private fun ShotView(shot: Shot, scene: Int, ep: Episode, beat: Beat, enlarge: (
                     Column(Modifier.fillMaxWidth().padding(bottom=14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                         if (beat.speaker.isNotEmpty()) Text(beat.speaker,
                             color=when(beat.speaker) {
-                                "Напис на склі","Ярина з мосту" -> Color(0xFF90DFFF)
-                                "Ярина зі столиці" -> Color(0xFFFFB080)
+                                "Напис на склі","Ярина з мосту" -> Frost
+                                "Ярина зі столиці" -> Peach
                                 else -> brass
                             },fontSize=16.sp,lineHeight=21.sp,fontWeight=FontWeight.Bold)
                         Text(beat.text,color=paper,fontSize=18.sp,lineHeight=26.sp)
@@ -349,7 +337,7 @@ private fun ChapterSummary(c:Chronicle,testing:Boolean,test:(Boolean)->Unit){
         Column(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(night,night.copy(.55f))))
             .padding(14.dp)){
             Text("Два береги",color=paper,fontSize=22.sp,lineHeight=27.sp,
-                fontFamily=FontFamily.Serif,fontWeight=FontWeight.Bold)
+                fontFamily=TitleFont,fontWeight=FontWeight.Bold)
             Passage(if(c.finished)"Главу завершено" else "Сцена ${c.scene+1} з 5",brass)
             SceneRail(c.scene.coerceAtMost(4))
         }
@@ -373,7 +361,7 @@ private fun SceneIndex(c:Chronicle,read:(Int)->Unit,back:()->Unit){
     Text("Прочитані сцени",color=brass,fontSize=18.sp,fontWeight=FontWeight.Bold)
     if(c==Chronicle())Passage("Тут з’являться діалоги, твоє рішення та його наслідок.",mist)
     c.episodes.forEachIndexed { i,ep ->
-        if(c.journal(i).isNotEmpty())Row(Modifier.fillMaxWidth().clip(binding).background(Color(0xff271c35))
+        if(c.journal(i).isNotEmpty())Row(Modifier.fillMaxWidth().clip(binding).background(SlateBlue)
             .clickable(role=Role.Button){read(i)}.padding(8.dp),
             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
             FrameImage(Shot.forPage(i,0,c),Modifier.size(52.dp).clip(RoundedCornerShape(8.dp)))
@@ -390,9 +378,9 @@ private fun SceneIndex(c:Chronicle,read:(Int)->Unit,back:()->Unit){
 
 @Composable
 private fun Keepsake() {
-    Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFFFFE9BA), Color(0xFFD7AC77))), binding)
+    Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Gold, AntiqueGold)), binding)
         .padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        val sepia = Color(0xFF5A362A)
+        val sepia = Umber
         Canvas(Modifier.size(170.dp, 94.dp).semantics { contentDescription = "Малюнок рибки на чотирьох кривих ніжках" }) {
             withTransform({ scale(size.width / 170f, size.height / 94f, Offset.Zero) }) {
                 val sketch = Path().apply {
@@ -412,6 +400,6 @@ private fun Keepsake() {
                 drawCircle(sepia, 3f, Offset(127f,30f))
             }
         }
-        Text("Рибка на ніжках", color = sepia, fontSize = 18.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
+        Text("Рибка на ніжках", color = sepia, fontSize = 18.sp, fontFamily = TitleFont, fontWeight = FontWeight.Bold)
     }
 }

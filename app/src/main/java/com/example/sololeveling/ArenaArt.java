@@ -1,9 +1,7 @@
 package com.example.sololeveling;
 
-import android.content.res.Resources;
 import android.graphics.*;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 /** A 3 by 2 sheet per role. Source rectangles, foot anchors and flashes are reused. */
@@ -57,37 +55,27 @@ final class ArenaArt {
         sheets.put("BERSERK",new Sheet(R.drawable.actor_berserk,new int[]{350,350,349,209,305,349},.55f,.52f,.45f,.63f,.55f,.58f));
     }
     private static final float[] span={1f,.90f,1.04f,.78f,.92f,1f};
-    private final Map<String,Bitmap> active=new HashMap<>();
+    private Map<Integer,Bitmap> active;
+    static int resource(String role){
+        Sheet sheet=sheets.get(role);
+        return sheet==null?0:sheet.id;
+    }
     private HeroMarks marks;
     private String heroArt;
     private Bitmap helmet;
-    void style(Resources res,String role,HeroMarks style){
+    void style(Map<Integer,Bitmap> images,String role,HeroMarks style){
+        active=images;
         marks=style;
         heroArt=role;
-        if(style.helm!=0 && helmet==null)helmet=BitmapFactory.decodeResource(res,style.helm);
+        helmet=images.get(style.helm);
     }
     private final Rect src=new Rect();
     private final RectF dst=new RectF();
     private final Paint ink=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
     private final LightingColorFilter flash=new LightingColorFilter(0xffffff,0x985D43);
     private final LightingColorFilter gleam=new LightingColorFilter(0xffffff,0x422b18);
-    void prepare(Resources resources,List<BattleArenaView.Actor> cast){
-        active.keySet().removeIf(role -> {
-            for(BattleArenaView.Actor a:cast)if(a.artwork.equals(role))return false;
-            return true;
-        });
-        for(BattleArenaView.Actor a:cast){
-            if(active.containsKey(a.artwork))continue;
-            Sheet sheet=sheets.get(a.artwork);
-            if(sheet!=null)active.put(a.artwork,BitmapFactory.decodeResource(resources,sheet.id));
-        }
-    }
-    void preparePreview(Resources resources,String role){
-        Sheet sheet=sheets.get(role);
-        if(sheet!=null)active.put(role,BitmapFactory.decodeResource(resources,sheet.id));
-    }
     void draw(Canvas canvas,String role,int pose,float x,float feet,float h,float opacity,float light){
-        Bitmap art=active.get(role);
+        Bitmap art=active==null?null:active.get(resource(role));
         if(art==null||opacity<=0)return;
         Sheet sheet=sheets.get(role);
         ink.setAlpha((int)(255*ArenaMotion.unit(opacity)));

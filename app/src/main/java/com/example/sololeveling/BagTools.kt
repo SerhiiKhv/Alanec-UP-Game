@@ -63,7 +63,7 @@ internal fun Comparison(g:Game,item:Item) {
 
 @Composable
 internal fun GearDifferences(title:String,diffs:List<Difference>){
-    Column(Modifier.fillMaxWidth().background(Color(0xff211632),RoundedCornerShape(10.dp)).padding(9.dp)) {
+    Column(Modifier.fillMaxWidth().background(Bg2,RoundedCornerShape(10.dp)).padding(9.dp)) {
         Text(title,
             color=NeonSoft,fontSize=13.sp,fontWeight=FontWeight.Bold)
         if(diffs.isEmpty())Text("Характеристики не зміняться",color=Dim,fontSize=12.sp)
@@ -71,7 +71,7 @@ internal fun GearDifferences(title:String,diffs:List<Difference>){
             val num=abs(d.delta)*(if(d.percent)100.0 else 1.0)
             val delta=if(num<.01)"<0,01" else String.format(java.util.Locale.US,"%.2f",num).trimEnd('0').trimEnd('.').replace('.',',')
             val value=d.detail.ifEmpty { (if(d.delta>0)"+" else "−")+delta+(if(d.percent)"%" else "") }
-            Text("${d.title}   $value",color=if(d.delta>0)Color(0xff85e6b0) else Color(0xffff909c),
+            Text("${d.title}   $value",color=if(d.delta>0)MintLeaf else Peach,
                 fontSize=12.sp,lineHeight=16.sp)
         }
     }
@@ -93,7 +93,7 @@ internal fun KitDialog(g:Game,close:()->Unit) {
                 val kit=a.kits[i]
                 val parts=g.gear.items.filter { kit?.ids?.contains(it.id)==true }.sortedBy { it.slot }
                 val ready=kit!=null && worn==kit.ids
-                Column(Modifier.fillMaxWidth().background(Color(0xff2b1a41),RoundedCornerShape(12.dp)).padding(9.dp)){
+                Column(Modifier.fillMaxWidth().background(SlateBlue,RoundedCornerShape(12.dp)).padding(9.dp)){
                     Text((kit?.name ?: "Набір ${i+1}")+if(ready)"  ✓" else "",color=if(ready)Gold else Color.White,fontSize=14.sp)
                     if(kit!=null)Row(Modifier.fillMaxWidth()){
                         for(slot in 0..7)Box(Modifier.weight(1f).aspectRatio(1f),contentAlignment=Alignment.Center){

@@ -26,11 +26,11 @@ import kotlinx.coroutines.delay
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 
-private val iceFlame=Color(0xFF8EE8FF)
+private val iceFlame=Frost
 @Composable internal fun WillCounter(g:Game,open:()->Unit){
     val shape=RoundedCornerShape(18.dp)
-    Row(Modifier.heightIn(min=44.dp).clip(shape).background(Color(0xFF211A41))
-        .border(1.dp,Color(0xFF564882),shape).clickable(role=Role.Button,onClickLabel="Сила волі",onClick=open)
+    Row(Modifier.heightIn(min=44.dp).clip(shape).background(SlateBlue)
+        .border(1.dp,Raised,shape).clickable(role=Role.Button,onClickLabel="Сила волі",onClick=open)
         .padding(horizontal=9.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically){
         Image(painterResource(R.drawable.will_flame),"Есенція волі",Modifier.size(30.dp).clip(androidx.compose.foundation.shape.CircleShape))
         Spacer(Modifier.width(5.dp))

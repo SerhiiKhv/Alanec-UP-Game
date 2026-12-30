@@ -14,14 +14,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.*
 
 @Composable
 internal fun FrontierMap(e:Estate,level:Int,back:()->Unit,open:(Trail)->Unit) {
-    Box(Modifier.fillMaxSize().background(Color(0xFF100B1D))){
+    Box(Modifier.fillMaxSize().background(Bg1)){
         IllustratedMap(panorama=true,painting={size->
-            Image(painterResource(R.drawable.wide_atlas1),null,size,contentScale=ContentScale.FillBounds)
+            Image(scenePainter(R.drawable.wide_atlas1),null,size,contentScale=ContentScale.FillBounds)
         }){
             MapPassage(true,back)
             fun available(t:Trail)=e.floor>=t.gate
@@ -111,14 +110,14 @@ private fun TowerSteps(current:Int){
                 val left=floor%2==1
                 val active=floor==current
                 val clear=floor<current
-                val light=when {active->Gold;clear->Color(0xff91ead2);trial.boss->Color(0xffff9f81);else->Color(0xffc5bada)}
+                val light=when {active->Gold;clear->MintLeaf;trial.boss->Peach;else->Dim}
                 Box(Modifier.fillMaxWidth().height(rise)){
                     Canvas(Modifier.matchParentSize()){
                         val h=size.height/10
                         val w=size.width
                         val dir=if(left)1f else -1f
                         val start=if(left).21f else .79f
-                        val stone=Brush.horizontalGradient(listOf(Color(0xff43294f),Color(0xff796087),Color(0xff32233e)))
+                        val stone=Brush.horizontalGradient(listOf(Stone,Bronze,SlateBlue))
                         for(i in 0..9){
                             val x=w*(start+dir*.058f*i)
                             val y=size.height-h*(i+1)
@@ -126,7 +125,7 @@ private fun TowerSteps(current:Int){
                             drawLine(if(clear)Gold else light.copy(.65f),Offset(x-w*.115f,y),Offset(x+w*.115f,y),1.dp.toPx())
                         }
                         val x=if(left)0f else w*.57f
-                        drawRect(Color(0xff301c37),Offset(x,size.height-h),Size(w*.43f,h))
+                        drawRect(SlateBlue,Offset(x,size.height-h),Size(w*.43f,h))
                         drawLine(light,Offset(x,size.height-h),Offset(x+w*.43f,size.height-h),2.dp.toPx())
                     }
                     Row(Modifier.align(if(left)Alignment.BottomStart else Alignment.BottomEnd)

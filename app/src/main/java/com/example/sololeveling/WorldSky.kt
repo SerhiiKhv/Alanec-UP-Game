@@ -77,13 +77,13 @@ internal fun WorldSky(weather:Climate,modifier:Modifier=Modifier,sceneTime:LongS
             val x=(2f+i*.4863f-y*drift*h/w.coerceAtLeast(1f))%1f
             val point=Offset(w*x,h*y)
             val length=(5f+7f*f)*density
-            drawLine(Color(0xffc1dafa).copy(rain.value*(.19f+.28f*f)),point,
+            drawLine(Frost.copy(rain.value*(.19f+.28f*f)),point,
                 point+Offset(-drift*length,length),(.4f+.48f*f)*density)
         }
         val seasonal=when(weather.season) {
-            1 -> Color(0xc5ffc0e0)
-            2 -> Color(0xc2f9df74)
-            else -> Color(0xd5ff963e)
+            1 -> Dim.copy(alpha=.773f)
+            2 -> Gold.copy(alpha=.761f)
+            else -> Honey.copy(alpha=.835f)
         }
         val leaf=(1f-rain.value)*(1f-snow.value)
         if(snow.value>0f || (weather.season!=0 && leaf>0f))repeat(if(snow.value>0f)78 else 14){i->
@@ -92,7 +92,7 @@ internal fun WorldSky(weather:Climate,modifier:Modifier=Modifier,sceneTime:LongS
             val x=(1.5f+i*.4863f+.048f*sin(2*i+s*(.36f+f*.44f))-y*.18f)%1f
             val point=Offset(w*x,h*y)
             val r=(.55f+f*1.48f)*density
-            if(snow.value>0f)drawCircle(Color(0xffecf6ff).copy(snow.value*(.39f+f*.55f)),r,point)
+            if(snow.value>0f)drawCircle(Color.White.copy(snow.value*(.39f+f*.55f)),r,point)
             if(i<14 && weather.season!=0 && leaf>0f){
                 drawCircle(seasonal,r,point,alpha=leaf)
                 drawLine(seasonal,point,point+Offset(cos(s+i)*r*2,sin(s+i)*r),r,alpha=leaf)
@@ -101,7 +101,7 @@ internal fun WorldSky(weather:Climate,modifier:Modifier=Modifier,sceneTime:LongS
         if(event==Omen.STARS || event==Omen.FAIR) repeat(24) { i ->
             val point=Offset(w*((.786f*i)%1),h*((.37f*i)%1))
             val alpha=(.5f+.46f*sin(s*2+i))
-            val light=if(event==Omen.STARS)Color(0xffadf4ff) else Color(0xffffbb43)
+            val light=if(event==Omen.STARS)Frost else Honey
             drawCircle(light.copy(alpha=.21f*alpha),5.dp.toPx(),point)
             drawCircle(light.copy(alpha=alpha),1.6.dp.toPx(),point)
         }

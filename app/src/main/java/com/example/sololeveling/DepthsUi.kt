@@ -14,7 +14,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -22,8 +21,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val ink = Color(0xFF100A1C)
-private val pearl = Color(0xFFE5DBF5)
+private val ink = Bg1
+private val pearl = NeonSoft
 private val frame = RoundedCornerShape(16.dp)
 private val Descent.scene get() = when (this) {
     Descent.TIDE -> R.drawable.atlas_cave
@@ -31,9 +30,9 @@ private val Descent.scene get() = when (this) {
     Descent.VEIL -> R.drawable.rift_crypt
 }
 private val Descent.accent get() = when (this) {
-    Descent.TIDE -> Color(0xFF88E8FF)
-    Descent.FORGE -> Color(0xFFFFBA75)
-    Descent.VEIL -> Color(0xFFD6A8FF)
+    Descent.TIDE -> Frost
+    Descent.FORGE -> Peach
+    Descent.VEIL -> Neon
 }
 private val Descent.mechanism get() = when (this) {
     Descent.TIDE -> "Порядок рун"
@@ -53,16 +52,16 @@ private fun Passage(art: Int, title: String, detail: String, accent: Color, acti
     Box(Modifier.fillMaxWidth().clip(frame).background(ink)
         .border(if (active) 2.dp else 1.dp, if (active) accent else accent.copy(alpha=.38f),frame)
         .semantics { selected=active }.clickable(role=Role.RadioButton,onClick=pick)) {
-        Image(painterResource(art),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
+        Image(scenePainter(art),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
         Box(Modifier.matchParentSize().background(Brush.horizontalGradient(
-            listOf(Color(0xF5090614), Color(0xCE100921),Color(0x70140928)))))
+            listOf(Bg1.copy(alpha=.961f), Bg1.copy(alpha=.808f),Twilight.copy(alpha=.439f)))))
         Row(Modifier.fillMaxWidth().padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                 Text(title,color=accent,fontWeight=FontWeight.Bold,fontSize=19.sp)
                 Inscription(detail, Color.White)
                 if (note != null) Inscription(note,Gold)
             }
-            if (active) Pic(R.drawable.ic_check,28)
+            if (active) Pic(R.drawable.gem_check,28)
         }
     }
 }
@@ -73,8 +72,8 @@ private fun RouteStrip(step: Int) {
         listOf("Варта","Загадка","Вибір","Фінал").forEachIndexed { i,label ->
             val tint = when {
                 i+1 == step -> Gold
-                i+1 < step -> Color(0xFF81E8C8)
-                else -> Color(0xFFAC9BC4)
+                i+1 < step -> MintLeaf
+                else -> Neon
             }
             Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
                 Box(Modifier.fillMaxWidth().height(3.dp).background(tint,RoundedCornerShape(2.dp)))
@@ -128,20 +127,20 @@ internal fun DepthRooms(g: Game, f: Fight) {
     BackHandler { confirm="retreat" }
     fun act(action: DepthAction) = g.exploreDepths(f,action)
     Box(Modifier.fillMaxSize().background(ink)) {
-        Image(painterResource(if (step==2) run.path.scene else R.drawable.will_altar),null,
+        Image(scenePainter(if (step==2) run.path.scene else R.drawable.will_altar),null,
             Modifier.matchParentSize(),contentScale=ContentScale.Crop)
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
-            listOf(Color(0xA4090713), Color(0x600D0620), ink))))
+            listOf(Bg1.copy(alpha=.643f), Bg1.copy(alpha=.376f), ink))))
         key(step) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
                 verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                     Text(run.path.title,color=Color.White,fontSize=18.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
-                    TextButton(onClick={confirm="retreat"}) { Text("Відступ",color=Color(0xFFFFBEC5)) }
+                    TextButton(onClick={confirm="retreat"}) { Text("Відступ",color=Dim) }
                 }
                 RouteStrip(step)
                 Spacer(Modifier.height(50.dp))
-                Column(Modifier.fillMaxWidth().background(Color(0xF0100B1F),frame)
+                Column(Modifier.fillMaxWidth().background(Bg1.copy(alpha=.941f),frame)
                     .border(1.dp,run.path.accent.copy(alpha=.6f),frame).padding(14.dp),
                     verticalArrangement=Arrangement.spacedBy(10.dp)) {
                     Text(if (step==2) run.path.hall else "Роздоріжжя",color=run.path.accent,
@@ -185,17 +184,17 @@ private fun SealBoard(run: Depths, puzzle: SealPuzzle, shield: Int, act: (DepthA
     puzzle.options.indices.chunked(2).forEach { pair ->
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             pair.forEach { i ->
-                FightButton(puzzle.options[i],!full && i !in run.input,Modifier.weight(1f),Color(0xFF523483)) {
+                FightButton(puzzle.options[i],!full && i !in run.input,Modifier.weight(1f),AmethystCore) {
                     act(DepthAction.Pick(i))
                 }
             }
         }
     }
-    if (full) Inscription("Печатка не піддалася. Спробуй ще раз без втрати спроби.",Color(0xFFFFB09E))
+    if (full) Inscription("Печатка не піддалася. Спробуй ще раз без втрати спроби.",Peach)
     if (hint) Inscription(puzzle.hint,run.path.accent)
     Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-        FightButton("Скинути",picks.isNotEmpty(),Modifier.weight(1f),Color(0xFF523557)) { act(DepthAction.Reset) }
-        FightButton("Підказка",!hint,Modifier.weight(1f),Color(0xFF274569)) { hint=true }
+        FightButton("Скинути",picks.isNotEmpty(),Modifier.weight(1f),Stone) { act(DepthAction.Reset) }
+        FightButton("Підказка",!hint,Modifier.weight(1f),Stone) { hint=true }
     }
     TextButton(onClick=pass) { Text("Обійти без щита",color=pearl) }
 }
@@ -207,11 +206,11 @@ private fun RoomChoice(f: Fight, act: (DepthAction)->Unit) {
     val hp = minOf(f.hero.maxHp/4,f.hero.maxHp-f.hero.hp)
     val mp = minOf(f.hero.maxMp/4,f.hero.maxMp-f.hero.mp)
     Passage(R.drawable.district_garden,Chamber.SPRING.title,"+$hp HP · +$mp мани",
-        Color(0xFF8CF3CB),room==Chamber.SPRING) { selection=Chamber.SPRING.name }
+        MintLeaf,room==Chamber.SPRING) { selection=Chamber.SPRING.name }
     Passage(R.drawable.arena_vault,Chamber.FIRE.title,"+${minOf(40,100-f.energy)} енергії",
-        Color(0xFFFFBB79),room==Chamber.FIRE) { selection=Chamber.FIRE.name }
+        Peach,room==Chamber.FIRE) { selection=Chamber.FIRE.name }
     Passage(R.drawable.atlas_cave,Chamber.MINE.title,"+3 уламки лише за перемогу",
-        Color(0xFFD8BEFF),room==Chamber.MINE) { selection=Chamber.MINE.name }
+        Dim,room==Chamber.MINE) { selection=Chamber.MINE.name }
     FightButton("До фінального бою",room!=null,Modifier.fillMaxWidth()) {
         if (room!=null) act(DepthAction.Enter(room))
     }

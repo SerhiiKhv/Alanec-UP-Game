@@ -17,10 +17,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 
-private val gilt=Color(0xffc7a373)
+private val gilt=AntiqueGold
 private val tile=RoundedCornerShape(10.dp)
-private val ink=Color(0xe3130d21)
-private val pale=Color(0xffd3c5df)
+private val ink=Twilight.copy(alpha=.890f)
+private val pale=Dim
 
 @Composable
 internal fun ArmoryHall(g:Game) {
@@ -69,8 +69,8 @@ internal fun ArmoryHall(g:Game) {
         LazyRow(state=strip,contentPadding=PaddingValues(horizontal=10.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)){
             items(wardrobe,key={it.name}){ look->
                 val count=counts.getValue(look)
-                Column(Modifier.width(60.dp).clip(tile).background(if(selected==look) Color(0xff51306f) else ink)
-                    .border(if(selected==look)2.dp else 1.dp,when { selected==look->NeonSoft;count==8->gilt;else->Color(0xff473657) },tile)
+                Column(Modifier.width(60.dp).clip(tile).background(if(selected==look) Mulberry else ink)
+                    .border(if(selected==look)2.dp else 1.dp,when { selected==look->NeonSoft;count==8->gilt;else->Stone },tile)
                     .clickable { selected=look }.padding(3.dp),horizontalAlignment=Alignment.CenterHorizontally){
                     Image(painterResource(look.face),look.title,Modifier.size(49.dp),alpha=if(count==0).40f else 1f)
                     Text("$count/8",color=if(count==8)Gold else pale,fontSize=11.sp)
@@ -88,8 +88,8 @@ internal fun ArmoryHall(g:Game) {
                         val variants=models.filter { it.slot==i }
                         val seen=variants.filter { it.modelKey in a.catalog }
                         val item=seen.lastOrNull() ?: variants.first()
-                        Column(Modifier.weight(1f).clip(tile).background(if(i==slot)Color(0xff43295e) else ink)
-                            .border(1.dp,if(i==slot)NeonSoft else if(i in pieces)gilt else Color(0xff473657),tile)
+                        Column(Modifier.weight(1f).clip(tile).background(if(i==slot)Mulberry else ink)
+                            .border(1.dp,if(i==slot)NeonSoft else if(i in pieces)gilt else Stone,tile)
                             .clickable { slot=if(slot==i)-1 else i }.padding(3.dp),horizontalAlignment=Alignment.CenterHorizontally){
                             GearArt(item,Modifier.size(41.dp),if(seen.isEmpty()).27f else 1f)
                             Text(GearInfo.slotNames[i],color=if(i in pieces)Gold else pale,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)

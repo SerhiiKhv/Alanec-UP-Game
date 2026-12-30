@@ -40,7 +40,7 @@ import kotlinx.coroutines.delay
 
 private val midnight = Bg1
 private val lilac = NeonSoft
-private val frameLine = Color(0xFF655586)
+private val frameLine = Raised
 private val gilded = Gold
 private enum class HeroPage { HOME, ATTRIBUTES, INVENTORY, PROGRESS, JOURNAL, SKILLS, PERSONAL }
 
@@ -67,7 +67,7 @@ internal fun HeroScreen(g: Game, onDaily: () -> Unit, settings:()->Unit, report:
             val next=g.nextRankLevel
             DetailPair({
                 ChapterHeading(R.drawable.gem_crystal,"Розвиток")
-                ProgressEntry(R.drawable.ic_xp,"Рівень ${g.level}","${g.xpInLevel} / ${g.xpNeed} XP")
+                ProgressEntry(R.drawable.gem_spark,"Рівень ${g.level}","${g.xpInLevel} / ${g.xpNeed} XP")
                 Bar(g.xpInLevel.toFloat()/g.xpNeed)
                 ProgressEntry(rankIcon(g.rank),"Ранг ${g.rank}",when{
                     g.examAvailable -> "Іспит на ранг ${g.examTarget}"
@@ -80,7 +80,7 @@ internal fun HeroScreen(g: Game, onDaily: () -> Unit, settings:()->Unit, report:
                 Wallet(g)
             },{
                 ChapterHeading(R.drawable.gem_scroll,"Активність")
-                ProgressEntry(R.drawable.ic_streak,"Серія днів","${g.streak}  ·  Рекорд ${g.bestStreak}")
+                ProgressEntry(R.drawable.gem_streak,"Серія днів","${g.streak}  ·  Рекорд ${g.bestStreak}")
                 ProgressEntry(R.drawable.ach_perfect_day,"Ідеальні дні",g.perfectDays.toString())
                 ProgressEntry(R.drawable.gem_scroll,"Виконано квестів",g.questsDone.toString())
                 ProgressEntry(R.drawable.ach_boss_hunter,"Реальні випробування",g.bossWins.toString())
@@ -156,8 +156,8 @@ private fun HeroHome(
         // Measure text first. Only the figure shrinks on short displays, and once it
         // reaches the minimum height the whole page can scroll.
         Layout(modifier=Modifier.fillMaxSize().verticalScroll(rememberScrollState()).clipToBounds(),content={
-            Image(painterResource(if(air.lighting.dayPainting)R.drawable.terrace_day else R.drawable.terrace_night),
-                null,contentScale=ContentScale.FillBounds)
+            Image(scenePainter(if(air.lighting.dayPainting)R.drawable.terrace_day else R.drawable.terrace_night),
+                null,contentScale=ContentScale.Crop)
             WorldSky(air,onlyWonders=true)
             TerraceActor(look,g.style,air,sceneTime(false),Modifier.fillMaxSize())
             HeroIdentity(g,look,small,onSettings)
@@ -198,12 +198,12 @@ private fun HeroHome(
 @Composable
 internal fun HeroIdentity(g: Game, look:SetLook, small:Boolean, onSettings:(()->Unit)?) {
     val tile=RoundedCornerShape(13.dp)
-    Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF241341),midnight)))
+    Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Bg2,midnight)))
         .padding(horizontal=14.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
         val accent=badgeColors.getOrNull(g.life.path.badge)
         val frame=if(accent==null)Modifier.border(1.dp,gilded,tile)
             else Modifier.border(3.dp,Brush.sweepGradient(listOf(accent,Color.White,accent,gilded,accent)),tile)
-        Box(Modifier.size(56.dp).clip(tile).background(Color(0xFF38205D)).then(frame)) {
+        Box(Modifier.size(56.dp).clip(tile).background(Plum).then(frame)) {
             Image(painterResource(look.face),null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
         }
         Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
@@ -221,11 +221,11 @@ internal fun HeroIdentity(g: Game, look:SetLook, small:Boolean, onSettings:(()->
 private fun HeroStats(g:Game,onDaily:()->Unit,small:Boolean,showQuest:Boolean=true,onProgress:()->Unit) {
     val remaining=g.quests().count { it.id !in g.done }
     val xpLeft=(g.xpNeed-g.xpInLevel).coerceAtLeast(0)
-    val accent=if(remaining==0)Color(0xFF96F2C3) else gilded
+    val accent=if(remaining==0)MintLeaf else gilded
     val tile=RoundedCornerShape(13.dp)
     val side=if(small)56.dp else 76.dp
     Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(
-        0f to Color(0xD6100C25),.61f to Color(0x96100C25),1f to Color.Transparent))
+        0f to Twilight.copy(alpha=.839f),.61f to Twilight.copy(alpha=.588f),1f to Color.Transparent))
         .padding(horizontal=12.dp).padding(top=4.dp,bottom=10.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
             Row(Modifier.width(side).heightIn(min=48.dp).clip(tile)
@@ -256,10 +256,10 @@ private fun HeroStats(g:Game,onDaily:()->Unit,small:Boolean,showQuest:Boolean=tr
             }
         }
         Spacer(Modifier.height(5.dp))
-        Box(Modifier.fillMaxWidth().height(7.dp).clip(CircleShape).background(Color(0xFF382D55))
+        Box(Modifier.fillMaxWidth().height(7.dp).clip(CircleShape).background(Stone)
             .semantics { contentDescription = "${g.xpInLevel} з ${g.xpNeed} XP розвитку" }) {
             Box(Modifier.fillMaxHeight().fillMaxWidth((g.xpInLevel.toFloat() / g.xpNeed).coerceIn(0f,1f))
-                .clip(CircleShape).background(Brush.horizontalGradient(listOf(Color(0xFF9143FA),Color(0xFFCF8DFF),Color(0xFFACE7FF)))))
+                .clip(CircleShape).background(Brush.horizontalGradient(listOf(AmethystLight,Neon,Frost))))
         }
         if (g.examAvailable) {
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(tile)
@@ -275,7 +275,7 @@ private fun HeroStats(g:Game,onDaily:()->Unit,small:Boolean,showQuest:Boolean=tr
 @Composable
 private fun HeroShortcuts(open: (HeroPage) -> Unit, onReport: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth().background(Brush.verticalGradient(
-        0f to Color.Transparent,.49f to Color(0x81100C25),1f to Color(0xCC100C25)))
+        0f to Color.Transparent,.49f to Twilight.copy(alpha=.506f),1f to Twilight.copy(alpha=.800f)))
         .padding(horizontal = 10.dp)) {
         val short = maxWidth.value / LocalDensity.current.fontScale < 435f
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -291,7 +291,7 @@ private fun HeroShortcuts(open: (HeroPage) -> Unit, onReport: () -> Unit) {
             Spacer(Modifier.fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(
                 listOf(Color.Transparent, frameLine, Color.Transparent))))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                HeroLink("Тижневий звіт", R.drawable.ic_streak, Modifier.weight(1f), onReport)
+                HeroLink("Тижневий звіт", R.drawable.gem_streak, Modifier.weight(1f), onReport)
                 Spacer(Modifier.width(1.dp).height(18.dp).background(frameLine))
                 HeroLink("Журнал тіла", R.drawable.gem_body, Modifier.weight(1f)) { open(HeroPage.JOURNAL) }
             }
@@ -304,7 +304,7 @@ private fun HeroShortcut(label: String, icon: Int, modifier: Modifier, onClick: 
     Column(modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onClick)
         .padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(52.dp)
-            .background(Brush.radialGradient(listOf(Color(0xFF663B99), Color(0xFF291D47))), CircleShape)
+            .background(Brush.radialGradient(listOf(Raised, SlateBlue)), CircleShape)
             .border(1.dp, frameLine, CircleShape), contentAlignment = Alignment.Center) {
             Pic(icon, 41)
         }
@@ -404,14 +404,15 @@ private fun Terrace(
             return@BoxWithConstraints
         }
         if(viewing)return@BoxWithConstraints
-        // Positions are fractions of the artwork, independent of screen density.
+        val viewport=TerraceViewport(w.value,h.value)
         @Composable fun spot(x:Float,y:Float,width:Float,height:Float,label:String,action:()->Unit) {
-            Box(Modifier.offset(w*x,h*y).size(w*width,h*height)
+            val (left,top,sw,sh)=viewport.touch(x,y,width,height)
+            Box(Modifier.offset(left.dp,top.dp).size(sw.dp,sh.dp)
                 .semantics { contentDescription=label }.clickable(role=Role.Button,onClick=action),
                 contentAlignment=Alignment.Center) {
                 if(hints) {
                     Box(Modifier.matchParentSize().background(Brush.radialGradient(
-                        listOf(Color(0xAAFFE09B),Color(0x555B1397),Color.Transparent))))
+                        listOf(Gold.copy(alpha=.667f),AmethystCore.copy(alpha=.333f),Color.Transparent))))
                     Box(Modifier.size(26.dp).windowArrival().amethyst(),contentAlignment=Alignment.Center) {
                         Text("✦",color=gilded,fontSize=17.sp,lineHeight=18.sp)
                     }
@@ -444,7 +445,7 @@ private fun Terrace(
             Column(Modifier.weight(1f).padding(horizontal=6.dp,vertical=4.dp),
                 verticalArrangement=Arrangement.spacedBy(3.dp)) {
                 Text("${g.displayName} · ${g.level}",color=gilded,fontWeight=FontWeight.Bold,
-                    fontFamily=androidx.compose.ui.text.font.FontFamily.Serif,fontSize=14.sp,
+                    fontFamily=TitleFont,fontSize=14.sp,
                     maxLines=1,overflow=TextOverflow.Ellipsis)
                 @Composable fun gauge(name:String,current:Int,need:Int,tint:Color) {
                     val value=(current.toFloat()/need.coerceAtLeast(1)).coerceIn(0f,1f)
@@ -459,8 +460,8 @@ private fun Terrace(
                         }
                     }
                 }
-                gauge("Бойовий XP",g.combatXpInLevel,g.combatXpNeed,Color(0xFFEF5144))
-                gauge("Основний XP",g.xpInLevel,g.xpNeed,Color(0xFFA246FF))
+                gauge("Бойовий XP",g.combatXpInLevel,g.combatXpNeed,Ember)
+                gauge("Основний XP",g.xpInLevel,g.xpNeed,AmethystLight)
             }
         }
         @Composable fun orb(label:String,icon:Int,go:()->Unit) {

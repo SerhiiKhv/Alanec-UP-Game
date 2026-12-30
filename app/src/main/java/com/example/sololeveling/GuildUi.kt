@@ -12,7 +12,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -21,8 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val parchment=Color(0xFFFFE6BF)
-private val mint=Color(0xFF83EAC4)
+private val parchment=Ivory
+private val mint=MintLeaf
 
 @Composable
 internal fun GuildHall(g:Game,back:()->Unit) {
@@ -34,11 +33,11 @@ internal fun GuildHall(g:Game,back:()->Unit) {
     var report by rememberSaveable { mutableStateOf(false) }
     var talking by rememberSaveable { mutableStateOf(false) }
     var index by rememberSaveable { mutableStateOf(false) }
-    val bills=ImageBitmap.imageResource(R.drawable.guild_bills)
+    val bills=sceneImage(R.drawable.guild_bills)
     val notices=guild.notices()
     val reset=duration(guildReset(guild.week)-now)
     val patrol=guild.patrol?.takeIf { now in it.born until it.ends }
-    Box(Modifier.fillMaxSize().background(Color(0xff100917))){
+    Box(Modifier.fillMaxSize().background(Bg1)){
         // Fit the complete painting. Cropping to the device used to cut off the left wall.
         Box(Modifier.align(Alignment.Center).aspectRatio(1858f/846f)){
             InteriorArt(R.drawable.guild_hall)
@@ -53,7 +52,7 @@ internal fun GuildHall(g:Game,back:()->Unit) {
                         .size(w*pin.width,h*pin.height)
                         .clickable(role=Role.Button,onClickLabel="Відкрити замовлення"){order=c}
                         .semantics { contentDescription=c.title+" · "+guild.noticeStatus(c,g.rank) }){
-                        Bill(bills,c,Modifier.matchParentSize().rotate(pin.angle),seal==Seal.LOCKED)
+                        if(bills!=null)Bill(bills,c,Modifier.matchParentSize().rotate(pin.angle),seal==Seal.LOCKED)
                         val badge=when(seal){
                             Seal.REWARD->"✦"
                             Seal.COMPLETE->"✓"
@@ -61,7 +60,7 @@ internal fun GuildHall(g:Game,back:()->Unit) {
                             Seal.OPEN->"${guild.count(c)}/${c.goal}"
                         }
                         Text(badge,Modifier.clearAndSetSemantics {}.align(Alignment.BottomStart)
-                            .background(if(seal==Seal.REWARD)Color(0xff146047) else Color(0xee28151b),RoundedCornerShape(5.dp))
+                            .background(if(seal==Seal.REWARD)Pine else Twilight.copy(alpha=.933f),RoundedCornerShape(5.dp))
                             .padding(horizontal=4.dp,vertical=1.dp),fontWeight=FontWeight.Bold,
                             color=when(seal){Seal.COMPLETE,Seal.REWARD->mint;Seal.LOCKED->NeonSoft;Seal.OPEN->Gold},
                             fontSize=11.sp,lineHeight=13.sp,maxLines=1)
@@ -91,10 +90,10 @@ internal fun GuildHall(g:Game,back:()->Unit) {
         if(index && order==null)ReadingSheet("Замовлення · $reset",{index=false}){
             notices.sortedBy { guild.seal(it.contract,g.rank)!=Seal.REWARD }.forEach { pin->
                 val c=pin.contract
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xff281e35))
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(SlateBlue)
                     .clickable(role=Role.Button){order=c}.padding(8.dp),
                     verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
-                    Bill(bills,c,Modifier.size(48.dp))
+                    if(bills!=null)Bill(bills,c,Modifier.size(48.dp))
                     Column(Modifier.weight(1f)){
                         Text(c.title,color=Ivory,fontWeight=FontWeight.Bold,fontSize=16.sp)
                         Passage(guild.noticeStatus(c,g.rank),if(guild.due(c)>0)mint else Gold)
@@ -120,7 +119,7 @@ internal fun GuildHall(g:Game,back:()->Unit) {
                     ThreatBar(region.shortName,guild.danger(region),patrol?.region==region)
                 }
                 Text("Кожні 12 годин небезпека зростає на 5 пунктів. Перемога в патрулі знімає 50 пунктів, у розломі чи нашесті — 20. Вища небезпека посилює ворогів патруля й збільшує здобич.",color=Dim,fontSize=13.sp,lineHeight=18.sp)
-                Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF443553)))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(Stone))
                 Text("Зоряний пил  ·  ${guild.dust}",color=Gold,fontWeight=FontWeight.Bold)
                 Text("За одну порцію пилу з елітного контракту обери еліксир. Шукати його можна в майстерні.",color=Dim,fontSize=13.sp)
                 Formula.values().filterNot { it.rune }.forEach { f ->
@@ -146,7 +145,7 @@ private fun Bill(atlas:ImageBitmap,c:Contract,mod:Modifier,locked:Boolean=false)
 }
 
 @Composable
-private fun ContractCard(g:Game,c:Contract,bills:ImageBitmap,reset:String){
+private fun ContractCard(g:Game,c:Contract,bills:ImageBitmap?,reset:String){
     val board=g.battleWorld.guild
     val due=board.due(c)
     val n=board.count(c)
@@ -154,7 +153,7 @@ private fun ContractCard(g:Game,c:Contract,bills:ImageBitmap,reset:String){
     val active=c.active(board.week)
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(14.dp)){
-        Bill(bills,c,Modifier.size(96.dp))
+        if(bills!=null)Bill(bills,c,Modifier.size(96.dp))
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
                 Pic(if(c==Contract.CREST)R.drawable.guild_crest else rankIcon(c.rank),23)
@@ -182,7 +181,7 @@ private fun ContractCard(g:Game,c:Contract,bills:ImageBitmap,reset:String){
             Seal.REWARD->{
                 if(active && n<c.goal)Passage("Збережено з попереднього тижня",NeonSoft)
                 FightButton(if(due>1)"Забрати одну нагороду з $due" else "Забрати нагороду",
-                    g.battleWorld.battle==null,Modifier.fillMaxWidth(),Color(0xFF24645A)){g.collectContract(c)}
+                    g.battleWorld.battle==null,Modifier.fillMaxWidth(),Pine){g.collectContract(c)}
                 if(g.battleWorld.battle!=null)Passage("Спершу заверши бій.",Gold)
             }
             Seal.COMPLETE->Passage(board.noticeStatus(c,g.rank),mint)
@@ -195,11 +194,11 @@ private fun ContractCard(g:Game,c:Contract,bills:ImageBitmap,reset:String){
 
 @Composable
 internal fun ThreatBar(name:String,level:Int,active:Boolean){
-    val tint=when{level>=75->Color(0xFFFF8783);level>=40->Gold;else->mint}
+    val tint=when{level>=75->Peach;level>=40->Gold;else->mint}
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){
         if(active)Pic(R.drawable.guild_crest,24)
         Text(name,color=Color.White,fontSize=13.sp)
-        Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFF40354D))){
+        Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(4.dp)).background(Stone)){
             Box(Modifier.fillMaxWidth(level/100f).fillMaxHeight().background(tint))
         }
         Text("$level%",color=tint,fontSize=14.sp,fontWeight=FontWeight.Bold)

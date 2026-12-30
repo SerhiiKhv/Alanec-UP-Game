@@ -15,13 +15,13 @@ private val windows=listOf(
     Offset(1595f,226f),Offset(1452f,203f),Offset(1391f,351f),Offset(1558f,329f),
     Offset(1193f,375f),Offset(1220f,377f),Offset(1309f,425f),Offset(1406f,435f),
     Offset(1503f,348f),Offset(1616f,373f),Offset(1068f,358f),Offset(991f,356f))
-private val beams=Color(0xFFFFDC8A)
-private val moonlight=Color(0xFFC9ECFF)
-private val flame=Color(0xFFFFAD40)
-private val brass=Color(0xFFEAB861)
-private val daySmoke=Color(0xFFF5F2E9)
-private val nightSmoke=Color(0xFF9AB8DD)
-private val wick=Color(0xFFFFF2BE)
+private val beams=Gold
+private val moonlight=Frost
+private val flame=Honey
+private val brass=AntiqueGold
+private val daySmoke=Ivory
+private val nightSmoke=Azure
+private val wick=Ivory
 private val halos=listOf(beams,moonlight,flame,brass,daySmoke,nightSmoke,wick)
     .associateWith { Brush.radialGradient(listOf(it,it.copy(alpha=0f)),Offset.Zero,1f) }
 
@@ -47,7 +47,7 @@ private fun DrawScope.birds(t:Float,wing:Path){
         val a=sin(phase)*flap
         val tip=sin(phase-.83f)*flap
         val wingSpan=(10f-i*.72f)*(1f-travel*.32f)
-        val ink=Color(0xFF352C3D).copy(alpha=.78f*min(1f,min(travel,1f-travel)*7f))
+        val ink=SlateBlue.copy(alpha=.78f*min(1f,min(travel,1f-travel)*7f))
         translate(x,y){
             rotate(-13f+26f*travel,Offset.Zero){
                 scale(wingSpan,wingSpan,Offset.Zero){
@@ -121,13 +121,13 @@ private fun DrawScope.bough(t:Float,wind:Float,day:Boolean,leaf:Path){
     var joint=top
     for(i in 0..5){
         val next=joint+Offset(18f+sway*i*.52f,7f+sin(.6f*i+t)*wind*1.9f)
-        drawLine(if(day)Color(0xFF64431F) else Color(0xFF40251D),joint,next,3.5f-i*.38f)
+        drawLine(if(day)Umber else Rosewood,joint,next,3.5f-i*.38f)
         translate(next.x,next.y){
             rotate((if(i%2==0)23f else -47f)+wind*10f*sin(1.9f*t-i*.56f),Offset.Zero){
-                val color=if(day)Color(0xFF6A7916) else Color(0xFF353715)
+                val color=if(day)Bronze else Rosewood
                 drawPath(leaf,color)
-                drawPath(leaf,if(day)Color(0xFFAC9F2D) else Color(0xFF81561D),style=Stroke(1.2f))
-                drawLine(if(day)Color(0xFFDED365) else Color(0xFFA87D29),Offset.Zero,Offset(3f,23f),1.2f)
+                drawPath(leaf,if(day)AntiqueGold else Umber,style=Stroke(1.2f))
+                drawLine(if(day)AntiqueGold else Bronze,Offset.Zero,Offset(3f,23f),1.2f)
             }
         }
         joint=next
@@ -165,7 +165,7 @@ internal fun TerraceForeground(air:Climate,time:LongState,trophy:Boolean){
                 }
             }
             if(trophy){
-                drawOval(Color(0x88180C23),Offset(1233f,674f),Size(91f,16f))
+                drawOval(Twilight.copy(alpha=.533f),Offset(1233f,674f),Size(91f,16f))
                 glow(Offset(1276f,647f),67f,brass,.26f)
             }
         }

@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import kotlinx.coroutines.delay
 
-internal val badgeColors=listOf(Color(0xFFFF9E68),Color(0xFF9ECFFF),Gold,Color(0xFFF2A3F9),NeonSoft,MintLife)
+internal val badgeColors=listOf(Peach,Frost,Gold,Orchid,NeonSoft,MintLife)
 private val cups=listOf(R.drawable.real_cup_0,R.drawable.real_cup_1,R.drawable.real_cup_2,
     R.drawable.real_cup_3,R.drawable.real_cup_4,R.drawable.real_cup_5)
 private val movesList=strPool+endPool
@@ -74,9 +74,9 @@ private val movesList=strPool+endPool
             val d=monday+i
             val active=d in days
             val shape=RoundedCornerShape(9.dp)
-            Box(Modifier.weight(1f).height(33.dp).background(if(active)tint else Color(0xFF2C1E40),shape)
+            Box(Modifier.weight(1f).height(33.dp).background(if(active)tint else SlateBlue,shape)
                 .then(if(d==day)Modifier.border(2.dp,leafEdge,shape) else Modifier),contentAlignment=Alignment.Center){
-                Text(s,color=if(active)Color(0xFF170A23) else LilacLife,fontSize=12.sp)
+                Text(s,color=if(active)Twilight else LilacLife,fontSize=12.sp)
             }
         }
     }

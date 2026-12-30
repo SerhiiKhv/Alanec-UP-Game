@@ -14,18 +14,18 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 
 // Reuse one atlas across the map, conversation window and expression changes.
-internal val LocalTownArt=staticCompositionLocalOf<ImageBitmap> { error("Missing city portraits") }
+internal val LocalTownArt=staticCompositionLocalOf<ImageBitmap?> { null }
 
 @Composable
 private fun FaceTile(frame:Int,label:String,modifier:Modifier){
     val sheet=LocalTownArt.current
     Canvas(modifier.semantics { contentDescription=label }.sceneChange(frame)){
+        if(sheet==null)return@Canvas
         val cell=sheet.width/3
         val side=cell-10
         drawImage(sheet,IntOffset(frame%3*cell+5,frame/3*cell+5),IntSize(side,side),
@@ -71,8 +71,8 @@ private fun LineText(text:String,small:Boolean=false){
 private fun DialogueAction(label:String,primary:Boolean=false,action:()->Unit){
     val shape=RoundedCornerShape(10.dp)
     Row(Modifier.fillMaxWidth().heightIn(min=44.dp).clip(shape)
-        .background(if(primary)Color(0xff572578) else Color(0xff271633))
-        .border(1.dp,if(primary)AntiqueGold else Color(0xff664c78),shape)
+        .background(if(primary)Mulberry else Bg2)
+        .border(1.dp,if(primary)AntiqueGold else Raised,shape)
         .clickable(role=Role.Button,onClick=action).padding(horizontal=11.dp,vertical=7.dp),
         verticalAlignment=Alignment.CenterVertically){
         Text(label,Modifier.weight(1f),color=if(primary)Gold else Ivory,fontSize=14.sp,lineHeight=18.sp,
@@ -97,7 +97,7 @@ private fun DialoguePanel(name:String,role:String,frame:Int,mood:Expression?,bon
                     Text("Довіра · $rank/5",color=Gold,fontSize=13.sp,fontWeight=FontWeight.Bold)
                     Row(horizontalArrangement=Arrangement.spacedBy(3.dp)){
                         repeat(5){i->Box(Modifier.weight(1f).height(5.dp)
-                            .background(if(i<rank)Gold else Color(0xff4f345e),CircleShape))}
+                            .background(if(i<rank)Gold else Stone,CircleShape))}
                     }
                     LineText(bond.trust.title,true)
                 }
@@ -105,7 +105,7 @@ private fun DialoguePanel(name:String,role:String,frame:Int,mood:Expression?,bon
             Column(Modifier.weight(1f)){
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Column(Modifier.weight(1f)){
-                        Text(name,color=Gold,fontFamily=FontFamily.Serif,fontWeight=FontWeight.Bold,
+                        Text(name,color=Gold,fontFamily=TitleFont,fontWeight=FontWeight.Bold,
                             fontSize=19.sp,lineHeight=22.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
                         Text(role,color=Dim,fontSize=12.sp,lineHeight=15.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
                     }
@@ -124,7 +124,7 @@ private fun DialoguePanel(name:String,role:String,frame:Int,mood:Expression?,bon
 
 @Composable
 private fun StoryText(scene:Conversation,choice:Int?,choose:(Int)->Unit){
-    Text(scene.title,color=Gold,fontFamily=FontFamily.Serif,fontSize=17.sp,fontWeight=FontWeight.Bold)
+    Text(scene.title,color=Gold,fontFamily=TitleFont,fontSize=17.sp,fontWeight=FontWeight.Bold)
     if(choice==null){
         LineText(scene.opening.text)
         for(i in 0..1)DialogueAction(scene.option(i).text,true){choose(i)}
@@ -223,7 +223,7 @@ internal fun SquareGuests(g:Game,close:()->Unit){
         if(guest==null){
             Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(7.dp)){
                 Row(verticalAlignment=Alignment.CenterVertically){
-                    Text("Зустрічі на площі",Modifier.weight(1f),fontFamily=FontFamily.Serif,fontSize=19.sp,
+                    Text("Зустрічі на площі",Modifier.weight(1f),fontFamily=TitleFont,fontSize=19.sp,
                         fontWeight=FontWeight.Bold,color=Gold)
                     Marker("Закрити",action=close)
                 }

@@ -27,14 +27,14 @@ internal fun DrawScope.passingWonder(event:Wonder,t:Float,wing:Path){
                 val u=phase/.18f
                 val head=Offset(w*(.46f+.077f*i)-h*u*.27f,h*(.03f+u*.24f))
                 val tail=head+Offset(.17f*h,-.15f*h)
-                val light=Color(0xffd9edff).copy(sin(u*PI.toFloat()).coerceIn(0f,1f))
+                val light=Frost.copy(sin(u*PI.toFloat()).coerceIn(0f,1f))
                 drawLine(Brush.linearGradient(listOf(light,Color.Transparent),head,tail),head,tail,h*.003f)
                 drawCircle(light,h*.004f,head)
             }
         }
         Wonder.DRAGON->{
             val p=(t/22f+.19f)%1f
-            val shadow=Color(0xff221933).copy((min(p,1-p)*7f).coerceAtMost(.81f))
+            val shadow=Bg2.copy((min(p,1-p)*7f).coerceAtMost(.81f))
             val flap=sin(t*3.6f)
             translate(w*(.96f-p*.58f),h*(.131f+.031f*sin(t*.44f)-.005f*flap)){
                 scale(h*.00105f,Offset.Zero){

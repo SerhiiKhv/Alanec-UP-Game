@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
@@ -28,9 +27,9 @@ import kotlin.math.roundToInt
 
 private val cameraSaver=listSaver<CityCamera,Float>(
     save={listOf(it.scale,it.dx,it.dy)},restore={CityCamera(it[0],it[1],it[2])})
-private val ink=Color(0xf7110d20)
-private val brass=Color(0xffefca8a)
-private val leaf=Color(0xff9df783)
+private val ink=Twilight.copy(alpha=.969f)
+private val brass=Peach
+private val leaf=MintLeaf
 private fun eveningFilter(d:Float)=ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(
     1f-.26f*d,0f,0f,0f,d, 0f,1f-.29f*d,0f,0f,2f*d,
     0f,0f,1f-.05f*d,0f,9f*d, 0f,0f,0f,1f,0f
@@ -40,13 +39,14 @@ internal val nightFilter=eveningFilter(1f)
 @Composable
 private fun CapitalScene(plan:CapitalPlan,cam:CityCamera,air:Climate,home:HomeTier){
     if(plan.wide) {
-        val painting=ImageBitmap.imageResource(R.drawable.wide_capital)
-        val house=ImageBitmap.imageResource(when(home) {
+        val painting=sceneImage(R.drawable.wide_capital)
+        val house=sceneImage(when(home) {
             HomeTier.HUT -> R.drawable.wide_house0
             HomeTier.COTTAGE -> R.drawable.wide_house1
             HomeTier.HOUSE -> R.drawable.wide_house2
             HomeTier.MANOR -> R.drawable.wide_house3
         })
+        if(painting==null || house==null)return
         val filter=if(air.daylight)null else nightFilter
         Canvas(Modifier.fillMaxSize()) {
             val origin=plan.point(cam,0f,0f)
@@ -58,7 +58,7 @@ private fun CapitalScene(plan:CapitalPlan,cam:CityCamera,air:Climate,home:HomeTi
             val foot=plan.point(cam,.618f,.770f)
             val size=w*(.077f+.013f*home.ordinal)
             val tall=size*house.height/house.width
-            drawOval(Color(0x730F0919),androidx.compose.ui.geometry.Offset(foot.x*density-size*.54f,foot.y*density-size*.14f),
+            drawOval(Bg1.copy(alpha=.451f),androidx.compose.ui.geometry.Offset(foot.x*density-size*.54f,foot.y*density-size*.14f),
                 androidx.compose.ui.geometry.Size(size*1.08f,size*.22f))
             drawImage(house,colorFilter=filter,dstOffset=IntOffset((foot.x*density-size/2).roundToInt(),(foot.y*density-tall).roundToInt()),
                 dstSize=IntSize(size.roundToInt(),tall.roundToInt()))
@@ -71,19 +71,19 @@ private fun CapitalScene(plan:CapitalPlan,cam:CityCamera,air:Climate,home:HomeTi
 @Composable
 private fun CapitalPainting(plan:CapitalPlan,cam:CityCamera,air:Climate,home:HomeTier){
     val day=air.lighting.dayPainting
-    val art=ImageBitmap.imageResource(if(day)R.drawable.capital_day else R.drawable.capital)
+    val art=sceneImage(if(day)R.drawable.capital_day else R.drawable.capital) ?: return
     val plot=when(home) {
         HomeTier.HUT -> if(day)R.drawable.plot_1 else R.drawable.plot_0
         HomeTier.COTTAGE -> if(day)R.drawable.plot_3 else R.drawable.plot_2
         HomeTier.HOUSE -> if(day)R.drawable.plot_5 else R.drawable.plot_4
         HomeTier.MANOR -> null
-    }?.let { ImageBitmap.imageResource(it) }
+    }?.let { sceneImage(it) }
     val landmarks=mapOf(
-        "stable" to ImageBitmap.imageResource(R.drawable.plaza_stable),
-        "guild" to ImageBitmap.imageResource(R.drawable.plaza_guild),
-        "tavern" to ImageBitmap.imageResource(R.drawable.plaza_tavern),
-        "bank" to ImageBitmap.imageResource(R.drawable.plaza_bank))
-    val sky=if(day)Color(0xff3967a6) else Color(0xff180f36)
+        "stable" to sceneImage(R.drawable.plaza_stable),
+        "guild" to sceneImage(R.drawable.plaza_guild),
+        "tavern" to sceneImage(R.drawable.plaza_tavern),
+        "bank" to sceneImage(R.drawable.plaza_bank))
+    val sky=if(day)Sapphire else Bg2
     Canvas(Modifier.fillMaxSize().background(sky)) {
         val top=plan.point(cam,0f,0f)
         val start=top.y*density
@@ -103,7 +103,7 @@ private fun CapitalPainting(plan:CapitalPlan,cam:CityCamera,air:Climate,home:Hom
         paint(art,0f,0f,1f,1f)
         if(plot!=null)paint(plot,592f/1122,636f/1402,490f/1122,412f/1402)
         cityBuildings.forEach { b->
-            paint(landmarks.getValue(b.id),b.x-b.width/2,b.bottom-b.height,b.width,b.height,if(day)null else nightFilter)
+            paint(landmarks.getValue(b.id) ?: return@forEach,b.x-b.width/2,b.bottom-b.height,b.width,b.height,if(day)null else nightFilter)
         }
     }
 }
@@ -141,7 +141,7 @@ private fun CityPin(site:TownSite,at:CityPoint,plan:CapitalPlan,ripe:Boolean,rea
     val rim=when {
         harvest->leaf
         ready || stall || site.id in listOf("market","coliseum","temple","bank")->brass
-        site.id=="dark" || site.id=="palace"->Color(0xffc5bdcf)
+        site.id=="dark" || site.id=="palace"->Dim
         else->NeonSoft
     }
     val centerY=at.y-if(site.label)16f else 0f
@@ -164,7 +164,7 @@ private fun CityPin(site:TownSite,at:CityPoint,plan:CapitalPlan,ripe:Boolean,rea
             if(site.label)Cartouche(site.title,rim,compact=!near && plan.w<700f)
             else {
                 val diameter=if(stall)44.dp else if(harvest)39.dp else 33.dp
-                Box(Modifier.size(diameter).background(Brush.radialGradient(listOf(Color(0xff513466),ink)),CircleShape)
+                Box(Modifier.size(diameter).background(Brush.radialGradient(listOf(Mulberry,ink)),CircleShape)
                     .border(if(harvest)2.dp else 1.dp,rim,CircleShape).padding(5.dp)){
                     Image(painterResource(pinArt(site.id,harvest)),null,Modifier.fillMaxSize())
                 }

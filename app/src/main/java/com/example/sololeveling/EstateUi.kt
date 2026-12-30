@@ -163,7 +163,7 @@ internal fun Gallery(g:Game){
             row.forEach { i ->
                 val shape=RoundedCornerShape(10.dp)
                 val color=when{e.display==i->Gold;i in owned->NeonSoft;else->Dim}
-                Column(Modifier.weight(1f).background(Color(0xFF201630),shape).border(1.dp,color.copy(alpha=.68f),shape)
+                Column(Modifier.weight(1f).background(Bg2,shape).border(1.dp,color.copy(alpha=.68f),shape)
                     .clickable(role=Role.Button){detail=i}.padding(5.dp),horizontalAlignment=Alignment.CenterHorizontally){
                     Image(painterResource(keepsakes[i]),null,Modifier.size(68.dp),alpha=if(i in owned)1f else .28f)
                     Text(keepsakeNames[i],color=color,textAlign=TextAlign.Center,minLines=2,fontSize=12.sp,lineHeight=15.sp)

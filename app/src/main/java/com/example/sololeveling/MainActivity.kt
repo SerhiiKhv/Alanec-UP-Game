@@ -3,7 +3,6 @@ package com.example.sololeveling
 import android.Manifest
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.ui.text.font.FontFamily
 import androidx.core.view.WindowCompat
 import android.content.pm.PackageManager
 import android.os.Build
@@ -71,15 +70,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-val Bg1 = Color(0xFF100819)
-val Bg2 = Color(0xFF241036)
-val Neon = Color(0xFFCA91F8)
-val NeonSoft = Color(0xFFE6D2F5)
-val PanelBg = Color(0xE6241036)
-val Gold = Color(0xFFFFE0A0)
-val Danger = Color(0xFFFF4D6D)
-val Dim = Color(0xFFC3AEDB)
-
 class MainActivity : ComponentActivity() {
     private lateinit var game: Game
     private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -113,6 +103,16 @@ class MainActivity : ComponentActivity() {
     override fun onWindowFocusChanged(hasFocus:Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if(hasFocus) immerse()
+    }
+
+    override fun onTrimMemory(level:Int) {
+        super.onTrimMemory(level)
+        if(level>=android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)SceneImages.clear()
+    }
+
+    override fun onStop() {
+        if (::game.isInitialized) game.backups.drain()
+        super.onStop()
     }
 
     override fun onResume() {
@@ -169,7 +169,7 @@ fun Glow(text: String, size: Int = 18, color: Color = Gold) {
         color = color,
         fontSize = size.sp,
         fontWeight = FontWeight.Bold,
-        fontFamily = FontFamily.Serif, style = TextStyle(shadow = Shadow(Bg1, Offset(0f,2f), 5f))
+        fontFamily = TitleFont, style = TextStyle(shadow = Shadow(Bg1, Offset(0f,2f), 5f))
     )
 }
 
@@ -216,14 +216,14 @@ private fun QuestAction(icon: Int, description: String, label: String?, onClick:
     Box(Modifier.heightIn(min = 48.dp).clip(shape)
         .semantics { contentDescription = description }
         .jewelTap(action=onClick), contentAlignment = Alignment.Center) {
-        Row(Modifier.heightIn(min = 40.dp).background(Color(0xFF301743), shape)
-            .border(1.dp, Color(0xFFB89168), shape)
+        Row(Modifier.heightIn(min = 40.dp).background(Plum, shape)
+            .border(1.dp, AntiqueGold, shape)
             .padding(horizontal = if (label == null) 13.dp else 11.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Pic(icon, 22)
             if (label != null) {
                 Spacer(Modifier.width(5.dp))
-                Text(label, color = Color(0xFFEEDAFF), fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                Text(label, color = NeonSoft, fontWeight = FontWeight.Medium, fontSize = 13.sp)
             }
         }
     }
@@ -252,7 +252,7 @@ fun QuestCard(q: Quest, done: Boolean, info: String, onDone: () -> Unit, onUndo:
         if (done) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Spacer(Modifier.weight(1f))
-                Pic(R.drawable.ic_check, 22)
+                Pic(R.drawable.gem_check, 22)
                 Spacer(Modifier.width(6.dp))
                 Text("ВИКОНАНО", color = Gold, fontWeight = FontWeight.Bold)
                 TextButton(onClick = onUndo) {
@@ -274,7 +274,7 @@ fun QuestCard(q: Quest, done: Boolean, info: String, onDone: () -> Unit, onUndo:
                             if (battleLook) {
                                 Button(onClick = { showTimer = true }, modifier = Modifier.width(80.dp),
                                     contentPadding = PaddingValues(4.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF345E98), contentColor = Color.White)
+                                    colors = ButtonDefaults.buttonColors(containerColor = Sapphire, contentColor = Color.White)
                                 ) { Text("Таймер", fontSize = 12.sp) }
                             } else {
                                 SmallBtn("Таймер", Modifier.width(76.dp)) { showTimer = true }
@@ -290,8 +290,8 @@ fun QuestCard(q: Quest, done: Boolean, info: String, onDone: () -> Unit, onUndo:
                     Button(onClick = onDone,
                         contentPadding = if (width < 260f) PaddingValues(horizontal = 10.dp, vertical = 8.dp)
                             else ButtonDefaults.ContentPadding,
-                        colors = if (battleLook) ButtonDefaults.buttonColors(containerColor = Color(0xFF6931A9), contentColor = Color.White)
-                            else ButtonDefaults.buttonColors(containerColor = Neon, contentColor = Color(0xFF160523))
+                        colors = if (battleLook) ButtonDefaults.buttonColors(containerColor = AmethystCore, contentColor = Color.White)
+                            else ButtonDefaults.buttonColors(containerColor = Neon, contentColor = Bg1)
                     ) {
                         Text("ВИКОНАНО", fontWeight = FontWeight.SemiBold,
                             fontSize = if (width < 210f) 12.sp else 14.sp)
@@ -395,7 +395,7 @@ private fun DailyQuests(g: Game, scroll: ScrollState, open:(String)->Unit) {
         if (g.penalty && !g.resting) {
             Panel {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Pic(R.drawable.ic_warning, 32)
+                    Pic(R.drawable.gem_warning, 32)
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Glow("ШТРАФНА ЗОНА", 16, Danger)
@@ -428,7 +428,7 @@ private fun DailyQuests(g: Game, scroll: ScrollState, open:(String)->Unit) {
                     if (alternatives.isEmpty()) Text("Немає доступних альтернатив цієї категорії.", color = Color.White)
                     alternatives.forEach { alt ->
                         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp))
-                            .background(Color(0xFF2B1C3E)).border(1.dp, Color(0xFF675084), RoundedCornerShape(9.dp))
+                            .background(SlateBlue).border(1.dp, Raised, RoundedCornerShape(9.dp))
                             .clickable {
                                 if (g.replaceQuest(requested.id, alt.id)) replaceId = null
                                 else { replaceId = null; g.banner = "Квест уже змінився. Перевірте список завдань." }
@@ -439,7 +439,7 @@ private fun DailyQuests(g: Game, scroll: ScrollState, open:(String)->Unit) {
                                 Text(alt.title, color = Color.White, fontSize = 14.sp)
                                 if (alt.stat != "INT") Text(
                                     allEx.getValue(alt.id).equipment.label,
-                                    color = if (alt.id in equipmentExercises) Dim else Color(0xFF81DDB0), fontSize = 11.sp
+                                    color = if (alt.id in equipmentExercises) Dim else MintLeaf, fontSize = 11.sp
                                 )
                             }
                             Text("›", color = NeonSoft, fontSize = 24.sp)
@@ -471,7 +471,7 @@ private fun CompactQuestRow(q:Quest,icon:Int,done:Boolean,accent:Color,details:(
         val action=if(done)"Скасувати виконання" else "Позначити виконаним"
         Box(Modifier.size(48.dp).semantics{contentDescription=action+" · "+q.title}
             .clickable(role=Role.Button,onClickLabel=action){toggle()}.padding(6.dp)
-            .background(if(done)Color(0xff154338) else Color(0xff522876),RoundedCornerShape(9.dp))
+            .background(if(done)SlateBlue else Mulberry,RoundedCornerShape(9.dp))
             .border(1.dp,if(done)MintLife else AntiqueGold,RoundedCornerShape(9.dp)),contentAlignment=Alignment.Center){
             Pic(if(done)R.drawable.gem_undo else R.drawable.gem_check,23)
         }
@@ -544,7 +544,7 @@ private fun DailyBoard(g:Game,qs:List<Quest>,open:(String)->Unit,replace:(String
         }
     }
     group("Тренування",qs.filter{allEx[it.id]?.physical==true},NeonSoft)
-    group("Англійська",qs.filter{allEx[it.id]?.physical==false},Color(0xff87e6ef))
+    group("Англійська",qs.filter{allEx[it.id]?.physical==false},Frost)
     group("Штрафна зона",qs.filter{it.id !in allEx},Gold)
     group("Мої квести",extra,MintLife,true)
 }
@@ -632,7 +632,7 @@ fun AchScreen(g: Game) {
                                     Pic(if(ok && i<achImages.size)achImages[i] else R.drawable.ach_locked,44)
                                 }
                                 Column(Modifier.weight(1f).padding(start=9.dp)) {
-                                    Text(name,color=if(ok)Gold else NeonSoft,fontWeight=FontWeight.Bold,fontFamily=FontFamily.Serif)
+                                    Text(name,color=if(ok)Gold else NeonSoft,fontWeight=FontWeight.Bold,fontFamily=TitleFont)
                                     Text(desc,color=Dim,fontSize=13.sp,lineHeight=17.sp)
                                 }
                             }
@@ -674,9 +674,9 @@ fun App(g: Game) {
         val showNav=!inArena && (tab!=3 || cityPage.value!="chronicle" || world.inCity)
         Box(Modifier.fillMaxSize().background(Bg1)) {
             if(showNav) {
-                Image(painterResource(R.drawable.wide_terrace1),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
+                Image(scenePainter(R.drawable.wide_terrace1),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
                 Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(
-                    Color(0xF410091B), Color(0xD51D1229),Color(0xF40D0819)))))
+                    Bg1.copy(alpha=.957f), Twilight.copy(alpha=.835f),Bg1.copy(alpha=.957f)))))
             }
             // Transient navigation bars overlay the artwork. Only physical cutouts
             // and an active text editor should change the content bounds.

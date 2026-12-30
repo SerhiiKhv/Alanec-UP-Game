@@ -10,16 +10,15 @@ import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 
-private val shade=Color(0xEE100A1B)
+private val shade=Bg1.copy(alpha=.933f)
 @Composable
 internal fun BoxScope.InteriorArt(art:Int) {
-    Image(painterResource(art),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
+    Image(scenePainter(art),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
     Box(Modifier.matchParentSize().background(Brush.verticalGradient(
         0f to shade.copy(.72f),.23f to Color.Transparent,.72f to Color.Transparent,1f to shade.copy(.62f))))
 }
@@ -42,7 +41,7 @@ internal fun Marker(title:String,icon:Int?=null,action:()->Unit) {
         .background(shade,shape).border(gameEdge(true),shape).padding(horizontal=10.dp,vertical=6.dp),
         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)){
         if(icon!=null)Pic(icon,22)
-        Text(title,fontSize=14.sp,lineHeight=16.sp,fontFamily=FontFamily.Serif,fontWeight=FontWeight.Bold,
+        Text(title,fontSize=14.sp,lineHeight=16.sp,fontFamily=TitleFont,fontWeight=FontWeight.Bold,
             color=Gold,maxLines=2,overflow=TextOverflow.Ellipsis)
     }
 }

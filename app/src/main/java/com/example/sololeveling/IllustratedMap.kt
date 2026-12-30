@@ -70,7 +70,7 @@ internal fun IllustratedMap(
 @Composable
 internal fun MapFrame.MapSpot(
     x:Float, y:Float, title:String, description:String, action:String, onTap:()->Unit,
-    accent:Color=Color(0xFFB7B0C9), count:Int=0, building:Boolean=false,compact:Boolean=false,
+    accent:Color=Neon, count:Int=0, building:Boolean=false,compact:Boolean=false,
     beacon:@Composable RowScope.()->Unit={}
 ) {
     val bottom=bottom(y)
@@ -82,9 +82,9 @@ internal fun MapFrame.MapSpot(
         .semantics { contentDescription=description },
         verticalArrangement=Arrangement.Bottom,horizontalAlignment=Alignment.CenterHorizontally) {
         if(count>0) Row(Modifier.height(47.dp),verticalAlignment=Alignment.CenterVertically,content=beacon)
-        Row(Modifier.background(Color(0xEC110E1C),shape).border(1.dp,accent.copy(alpha=.78f),shape)
+        Row(Modifier.background(Twilight.copy(alpha=.925f),shape).border(1.dp,accent.copy(alpha=.78f),shape)
             .padding(horizontal=8.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically) {
-            Text(title,Modifier.weight(1f,fill=false),color=Color.White,fontFamily=androidx.compose.ui.text.font.FontFamily.Serif,fontSize=13.sp,lineHeight=16.sp,
+            Text(title,Modifier.weight(1f,fill=false),color=Color.White,fontFamily=TitleFont,fontSize=13.sp,lineHeight=16.sp,
                 textAlign=TextAlign.Center,fontWeight=FontWeight.SemiBold)
             if(count>0) Text("  $count",color=accent,fontSize=13.sp,fontWeight=FontWeight.Bold)
         }

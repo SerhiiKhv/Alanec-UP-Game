@@ -54,7 +54,7 @@ internal fun RealmRail(items:List<Pair<String,Int>>,tab:Int,onTab:(Int)->Unit) {
                     Column(horizontalAlignment=Alignment.CenterHorizontally) {
                         Pic(icon,if(short)24 else 31,Modifier.alpha(if(active)1f else .82f))
                         Text(name,color=if(active)Gold else NeonSoft,fontSize=11.sp,lineHeight=13.sp,
-                            fontFamily=FontFamily.Serif,fontWeight=FontWeight.Bold,maxLines=1)
+                            fontFamily=TitleFont,fontWeight=FontWeight.Bold,maxLines=1)
                     }
                 }
             }
@@ -86,7 +86,7 @@ internal fun ReadingPanes(fraction:Float=.4f,scroll:ScrollState=rememberScrollSt
 @Composable
 internal fun LandscapeDialog(title:String,close:()->Unit,width:Dp=748.dp,body:@Composable BoxScope.()->Unit){
     androidx.activity.compose.BackHandler(onBack=close)
-    Box(Modifier.fillMaxSize().background(Color(0xA0050310))
+    Box(Modifier.fillMaxSize().background(Bg1.copy(alpha=.627f))
         .pointerInput(Unit){detectTapGestures { }}.semantics { paneTitle=title }){
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout).imePadding()
             .padding(horizontal=15.dp,vertical=8.dp),contentAlignment=Alignment.Center){

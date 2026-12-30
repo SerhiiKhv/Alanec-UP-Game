@@ -13,8 +13,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
-import androidx.compose.ui.res.imageResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
@@ -44,8 +42,8 @@ internal val stallCurios=listOf(
 )
 
 private data class RoomAccent(val objectOfInterest:Curio,val color:Color,val radius:Float)
-private val honey=Color(0xffffb551)
-private val violet=Color(0xffbc83ff)
+private val honey=Honey
+private val violet=Neon
 private val interiors=mapOf(
     "home" to RoomAccent(Curio("Домашнє вогнище",.5f,.62f,"На камені біля вогню лишилися сліди кіптяви. Навіть після довгого походу тут пахне сухими дровами й домом."),honey,.21f),
     "tavern" to RoomAccent(Curio("Вогнище таверни",.867f,.389f,"Над жаром сохнуть поліна. Біля цього вогню мандрівники діляться новинами з далеких шляхів."),honey,.22f),
@@ -71,7 +69,7 @@ internal fun InspectButton(detail:Curio,modifier:Modifier=Modifier,action:()->Un
     Box(modifier.size(44.dp)
         .semantics { contentDescription="Оглянути · ${detail.title}" }
         .clickable(role=Role.Button,onClick=action),contentAlignment=Alignment.Center){
-        Canvas(Modifier.size(20.dp).background(Color(0xdc261339),CircleShape)
+        Canvas(Modifier.size(20.dp).background(Bg2.copy(alpha=.863f),CircleShape)
             .border(1.dp,AntiqueGold,CircleShape)){
             val r=size.minDimension*.255f
             val p=center-Offset(r*.21f,r*.21f)
@@ -83,7 +81,7 @@ internal fun InspectButton(detail:Curio,modifier:Modifier=Modifier,action:()->Un
 
 @Composable
 internal fun InspectArt(art:Int,items:List<Curio>,index:Int,select:(Int)->Unit,close:()->Unit){
-    val picture=ImageBitmap.imageResource(art)
+    val picture=sceneImage(art) ?: return
     val item=items[index]
     GameDialog(close){
         Row(Modifier.padding(12.dp).widthIn(max=610.dp).heightIn(max=330.dp).fillMaxSize()
@@ -122,7 +120,7 @@ internal fun RoomLife(id:String,art:Int,paused:Boolean=false,fireY:Float?=null){
     val accent=interiors[id] ?: return
     val detail=if(fireY!=null)accent.objectOfInterest.copy(y=fireY) else accent.objectOfInterest
     var reading by rememberSaveable(id){mutableStateOf(false)}
-    val artImage=painterResource(art).intrinsicSize
+    val artImage=sceneImage(art) ?: return
     val time=sceneTime(paused || reading)
     val dark=1f-climate(LocalWorldTime.current).lighting.light
     val glow=remember(accent){Brush.radialGradient(listOf(accent.color,Color.Transparent),Offset.Zero,1f)}
@@ -134,7 +132,7 @@ internal fun RoomLife(id:String,art:Int,paused:Boolean=false,fireY:Float?=null){
             val t=time.longValue/1000f
             val r=scale*artImage.height*accent.radius*density
             val p=Offset(x.toPx(),y.toPx())
-            drawRect(Color(0xff211438).copy(.18f*dark))
+            drawRect(Bg2.copy(.18f*dark))
             lightPool(glow,p.x,p.y,r,.19f+.13f*dark+.045f*sin(3f*t)+.027f*cos(7f*t))
             repeat(13){i->
                 val f=(t*.13f+i*.617f)%1f

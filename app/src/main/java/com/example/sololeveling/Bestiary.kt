@@ -51,8 +51,8 @@ internal fun Bestiary(book:Map<String,Int>) {
         val count=book[role.name]
         val open=role.name==selected
         val shape=RoundedCornerShape(15.dp)
-        Column(Modifier.fillMaxWidth().background(Color(0xff20152f),shape)
-            .border(1.dp,if(open)Gold else Color(0xff64477e),shape).padding(10.dp),
+        Column(Modifier.fillMaxWidth().background(Bg2,shape)
+            .border(1.dp,if(open)Gold else Raised,shape).padding(10.dp),
             verticalArrangement=Arrangement.spacedBy(7.dp)) {
             Row(Modifier.fillMaxWidth().clickable(enabled=count!=null) { selected=if(open)"" else role.name },
                 verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {

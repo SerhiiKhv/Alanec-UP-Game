@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import kotlinx.coroutines.delay
 
-internal val MintLife=Color(0xFF8FE7CA)
+internal val MintLife=MintLeaf
 internal val LilacLife=Dim
 internal fun practiceLabel(g:Game,key:String):String? {
     val e=allEx[key]?:return null
@@ -47,7 +47,7 @@ internal fun LifeShortcuts(g:Game,open:(String)->Unit) {
             val shape=RoundedCornerShape(14.dp)
             val tint=if(train)NeonSoft else MintLife
             Row(Modifier.fillMaxWidth().clip(shape).background(Brush.horizontalGradient(listOf(
-                if(train)Color(0xFF462665) else Color(0xFF153D48),Color(0xFF19122B))))
+                if(train)Mulberry else SlateBlue,Twilight)))
                 .border(1.dp,tint.copy(alpha=.48f),shape).clickable(role=Role.Button){open(if(train)"train" else "study")}
                 .heightIn(min=48.dp).padding(6.dp),verticalAlignment=Alignment.CenterVertically){
                 Pic(if(train)R.drawable.stat_str else R.drawable.eng_vocab,30)
@@ -225,7 +225,7 @@ private fun Recovery(g:Game){
                 val date=monday+i
                 val n=l.sets.count{it.date==date}
                 val shape=RoundedCornerShape(10.dp)
-                Column(Modifier.weight(1f).background(Color(0xFF271944),shape)
+                Column(Modifier.weight(1f).background(SlateBlue,shape)
                     .border(1.dp,if(today==date)Gold else Color.Transparent,shape).padding(vertical=6.dp),horizontalAlignment=Alignment.CenterHorizontally){
                     Text(label,color=LilacLife,fontSize=11.sp)
                     Text(when{date in l.restDays->"☾";n>0->"$n";else->"·"},color=if(n>0)NeonSoft else MintLife,fontWeight=FontWeight.Bold)
@@ -255,7 +255,7 @@ private fun RestCounter(g:Game){
         while(left>0){delay(250);left=QuestTimer.secondsLeft(until-System.currentTimeMillis())}
         if(running)haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
     }
-    Row(Modifier.fillMaxWidth().background(Color(0xFF153340),RoundedCornerShape(14.dp)).padding(horizontal=10.dp),
+    Row(Modifier.fillMaxWidth().background(SlateBlue,RoundedCornerShape(14.dp)).padding(horizontal=10.dp),
         verticalAlignment=Alignment.CenterVertically){
         Text(if(left>0)"Відпочинок  ${QuestTimer.display(left)}" else "Час вийшов",Modifier.weight(1f),color=MintLife,fontWeight=FontWeight.Bold)
         TextButton({g.changeLife(day,g.life.copy(until=0))}){Text(if(left>0)"Пропустити" else "Закрити",color=Color.White)}

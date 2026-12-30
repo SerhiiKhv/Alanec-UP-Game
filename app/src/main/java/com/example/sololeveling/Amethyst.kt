@@ -12,16 +12,51 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.unit.dp
 
-internal val Ivory = Color(0xFFF7EEDB)
-internal val AntiqueGold = Color(0xFFD6A957)
-internal val AmethystLight = Color(0xFFB966FF)
-internal val AmethystCore = Color(0xFF632795)
-internal val leafEdge = Brush.linearGradient(listOf(Gold, AntiqueGold, Color(0xFF8F562B), Gold))
-private val stoneEdge = Brush.linearGradient(listOf(Color(0xFFB38965),Color(0xFF624076),Color(0xFF987156)))
-private val panelSurface = Brush.verticalGradient(listOf(Color(0xF238194F),Color(0xF0241036),Color(0xF4170C27)))
-private val raisedSurface = Brush.verticalGradient(listOf(Color(0xFF8043AB),AmethystCore,Color(0xFF391258)))
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+
+internal val TitleFont = FontFamily(Font(R.font.alegreya, FontWeight.Normal))
+
+// Compose surfaces, text, metals and accents. Opacity belongs to the layer.
+val Bg1 = Color(0xFF100819)
+val Bg2 = Color(0xFF241036)
+val Plum = Color(0xFF39194F)
+val Mulberry = Color(0xFF522565)
+val Stone = Color(0xFF443653)
+val AmethystCore = Color(0xFF632795)
+val Raised = Color(0xFF6D338E)
+val AmethystLight = Color(0xFFB966FF)
+val Neon = Color(0xFFCA91F8)
+val NeonSoft = Color(0xFFE6D2F5)
+val Dim = Color(0xFFDECFEA)
+val Ivory = Color(0xFFF7EEDB)
+val Gold = Color(0xFFFFE0A0)
+val AntiqueGold = Color(0xFFD6A957)
+val Bronze = Color(0xFF987156)
+val Umber = Color(0xFF603923)
+val Rosewood = Color(0xFF461F32)
+val Wine = Color(0xFF922C46)
+val Danger = Color(0xFFFF6277)
+val Ember = Color(0xFFF14F39)
+val Peach = Color(0xFFFFAC8B)
+val Honey = Color(0xFFFFAC42)
+val Frost = Color(0xFFB7E7FF)
+val Azure = Color(0xFF68BFFF)
+val Sapphire = Color(0xFF355787)
+val Pine = Color(0xFF206457)
+val MintLeaf = Color(0xFF80E8B5)
+val Orchid = Color(0xFFF097D4)
+val SlateBlue = Color(0xFF28243D)
+val Twilight = Color(0xFF161022)
+val PanelBg = Bg2.copy(alpha=.90f)
+
+internal val leafEdge = Brush.linearGradient(listOf(Gold, AntiqueGold, Bronze, Gold))
+private val stoneEdge = Brush.linearGradient(listOf(Bronze,Raised,Bronze))
+private val panelSurface = Brush.verticalGradient(listOf(Plum.copy(alpha=.949f),Bg2.copy(alpha=.941f),Twilight.copy(alpha=.957f)))
+private val raisedSurface = Brush.verticalGradient(listOf(Raised,AmethystCore,Plum))
 private val jewelSurface = Brush.verticalGradient(listOf(
-    Color(0xFF934ED4),Color(0xFF481567),Color(0xFF200A34),Color(0xFF571B83)))
+    Raised,Mulberry,Bg2,AmethystCore))
 private val panelShape = RoundedCornerShape(12.dp)
 
 internal fun gameEdge(active:Boolean)=BorderStroke(1.dp,if(active)leafEdge else stoneEdge)
@@ -52,6 +87,6 @@ internal fun Modifier.giltCorners()=drawWithCache {
     }
 }
 
-internal val slotSurface=Brush.radialGradient(listOf(Color(0xFF48245A),Color(0xFF180B25)))
-internal val xpSurface=Brush.horizontalGradient(listOf(AmethystCore,AmethystLight,Color(0xFFEAC9FF)))
-internal val battleXpSurface=Brush.horizontalGradient(listOf(Color(0xFF96273C),Color(0xFFEF5144),Color(0xFFFFB78B)))
+internal val slotSurface=Brush.radialGradient(listOf(Mulberry,Twilight))
+internal val xpSurface=Brush.horizontalGradient(listOf(AmethystCore,AmethystLight,NeonSoft))
+internal val battleXpSurface=Brush.horizontalGradient(listOf(Wine,Ember,Peach))

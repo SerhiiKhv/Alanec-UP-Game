@@ -79,20 +79,20 @@ import kotlin.math.roundToInt
 private val universalFilters=(1..10).map { GearCatalog.FOCUS_BASE+it }
 private val familyCrests = listOf("w1","m1","x1","g1","h1","t1","q1","s1","l1","k1","b1","z1","y1")
 private val familyArtColors = listOf(
-    Color(0xFFAAADB9), // universal
-    Color(0xFFE3A369), // warrior
-    Color(0xFF70A8FF), // mage
-    Color(0xFF46DFC0), // assassin
-    Color(0xFF9BB5D8), // guard
-    Color(0xFFFFE9A2), // healer
-    Color(0xFFD7BF6C), // tactician
-    Color(0xFF58D8FF), // spellblade
-    Color(0xFFA778FF), // shadow
-    Color(0xFFFFC36B), // paladin
-    Color(0xFF9FE86A), // alchemist
-    Color(0xFFFF6656), // berserker
-    Color(0xFF6DE2D8), // time
-    Color(0xFFE65BEF)  // abyss
+    Neon, // universal
+    AntiqueGold, // warrior
+    Azure, // mage
+    MintLeaf, // assassin
+    Azure, // guard
+    Gold, // healer
+    AntiqueGold, // tactician
+    Azure, // spellblade
+    AmethystLight, // shadow
+    Peach, // paladin
+    MintLeaf, // alchemist
+    Danger, // berserker
+    MintLeaf, // time
+    AmethystLight  // abyss
 )
 
 // Shift the violet accents of class armor and weapons while keeping neutral
@@ -152,7 +152,7 @@ internal fun GearArt(item: Item, modifier: Modifier = Modifier, opacity: Float =
         if(tier>=3) {
             Canvas(Modifier.fillMaxSize()) {
                 val d=size.minDimension
-                val tint=if(tier==4) Color(0xFFFFD890) else rarity
+                val tint=if(tier==4) Gold else rarity
                 drawCircle(tint.copy(alpha=.62f),d*.395f,style=Stroke(d*.011f))
                 drawCircle(rarity.copy(alpha=.56f),d*.35f,style=Stroke(d*.006f))
                 val rays=if(tier==4) 16 else 8
@@ -175,14 +175,14 @@ internal fun GearArt(item: Item, modifier: Modifier = Modifier, opacity: Float =
             val d=size.minDimension
             for((x,y) in listOf(.15f to .18f,.84f to .70f,.76f to .12f)) {
                 val star=Offset(x*d,y*d)
-                drawCircle(Brush.radialGradient(listOf(Color(0xFFFFCC69),Color.Transparent),star,d*.10f),d*.10f,star)
+                drawCircle(Brush.radialGradient(listOf(Peach,Color.Transparent),star,d*.10f),d*.10f,star)
                 drawLine(Color.White,star-Offset(0f,.066f*d),star+Offset(0f,.066f*d),.019f*d)
                 drawLine(Color.White,star-Offset(.049f*d,0f),star+Offset(.049f*d,0f),.014f*d)
             }
         }
         if (item.family >= 2) {
             Pic(skillIconResource(familyCrests[item.family-2]),15,
-                Modifier.align(Alignment.BottomStart).background(Color(0xDD190F27),RoundedCornerShape(4.dp))
+                Modifier.align(Alignment.BottomStart).background(Twilight.copy(alpha=.867f),RoundedCornerShape(4.dp))
                     .border(.5.dp,accent.copy(alpha=.7f),RoundedCornerShape(4.dp)))
         }
     }
@@ -191,7 +191,7 @@ internal fun GearArt(item: Item, modifier: Modifier = Modifier, opacity: Float =
 @Composable
 internal fun SetDescription(g: Game, item: Item) {
     val family=item.family
-    val muted=Color(0xFFCCC1DB)
+    val muted=Dim
     Text(item.familyLabel,color=NeonSoft,fontSize=13.sp,fontWeight=FontWeight.SemiBold)
     val look=SetLook.of(item) ?: return
     val count=g.gear.items.lookCounts()[look] ?: 0
@@ -243,7 +243,7 @@ internal fun SetDescription(g: Game, item: Item) {
 }
 
 val tierColors = listOf(
-    Color(0xFF9A9A9A), Color(0xFF5C8DFF), Color(0xFFB44DFF), Color(0xFFFFB020), Color(0xFFFF7BE5)
+    Dim, Azure, AmethystLight, Honey, Orchid
 )
 
 @Composable
@@ -276,8 +276,8 @@ fun SmallBtn(text: String, modifier: Modifier = Modifier, enabled: Boolean = tru
         colors = ButtonDefaults.buttonColors(
             containerColor = Color.Transparent,
             contentColor = Ivory,
-            disabledContainerColor = Color(0xFF30283F),
-            disabledContentColor = Color(0xFFBDB3CA)
+            disabledContainerColor = SlateBlue,
+            disabledContentColor = Orchid
         )
     ) {
         Text(text, fontSize = 11.sp, maxLines = 1)
@@ -389,15 +389,15 @@ private fun EquipmentSlot(g: Game,slot:Int,drag:EquipDrag,onSelect:(Int)->Unit) 
     val match=holding?.slot==slot
     val hover=match && drag.slots[slot]?.contains(drag.point)==true
     val frame=when {
-        match -> if(hover)Color(0xFFEFFFBB) else Color(0xFF7EF3A7)
-        holding!=null -> Color(0xFF372A49)
+        match -> if(hover)Ivory else MintLeaf
+        holding!=null -> SlateBlue
         equipped!=null -> tierColors[equipped.tier]
-        else -> Color(0xFF68517D)
+        else -> Raised
     }
     val shape=RoundedCornerShape(10.dp)
     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
         Box(Modifier.size(49.dp).onGloballyPositioned { drag.slots[slot]=it.boundsInRoot() }
-            .clip(shape).then(if(match)Modifier.background(Color(0xFF214833)) else Modifier.background(slotSurface))
+            .clip(shape).then(if(match)Modifier.background(SlateBlue) else Modifier.background(slotSurface))
             .border(if(match)3.dp else 1.5.dp,frame,shape)
             .semantics { contentDescription=GearInfo.slotNames[slot]+": "+(equipped?.name ?: "Порожній слот") }
             .clickable(enabled=equipped!=null && holding==null) { equipped?.let { onSelect(it.id) } },
@@ -405,9 +405,9 @@ private fun EquipmentSlot(g: Game,slot:Int,drag:EquipDrag,onSelect:(Int)->Unit) 
             if(equipped==null) Pic(itemImgs[0][slot],54,Modifier.alpha(if(match).55f else .25f))
             else GearArt(equipped,Modifier.size(57.dp),if(equipped.broken).4f else 1f)
             if(equipped?.broken==true) Pic(R.drawable.ic_broken,24,Modifier.align(Alignment.BottomEnd))
-            if(equipped!=null && equipped.upg>0) Text("+${equipped.upg}",Modifier.align(Alignment.TopEnd).background(Color(0xE91A1027),RoundedCornerShape(5.dp)).padding(horizontal=4.dp),color=Gold,fontSize=10.sp)
+            if(equipped!=null && equipped.upg>0) Text("+${equipped.upg}",Modifier.align(Alignment.TopEnd).background(Twilight.copy(alpha=.914f),RoundedCornerShape(5.dp)).padding(horizontal=4.dp),color=Gold,fontSize=10.sp)
         }
-        Text(GearInfo.slotNames[slot],fontSize=10.sp,color=if(match)Color(0xFFB2FFD0) else Color(0xFFD3C6E3),maxLines=1)
+        Text(GearInfo.slotNames[slot],fontSize=10.sp,color=if(match)Frost else Dim,maxLines=1)
     }
 }
 
@@ -416,11 +416,11 @@ private fun GearFilter(label:String,values:List<String>,selected:Int,modifier:Mo
     var expanded by remember { mutableStateOf(false) }
     Box(modifier) {
         Box(Modifier.fillMaxWidth().heightIn(min=42.dp).clip(RoundedCornerShape(8.dp))
-            .background(Color(0xFF312044)).border(1.dp,Color(0xFF80629B),RoundedCornerShape(8.dp))
+            .background(SlateBlue).border(1.dp,Raised,RoundedCornerShape(8.dp))
             .clickable { expanded=true }.padding(horizontal=9.dp,vertical=6.dp),
             contentAlignment=Alignment.CenterStart) {
             Column {
-                Text(label,color=Color(0xFFCCB5E6),fontSize=10.sp)
+                Text(label,color=Dim,fontSize=10.sp)
                 Text(values[selected]+" ▾",color=Color.White,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
             }
         }
@@ -459,7 +459,7 @@ private fun InventoryIcon(g:Game,item:Item,drag:EquipDrag,onSelect:(Int)->Unit) 
         )
     } else Modifier
     Box(Modifier.fillMaxWidth().aspectRatio(1f).onGloballyPositioned { coordinates=it }
-        .clip(shape).background(Color(0xFF1B112A))
+        .clip(shape).background(Twilight)
         .border(1.5.dp,tierColors[item.tier],shape)
         .then(touch)
         .semantics { contentDescription=item.name+(if(eligible)". Утримайте для перетягування." else ". Потрібен рівень ${GearInfo.minLevel[item.tier]}.") }
@@ -467,11 +467,11 @@ private fun InventoryIcon(g:Game,item:Item,drag:EquipDrag,onSelect:(Int)->Unit) 
         contentAlignment=Alignment.Center) {
         GearArt(item,Modifier.fillMaxSize(.95f),if(carrying).18f else if(!eligible || item.broken).42f else 1f)
         if(item.upg>0) Text("+${item.upg}",Modifier.align(Alignment.TopEnd).padding(4.dp),color=Gold,fontSize=10.sp,fontWeight=FontWeight.Bold)
-        Text("${item.quality}%",Modifier.align(Alignment.BottomEnd).background(Color(0xE9181024),RoundedCornerShape(4.dp)).padding(horizontal=4.dp),
+        Text("${item.quality}%",Modifier.align(Alignment.BottomEnd).background(Twilight.copy(alpha=.914f),RoundedCornerShape(4.dp)).padding(horizontal=4.dp),
             color=Color.White,fontSize=10.sp)
-        if(!eligible) Text("Lv.${GearInfo.minLevel[item.tier]}",Modifier.align(Alignment.BottomStart).background(Color(0xFF211730),RoundedCornerShape(4.dp)).padding(3.dp),color=Gold,fontSize=9.sp)
-        if(item.id in g.armory.fresh)Text("Нова",Modifier.align(Alignment.TopStart).background(Color(0xff583086),RoundedCornerShape(4.dp)).padding(horizontal=3.dp),color=Color.White,fontSize=9.sp)
-        if(g.armory.protected(item.id))Text("🔒",Modifier.align(Alignment.CenterStart).background(Color(0xbb170d26)),fontSize=11.sp)
+        if(!eligible) Text("Lv.${GearInfo.minLevel[item.tier]}",Modifier.align(Alignment.BottomStart).background(Bg2,RoundedCornerShape(4.dp)).padding(3.dp),color=Gold,fontSize=9.sp)
+        if(item.id in g.armory.fresh)Text("Нова",Modifier.align(Alignment.TopStart).background(AmethystCore,RoundedCornerShape(4.dp)).padding(horizontal=3.dp),color=Color.White,fontSize=9.sp)
+        if(g.armory.protected(item.id))Text("🔒",Modifier.align(Alignment.CenterStart).background(Twilight.copy(alpha=.733f)),fontSize=11.sp)
         if(item.broken) Pic(R.drawable.ic_broken,20,Modifier.align(Alignment.CenterEnd))
     }
 }
@@ -596,7 +596,7 @@ private fun EquipmentWorkspace(g:Game,modifier:Modifier=Modifier,onSelect:(Int)-
             val size=with(density){62.dp.toPx()}
             val p=drag.point-drag.origin
             Box(Modifier.offset { IntOffset((p.x-size/2).roundToInt(),(p.y-size*.75f).roundToInt()) }
-                .size(62.dp).zIndex(10f).clip(RoundedCornerShape(9.dp)).background(Color(0xEB2C1A3D)).border(2.dp,Color(0xFFB2FFD0),RoundedCornerShape(9.dp)),
+                .size(62.dp).zIndex(10f).clip(RoundedCornerShape(9.dp)).background(SlateBlue.copy(alpha=.922f)).border(2.dp,Frost,RoundedCornerShape(9.dp)),
                 contentAlignment=Alignment.Center) { GearArt(held,Modifier.size(56.dp)) }
         }
     }
@@ -750,7 +750,7 @@ internal fun MaterialList(pouch:Pouch, onlyDrops:Boolean=false) {
                     Text(mat.title,color=Color.White,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
                     if (!onlyDrops) {
                         Text(mat.source,color=NeonSoft,fontSize=12.sp)
-                        Text(mat.use,color=Color(0xFFCBC0D9),fontSize=12.sp)
+                        Text(mat.use,color=Dim,fontSize=12.sp)
                     }
                 }
                 Text(if (onlyDrops) "+$amount" else amount.toString(),color=Gold,fontWeight=FontWeight.Bold)
@@ -770,7 +770,7 @@ private fun Workshop(g:Game) {
     var section by rememberSaveable { mutableIntStateOf(0) }
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){
         listOf("Кузня","Алхімія","Руни").forEachIndexed { index,title ->
-            FightButton(title,modifier=Modifier.weight(1f),tone=if(section==index)Color(0xff753cab) else Color(0xff34264e)){section=index}
+            FightButton(title,modifier=Modifier.weight(1f),tone=if(section==index)Raised else Plum){section=index}
         }
     }
     if(section!=0){ FormulaList(g,section==2);return }
@@ -808,7 +808,7 @@ private fun Workshop(g:Game) {
             Column(Modifier.weight(1f).padding(start=8.dp)) {
                 Text(recipe.item.name,color=Color.White,fontWeight=FontWeight.Bold)
                 Text(recipe.item.statText(),color=NeonSoft,fontSize=13.sp)
-                Text("${recipe.item.familyLabel} · якість ${recipe.item.quality}%",color=Color(0xFFCBC0D9),fontSize=12.sp)
+                Text("${recipe.item.familyLabel} · якість ${recipe.item.quality}%",color=Dim,fontSize=12.sp)
             }
         }
         RecipeButton(g,recipe)
@@ -834,12 +834,12 @@ private fun RecipeButton(g:Game,recipe:ForgeRecipe) {
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
         Pic(recipe.material.icon,26)
         Text("${recipe.material.title}  $count/${recipe.quantity}",Modifier.weight(1f).padding(start=5.dp),
-            color=if(count>=recipe.quantity) NeonSoft else Color(0xFFFFB19F),fontSize=12.sp)
+            color=if(count>=recipe.quantity) NeonSoft else Peach,fontSize=12.sp)
     }
-    if(recipe.shards>0)Text("Уламки · ${g.gear.shards}/${recipe.shards}",color=if(g.gear.shards>=recipe.shards) NeonSoft else Color(0xffffaa99),fontSize=13.sp)
+    if(recipe.shards>0)Text("Уламки · ${g.gear.shards}/${recipe.shards}",color=if(g.gear.shards>=recipe.shards) NeonSoft else Peach,fontSize=13.sp)
     val action=if(recipe.upgrade) "Покращити без уламків" else "Створити"
     val label=if (g.level<need) "Доступно з рівня $need" else "$action · ${recipe.gold} зол."
-    FightButton(label,enabled,Modifier.fillMaxWidth(),tone=Color(0xFF355B7F)) { confirming=true }
+    FightButton(label,enabled,Modifier.fillMaxWidth(),tone=Sapphire) { confirming=true }
     if(confirming) {
         GameAlertDialog(onDismissRequest={confirming=false},containerColor=Bg2,
             title={ Text(action,color=Gold,fontWeight=FontWeight.Bold) },

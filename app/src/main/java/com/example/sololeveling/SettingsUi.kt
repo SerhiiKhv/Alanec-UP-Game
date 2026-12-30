@@ -90,7 +90,7 @@ fun SettingsDialog(g: Game, onClose: () -> Unit) {
 
     fun remind(change: () -> Unit) {
         change()
-        g.save()
+        g.save(sync=true)
         Reminders.schedule(ctx)
     }
 
@@ -168,19 +168,19 @@ fun SettingsDialog(g: Game, onClose: () -> Unit) {
                                     status = "Ім'я збережено"
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6931A9),contentColor=Color.White)
+                                colors = ButtonDefaults.buttonColors(containerColor = AmethystCore,contentColor=Color.White)
                             ) { Text("Зберегти ім'я") }
                         }
                         1->{
                             Button(
                                 onClick = { showCustom = true },
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6931A9), contentColor = Color.White)
+                                colors = ButtonDefaults.buttonColors(containerColor = AmethystCore, contentColor = Color.White)
                             ) { Text("Мої квести") }
                             Button(
                                 onClick = { showExercises = true },
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6931A9),contentColor=Color.White)
+                                colors = ButtonDefaults.buttonColors(containerColor = AmethystCore,contentColor=Color.White)
                             ) { Text("Обрати вправи  ·  ${allEx.keys.count { it !in g.disabled }}/${allEx.size}", color = Color.White) }
                         }
                         2->{
@@ -208,7 +208,7 @@ fun SettingsDialog(g: Game, onClose: () -> Unit) {
                             SwitchRow("Новий бос у понеділок (у ранковий час)", g.remBossOn) { v -> remind { g.remBossOn = v } }
                             SwitchRow("Тижневий звіт у неділю (у вечірній час)", g.remWOn) { v -> remind { g.remWOn = v } }
                             Text(
-                                "Якщо сповіщення не приходять, дозвольте їх у налаштуваннях телефона для цього застосунку.",
+                                "Якщо нагадування не приходять, перевір дозвіл на сповіщення. На MIUI також перевір «Автозапуск» і обмеження батареї для гри.",
                                 color = Dim,
                                 fontSize = 11.sp
                             )
@@ -229,12 +229,12 @@ fun SettingsDialog(g: Game, onClose: () -> Unit) {
                             Button(
                                 onClick = { exportLauncher.launch("alanec_life_up_progress.txt") },
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6931A9),contentColor=Color.White)
+                                colors = ButtonDefaults.buttonColors(containerColor = AmethystCore,contentColor=Color.White)
                             ) { Text("Зберегти прогрес у файл") }
                             Button(
                                 onClick = { importLauncher.launch(arrayOf("*/*")) },
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6931A9),contentColor=Color.White)
+                                colors = ButtonDefaults.buttonColors(containerColor = AmethystCore,contentColor=Color.White)
                             ) { Text("Завантажити прогрес із файлу") }
                             Text(
                                 "Файл можна зберегти на телефоні чи на Google Диску й завантажити після перевстановлення застосунку. Фото журналу тіла у файл не входять.",

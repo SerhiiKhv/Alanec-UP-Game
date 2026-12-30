@@ -7,7 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.*
 import kotlin.math.*
 
@@ -45,10 +44,10 @@ internal fun streetActivity(air:Climate):StreetActivity {
         .86f+.17f*air.lighting.light+.16f*wet,1f-.88f*air.lighting.light)
 }
 
-private val shine=Color(0xffffcf74)
-private val edge=Color(0xff27192c)
-private val water=Color(0xffb4edff)
-private val pennant=Brush.verticalGradient(listOf(Color(0xffffcb66),Color(0xff73328f),Color(0xff451369)),0f,15f)
+private val shine=Gold
+private val edge=Bg2
+private val water=Frost
+private val pennant=Brush.verticalGradient(listOf(Peach,Raised,Plum),0f,15f)
 private fun halo(c:Color)=Brush.radialGradient(listOf(c,c.copy(alpha=.28f),Color.Transparent),Offset.Zero,1f)
 private val lamp=halo(shine)
 private val spray=halo(water)
@@ -123,7 +122,7 @@ private fun DrawScope.passer(art:ImageBitmap,tint:ColorFilter,x:Float,y:Float,st
     val guard=kind==3
     val unit=height/f.feet
     translate(x,y){
-        drawOval(Color(0x580f0716),Offset(-height*.34f,-1.8f),Size(height*.64f,3.6f))
+        drawOval(Bg1.copy(alpha=.345f),Offset(-height*.34f,-1.8f),Size(height*.64f,3.6f))
         scale(unit*face,unit,Offset.Zero){
             translate(-(f.left+f.right)*.5f,-f.feet.toFloat()){
                 fun piece(left:Int,right:Int,top:Int,bottom:Int){
@@ -173,7 +172,7 @@ private fun DrawScope.pigeon(art:ImageBitmap,tint:ColorFilter,t:Float,i:Int,flig
     val src=birds[pose]
     val size=if(flight>0f)20f else 11.5f
     val unit=size/src.width
-    drawOval(Color(0x550d1022),Offset(x-5f,y-1f),Size(10f,2.2f))
+    drawOval(Twilight.copy(alpha=.333f),Offset(x-5f,y-1f),Size(10f,2.2f))
     val foot=when(pose){2->.73f;3->.4f;else->.96f}
     translate(x,y-abs(sin(6f*a))*.6f-flight*76f){
         scale(unit*dir,unit,Offset.Zero){
@@ -193,9 +192,9 @@ private val tallFlags=listOf(245f to 487f,485f to 553f,847f to 282f,624f to 70f)
 @Composable
 internal fun CapitalLife(plan:CapitalPlan,cam:CityCamera,air:Climate,time:LongState,scatter:Long) {
     val activity=remember(air){streetActivity(air)}
-    val art=ImageBitmap.imageResource(R.drawable.square_life)
+    val art=sceneImage(R.drawable.square_life) ?: return
     val tint=remember(air.lighting.light){
-        ColorFilter.tint(lerp(Color(0xffa09aca),Color.White,air.lighting.light),BlendMode.Modulate)
+        ColorFilter.tint(lerp(Neon,Color.White,air.lighting.light),BlendMode.Modulate)
     }
     val cloth=remember { Path() }
     val wide=plan.wide

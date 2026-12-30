@@ -88,7 +88,7 @@ private fun StudyGoal(g:Game,q:Quest,open:((String)->Unit)?){
     val total=g.life.count(q.id,g.epoch)
     val goal=g.goal(allEx.getValue(q.id))
     val ready=total>=goal
-    Row(Modifier.fillMaxWidth().background(Color(0xFF26203F),RoundedCornerShape(13.dp)).padding(10.dp),
+    Row(Modifier.fillMaxWidth().background(SlateBlue,RoundedCornerShape(13.dp)).padding(10.dp),
         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
         Column(Modifier.weight(1f)){
             Text(when(q.id){"L0"->"Нові слова";"L4"->"Повторення";else->"Переклад"},color=Color.White,fontWeight=FontWeight.SemiBold)
@@ -102,7 +102,7 @@ private fun StudyGoal(g:Game,q:Quest,open:((String)->Unit)?){
 @Composable
 private fun StudyRow(icon:Int,title:String,desc:String,action:()->Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(
-        Brush.horizontalGradient(listOf(Color(0xFF362151),Color(0xFF17112C))))
+        Brush.horizontalGradient(listOf(Plum,Twilight)))
         .clickable(role=Role.Button,onClick=action).padding(11.dp),verticalAlignment=Alignment.CenterVertically){
         Pic(icon,43)
         Column(Modifier.weight(1f).padding(horizontal=8.dp)){
@@ -241,10 +241,10 @@ private fun FlashDrill(g:Game,mode:String,deck:List<NoteCard>,due:List<NoteCard>
                 if(quiz){
                     choices.forEach {option->
                         val color=when{
-                            answer==null->Color(0xFF372051)
-                            option==word.ua->Color(0xFF125345)
-                            option==answer->Color(0xFF7B283B)
-                            else->Color(0xFF242034)
+                            answer==null->Plum
+                            option==word.ua->Pine
+                            option==answer->Wine
+                            else->SlateBlue
                         }
                         Box(Modifier.fillMaxWidth().padding(vertical=4.dp).heightIn(min=48.dp)
                             .clip(RoundedCornerShape(11.dp)).background(color)

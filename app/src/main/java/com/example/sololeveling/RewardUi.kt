@@ -47,7 +47,7 @@ internal fun AwardSeal(icon:Int,size:Dp,tone:Color=Gold,item:Item?=null,effects:
                         center-Offset(0f,radius*(.55f+.44f*p)))
                 }
             }
-            drawCircle(Color(0xFF241039),r)
+            drawCircle(Bg2,r)
             drawCircle(leafEdge,r,style=Stroke(1.5.dp.toPx()))
             drawCircle(tone.copy(.52f),r*.90f,style=Stroke(.8.dp.toPx()))
         }

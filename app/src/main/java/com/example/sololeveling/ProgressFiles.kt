@@ -1,7 +1,6 @@
 package com.example.sololeveling
 
 import android.content.Context
-import android.content.SharedPreferences
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -10,10 +9,10 @@ internal class ProgressFiles(private val ctx:Context) {
     private val vault=ProgressArchive(File(ctx.noBackupFilesDir,"history"))
     private val meta=ctx.getSharedPreferences("meta",Context.MODE_PRIVATE)
     companion object {
-        private val io=Executors.newSingleThreadExecutor()
+        private val io=SaveQueue(Executors.newSingleThreadExecutor { Thread(it,"Alanec-save") })
     }
-    private fun <T> serial(action:()->T)=io.submit<T>{ action() }.get()
-    private fun write(fields:Fields,sync:Boolean,clear:Boolean=false):Boolean {
+    private fun <T> serial(action:()->T)=io.serial(action)
+    private fun write(fields:Fields,clear:Boolean=false):Boolean {
         val edit=sp.edit()
         if(clear)edit.clear()
         for((k,v) in fields)when(v){
@@ -22,26 +21,33 @@ internal class ProgressFiles(private val ctx:Context) {
             is Boolean->edit.putBoolean(k,v)
         }
         edit.putString(ProgressCodec.seal,ProgressCodec.checksum(ProgressCodec.body(fields)))
-        if(sync)return edit.commit()
-        edit.apply()
-        return true
+        return edit.commit()
     }
     @Volatile var warning:String?=null
         private set
     private var last:Fields?=null
-    fun persist(fields:Fields,sync:Boolean) {
-        if(last==fields && !sync)return
-        if(!write(fields,sync)) {
-            warning="Не вдалося записати прогрес. Перевір вільне місце."
-            last=null
-            return
-        }
-        if(last!=fields) {
-            last=fields
-            io.execute {
-                runCatching { vault.auto(fields) }.onFailure { warning="Не вдалося створити локальну копію. Перевір вільне місце." }
+    fun drain() = io.drain()
+
+    // Only the worker reads or changes last. A failed write must not suppress the next retry.
+    fun persist(sync:Boolean,snapshot:()->Fields) {
+        val action = {
+            runCatching {
+                val fields=snapshot()
+                if(last!=fields) {
+                    check(write(fields))
+                    last=fields
+                    runCatching { vault.auto(fields) }.onFailure {
+                        warning="Не вдалося створити локальну копію. Перевір вільне місце."
+                    }
+                }
+                Unit
+            }.onFailure {
+                last=null
+                warning="Не вдалося записати прогрес. Перевір вільне місце."
             }
+            Unit
         }
+        if(sync)serial(action) else io.enqueue(action)
     }
     // Called before any typed preference access or daily rollover. The old APK cannot run
     // at install time, so checkpoint its untouched data on the first launch after updating.
@@ -52,7 +58,7 @@ internal class ProgressFiles(private val ctx:Context) {
         if(prior==null) {
             val point=vault.newest()
             if(point!=null) {
-                if(!write(point.fields,true,true))return@serial false
+                if(!write(point.fields,clear=true))return@serial false
                 warning="Пошкоджене збереження відновлено з копії від ${dateLabel(point.time)}."
             } else if(raw.isNotEmpty() || vault.hasFiles() || meta.contains("progressInstall"))return@serial false
         } else if(meta.getLong("progressInstall",-1L)!=update) {
@@ -66,8 +72,7 @@ internal class ProgressFiles(private val ctx:Context) {
     }
     fun history()=serial { vault.list() }
     fun checkpoint(reason:String)=runCatching {
-        val now=requireNotNull(ProgressCodec.checked(sp.all))
-        serial { vault.checkpoint(now,reason) }
+        serial { vault.checkpoint(requireNotNull(ProgressCodec.checked(sp.all)),reason) }
     }.isSuccess
     fun restore(text:String,emergency:Boolean=false):Boolean {
         val next=ProgressCodec.parse(text) ?: return false
@@ -75,10 +80,11 @@ internal class ProgressFiles(private val ctx:Context) {
             serial {
                 val before=ProgressCodec.checked(sp.all)
                 if(!emergency) vault.checkpoint(requireNotNull(before),"restore")
-                if(!write(next,true,true)){
-                    if(before!=null) write(before,true,true)
+                if(!write(next,clear=true)){
+                    if(before!=null) write(before,clear=true)
                     return@serial false
                 }
+                last=next
                 runCatching { vault.auto(next) }
                 true
             }

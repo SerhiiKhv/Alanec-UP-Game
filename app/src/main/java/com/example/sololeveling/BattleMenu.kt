@@ -18,48 +18,47 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import kotlinx.coroutines.launch
 
-private val amber=Color(0xFFFFD997)
-private val parchment=Color(0xFFFFF1D7)
-private val outline=Color(0xFF745576)
-private val rim=Brush.verticalGradient(listOf(amber,Color(0xFFA67547),Color(0xFFE6B578)))
+private val amber=Gold
+private val parchment=Ivory
+private val outline=Raised
+private val rim=Brush.verticalGradient(listOf(amber,Bronze,Peach))
 private val shell=RoundedCornerShape(14.dp)
 private val tile=RoundedCornerShape(8.dp)
 
 @Composable
 private fun MenuLabel(value:String,size:Int,tone:Color=parchment,modifier:Modifier=Modifier) {
-    Text(value,modifier,color=tone,fontFamily=FontFamily.Serif,fontWeight=FontWeight.Bold,
+    Text(value,modifier,color=tone,fontFamily=TitleFont,fontWeight=FontWeight.Bold,
         fontSize=size.sp,lineHeight=(size+2).sp,maxLines=1,overflow=TextOverflow.Ellipsis)
 }
 
 @Composable
 private fun ChoiceCard(c:BattleChoice,chosen:Boolean,slim:Boolean,modifier:Modifier,onSelect:()->Unit) {
-    val fill=if(chosen)listOf(Color(0xFF552E70),Color(0xFF261831))
-             else listOf(Color(0xFF2F233C),Color(0xFF161020))
+    val fill=if(chosen)listOf(Mulberry,Bg2)
+             else listOf(SlateBlue,Twilight)
     val frame=modifier.clip(tile).background(Brush.verticalGradient(fill))
         .border(if(chosen)1.5.dp else 1.dp,if(chosen)amber else outline,tile)
         .semantics { selected=chosen }.clickable(role=Role.Button,onClick=onSelect)
         .padding(4.dp)
-    val cost=if(c.blocked==null)Color(0xFFB9DEFF) else Color(0xFFFFBABA)
+    val cost=if(c.blocked==null)Frost else Peach
     val art=Modifier.alpha(if(c.blocked==null)1f else .5f)
     if(slim){
         Row(frame,verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
             Image(painterResource(c.icon),null,art.size(36.dp))
             Column(Modifier.weight(1f)) {
                 MenuLabel(c.name,12)
-                Text(c.cost,color=cost,fontSize=11.sp,lineHeight=14.sp,maxLines=1)
+                Text(c.cost,color=cost,fontSize=12.sp,lineHeight=14.sp,maxLines=1)
             }
         }
     }else{
         Column(frame,horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
             Image(painterResource(c.icon),null,art.weight(1f).fillMaxWidth(.82f),contentScale=ContentScale.Fit)
             MenuLabel(c.name,13)
-            Text(c.cost,color=cost,fontSize=11.sp,lineHeight=14.sp,maxLines=1)
+            Text(c.cost,color=cost,fontSize=12.sp,lineHeight=14.sp,maxLines=1)
         }
     }
 }
@@ -68,7 +67,7 @@ private fun ChoiceCard(c:BattleChoice,chosen:Boolean,slim:Boolean,modifier:Modif
 private fun MenuControl(label:String,description:String,action:()->Unit) {
     Box(Modifier.height(42.dp).widthIn(min=42.dp)
         .clickable(role=Role.Button,onClickLabel=description,onClick=action)
-        .padding(4.dp).background(Color(0xFF21162D),tile).border(1.dp,rim,tile)
+        .padding(4.dp).background(Bg2,tile).border(1.dp,rim,tile)
         .padding(horizontal=7.dp),contentAlignment=Alignment.Center) {
         MenuLabel(label,if(label=="×")20 else 12,amber)
     }
@@ -113,15 +112,15 @@ internal fun BattleMenu(f:Fight,items:Boolean,target:String,enabled:Boolean,
                 onClickLabel="Закрити",onClick=close))
         Column(Modifier.align(alignment).padding(end=if(side)14.dp else 0.dp,bottom=if(quick)8.dp else 0.dp)
             .size(width,height).clip(shell).background(Brush.verticalGradient(listOf(
-                Color(0xFA2E1B3D),Color(0xFC100C19))))
+                SlateBlue.copy(alpha=.980f),Bg1.copy(alpha=.988f))))
             .border(1.dp,rim,shell)
             .clickable(interactionSource=remember{MutableInteractionSource()},indication=null,onClick={})
-            .padding(4.dp).border(.6.dp,Color(0x665D496A),RoundedCornerShape(11.dp))
+            .padding(4.dp).border(.6.dp,Raised.copy(alpha=.400f),RoundedCornerShape(11.dp))
             .padding(horizontal=9.dp,vertical=2.dp)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                 MenuLabel(if(items)"Предмети" else "Навички",if(width<330.dp)15 else 18,amber,Modifier.weight(1f))
-                Text(resource,color=Color(0xFFCCE3FF),fontSize=if(width<330.dp)10.sp else 12.sp,maxLines=1)
+                Text(resource,color=Frost,fontSize=12.sp,maxLines=1)
                 if(!narrow)MenuControl("Вигляд $layout","Змінити вигляд меню") {
                     layout=layout%3+1
                     prefs.edit().putInt("menu",layout).apply()
@@ -165,7 +164,7 @@ internal fun BattleMenu(f:Fight,items:Boolean,target:String,enabled:Boolean,
                         if(scroll.canScrollForward || scroll.canScrollBackward) {
                             val next=scroll.canScrollForward
                             Box(Modifier.align(Alignment.CenterEnd).width(29.dp).fillMaxHeight().background(
-                                Brush.horizontalGradient(listOf(Color.Transparent,Color(0xFB110C1D))))
+                                Brush.horizontalGradient(listOf(Color.Transparent,Bg1.copy(alpha=.984f))))
                                 .clickable(onClickLabel=if(next)"Далі" else "На початок") {
                                     flow.launch {
                                         val step=with(density){(cardWidth+gap).roundToPx()}
@@ -178,12 +177,12 @@ internal fun BattleMenu(f:Fight,items:Boolean,target:String,enabled:Boolean,
             }
             val confirm: @Composable (Modifier)->Unit = { m ->
                 Box(m.height(40.dp).clip(tile).background(Brush.verticalGradient(
-                    if(ready)listOf(Color(0xFF854DB2),Color(0xFF49265E))
-                    else listOf(Color(0xFF3B3049),Color(0xFF291F32))))
+                    if(ready)listOf(Raised,Mulberry)
+                    else listOf(Stone,SlateBlue)))
                     .border(1.dp,if(ready)amber else outline,tile)
                     .clickable(enabled=ready,role=Role.Button) { applyChoice(current.key) }
                     .padding(horizontal=6.dp),contentAlignment=Alignment.Center) {
-                    MenuLabel(if(items)"Випити" else "Застосувати",13,if(ready)parchment else Color(0xFFB6A4C1))
+                    MenuLabel(if(items)"Випити" else "Застосувати",13,if(ready)parchment else Neon)
                 }
             }
             val stacked=grid && !small
@@ -192,7 +191,7 @@ internal fun BattleMenu(f:Fight,items:Boolean,target:String,enabled:Boolean,
                 key(current.key) {
                     val details=rememberScrollState()
                     Column(Modifier.weight(1f).verticalScroll(details)) {
-                        if(current.blocked!=null) MenuLabel(current.blocked,12,Color(0xFFFFB6A6))
+                        if(current.blocked!=null) MenuLabel(current.blocked,12,Peach)
                         Text(current.name+"  ·  "+current.details.replace("\n","  ·  "),
                             color=parchment,fontSize=12.sp,lineHeight=15.sp)
                     }
