@@ -137,9 +137,13 @@ internal fun ShopTab(g:Game,vendor:Int,back:()->Unit,paused:Boolean,workshop:()-
             0f to shopInk.copy(.36f),.23f to Color.Transparent,.82f to Color.Transparent,1f to shopInk.copy(.65f))))
         // Keep the seller's face clear and both side panels above the five independent lots.
         val panel=Modifier.width(w*.30f).heightIn(max=layout.top.dp)
-        Column(panel.verticalScroll(rememberScrollState()).padding(6.dp),
+        Column(Modifier.width((w*.35f).coerceIn(179.dp,278.dp)).heightIn(max=layout.top.dp)
+            .verticalScroll(rememberScrollState()).padding(6.dp),
             verticalArrangement=Arrangement.spacedBy(3.dp)){
-            Marker("‹  "+(m?.person ?: "Караван"),action=back)
+            Row(verticalAlignment=Alignment.CenterVertically){
+                Box(Modifier.weight(1f,fill=false)){Marker("‹  "+(m?.person ?: "Караван"),action=back)}
+                InspectButton(curios.first()){inspected=0}
+            }
             if(m!=null)MerchantSpeech(m,sold==stock.size)
         }
         Column(panel.align(Alignment.TopEnd).verticalScroll(rememberScrollState()).padding(6.dp),
@@ -156,10 +160,6 @@ internal fun ShopTab(g:Game,vendor:Int,back:()->Unit,paused:Boolean,workshop:()-
                     color=parchment,fontSize=11.sp,lineHeight=14.sp,textAlign=TextAlign.Center)
             }
         }
-        val detail=curios.first()
-        val cx=layout.x(detail.x*1254f).dp.coerceIn(minOf(w*.30f+22.dp,w/2),maxOf(w*.70f-22.dp,w/2))
-        val cy=layout.y(detail.y*623f).dp.coerceIn(23.dp,(layout.top.dp-23.dp).coerceAtLeast(23.dp))
-        InspectPoint(detail,cx,cy){inspected=0}
         key(vendor,g.day) {
             Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(shelf)
                 .padding(horizontal=if(w<550.dp)5.dp else 12.dp),

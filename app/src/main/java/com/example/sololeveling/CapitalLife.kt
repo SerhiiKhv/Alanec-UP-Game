@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.*
 import kotlin.math.*
 
 internal data class StreetActivity(val walkers:Int,val birds:Int,val pace:Float,val lamps:Float)
@@ -26,9 +28,7 @@ internal fun streetActivity(air:Climate):StreetActivity {
 
 private val shine=Color(0xffffcf74)
 private val edge=Color(0xff27192c)
-private val steel=Color(0xffadbdd9)
 private val water=Color(0xffb4edff)
-private val wool=listOf(0xff763261,0xff257573,0xffa74337,0xff3e507f,0xff905b31).map { Color(it) }
 private val pennant=Brush.verticalGradient(listOf(Color(0xffffcb66),Color(0xff73328f),Color(0xff451369)),0f,15f)
 private fun halo(c:Color)=Brush.radialGradient(listOf(c,c.copy(alpha=.28f),Color.Transparent),Offset.Zero,1f)
 private val lamp=halo(shine)
@@ -88,63 +88,78 @@ private fun DrawScope.flag(x:Float,y:Float,t:Float,wind:Float,path:Path){
     }
 }
 
-// Units in the town illustration. Each stride has a planted foot, a bent knee and a swinging arm.
-private fun DrawScope.passer(x:Float,y:Float,stride:Float,coat:Color,guard:Boolean,face:Float,scale:Float){
+// Bounds, hem and joints in the 768 x 512 square_life atlas. The guard keeps
+// both boots planted. Walkers lift alternating feet under the moving coat.
+private data class Figure(val left:Int,val right:Int,val feet:Int,val hem:Int,
+                          val split:Int,val back:Int,val front:Int,val angle:Float)
+private val figures=listOf(
+    Figure(27,181,251,217,106,67,133,24f),
+    Figure(219,364,254,171,291,275,308,22f),
+    Figure(393,557,252,201,484,453,515,24f),
+    Figure(609,720,255,255,0,0,0,0f)
+)
+private fun DrawScope.passer(art:ImageBitmap,tint:ColorFilter,x:Float,y:Float,stride:Float,
+                             kind:Int,face:Float,height:Float){
+    val f=figures[kind]
+    val guard=kind==3
+    val unit=height/f.feet
     translate(x,y){
-        scale(scale*face,scale,Offset.Zero){
-            drawOval(Color(0x660f0716),Offset(-7f,-1.65f),Size(14f,3.1f))
-            val bob=abs(sin(stride))*.8f
-            val hip=Offset(0f,-8f-bob)
-            for(d in -1..1 step 2){
-                val step=sin(stride)*d
-                val lift=max(0f,cos(stride)*d)
-                val knee=hip+Offset(step*1.95f+lift*1.6f,4f)
-                val foot=Offset(3.65f*step,-1.6f*lift)
-                drawLine(edge,hip,knee,2.35f)
-                drawLine(edge,knee,foot,1.8f)
-                drawLine(edge,foot,foot+Offset(1.6f,0f),1.6f)
-            }
-            translate(0f,-bob){
-                val swing=sin(stride)
-                drawLine(edge,Offset(-2f,-15f),Offset(-3.4f-swing,-5f),7.5f)
-                drawLine(coat,Offset(-2f,-15f),Offset(-3.4f-swing,-5f),5.8f)
-                drawOval(edge,Offset(-4.5f,-18.5f),Size(9f,12f))
-                drawOval(if(guard)steel else coat,Offset(-3.6f,-18f),Size(7f,10f))
-                drawLine(shine,Offset(-3.4f,-10f),Offset(3f,-10f),1.1f)
-                drawCircle(edge,3.7f,Offset(0f,-20f))
-                drawCircle(Color(0xfff5b783),2.8f,Offset(.6f,-20f))
-                drawOval(if(guard)steel else Color(0xff56311d),Offset(-3.4f,-24f),Size(6.9f,5.2f))
-                drawLine(shine,Offset(-2f,-23f),Offset(.5f,-23.4f),.8f)
-                val hand=Offset(if(guard)5f else -swing*4.7f,-10.5f-abs(swing))
-                drawLine(edge,Offset(-1f,-16f),hand,3.6f,StrokeCap.Round)
-                drawLine(coat,Offset(-1f,-16f),hand,2.4f)
-                drawCircle(shine,1.25f,hand)
-                if(guard){
-                    drawLine(edge,Offset(5f,-1f),Offset(6.5f,-29f),1.6f)
-                    drawLine(steel,Offset(6.5f,-27f),Offset(6.8f,-31f),2.4f)
-                    drawLine(shine,Offset(4f,-26f),Offset(8.5f,-26f),1.4f)
-                    drawCircle(Color(0xff912348),2f,Offset(-2f,-24.5f))
+        drawOval(Color(0x580f0716),Offset(-height*.34f,-1.8f),Size(height*.64f,3.6f))
+        scale(unit*face,unit,Offset.Zero){
+            translate(-(f.left+f.right)*.5f,-f.feet.toFloat()){
+                fun piece(left:Int,right:Int,top:Int,bottom:Int){
+                    val src=IntOffset(left,top)
+                    val size=IntSize(right-left,bottom-top)
+                    drawImage(art,src,size,src,size,colorFilter=tint,filterQuality=FilterQuality.Medium)
+                }
+                val step=sin(stride)
+                val lift=if(guard)0f else (1f-abs(step))*5f
+                if(!guard){
+                    for(side in -1..1 step 2){
+                        val trailing=side<0
+                        val pivot=Offset((if(trailing)f.back else f.front).toFloat(),f.hem.toFloat())
+                        val turn=side*f.angle*(1f-step)
+                        translate(0f,-max(0f,cos(stride)*side)*9f){
+                            rotate(turn,pivot){
+                                piece(if(trailing)f.left else f.split,if(trailing)f.split else f.right,
+                                    f.hem-6,f.feet)
+                            }
+                        }
+                    }
+                }
+                rotate(if(guard)step*.64f else step*1.3f,Offset((f.left+f.right)*.5f,f.hem.toFloat())){
+                    translate(0f,-lift){
+                        piece(f.left,f.right,0,min(f.feet,f.hem+6))
+                    }
                 }
             }
         }
     }
 }
 
-private fun DrawScope.pigeon(t:Float,i:Int,flight:Float){
+private val birds=listOf(
+    IntRect(7,319,168,470),IntRect(195,367,366,462),
+    IntRect(392,272,560,480),IntRect(574,337,766,483)
+)
+private fun DrawScope.pigeon(art:ImageBitmap,tint:ColorFilter,t:Float,i:Int,flight:Float){
     val a=t*.72f+i*4f
-    val dx=(if(i%2==0)-1f else 1f)
-    val x=(i%3-1)*19f+cos(a)*7f+dx*flight*45f
-    val y=56f+11f*(i/3)+4f*sin(a)
-    val hop=flight
-    drawOval(Color(0x550d1022),Offset(x-4f,y),Size(9f,2.1f))
-    translate(x,y-2f-abs(sin(6f*a))*.7f-hop*65f){
-        scale(dx,1f,Offset.Zero){
-            val peck=if(hop>0f)0f else max(0f,sin(3f*a))
-            drawLine(edge,Offset(-6f,-2f),Offset.Zero,2.5f)
-            drawOval(steel,Offset(-4.6f,-3.7f),Size(8f,5f))
-            drawCircle(Color(0xff334663),2.2f,Offset(3f,-4.2f+peck*4f))
-            drawLine(Color(0xffefe6ce),Offset(-3.6f,-2f),Offset(0f,-1f),1.6f)
-            if(flight>0f)drawLine(steel,Offset.Zero,Offset(-5f,8f*sin(23f*t)),3.2f,StrokeCap.Round)
+    val dir=if(i%2==0)-1f else 1f
+    val x=(i%3-1)*23f+cos(a)*7f+dir*flight*53f
+    val y=45f+13f*(i/3)+4f*sin(a)
+    val pose=when{
+        flight>0f->if(sin(t*28f+i)>0f)2 else 3
+        sin(a*3f)>.55f->1
+        else->0
+    }
+    val src=birds[pose]
+    val size=if(flight>0f)20f else 11.5f
+    val unit=size/src.width
+    drawOval(Color(0x550d1022),Offset(x-5f,y-1f),Size(10f,2.2f))
+    val foot=when(pose){2->.73f;3->.4f;else->.96f}
+    translate(x,y-abs(sin(6f*a))*.6f-flight*76f){
+        scale(unit*dir,unit,Offset.Zero){
+            drawImage(art,src.topLeft,src.size,IntOffset(-src.width/2,-(src.height*foot).roundToInt()),
+                src.size,colorFilter=tint,filterQuality=FilterQuality.Medium)
         }
     }
 }
@@ -159,6 +174,10 @@ private val tallFlags=listOf(245f to 487f,485f to 553f,847f to 282f,624f to 70f)
 @Composable
 internal fun CapitalLife(plan:CapitalPlan,cam:CityCamera,air:Climate,time:LongState,scatter:Long) {
     val activity=remember(air){streetActivity(air)}
+    val art=ImageBitmap.imageResource(R.drawable.square_life)
+    val tint=remember(air.lighting.light){
+        ColorFilter.tint(lerp(Color(0xffa09aca),Color.White,air.lighting.light),BlendMode.Modulate)
+    }
     val cloth=remember { Path() }
     val wide=plan.wide
     val top=plan.point(cam,0f,0f)
@@ -175,21 +194,21 @@ internal fun CapitalLife(plan:CapitalPlan,cam:CityCamera,air:Climate,time:LongSt
                 if(wide){
                     // Sentinels flank the guild stairs, with another pair by the southern gate.
                     for(sign in -1..1 step 2){
-                        passer(957f+sign*42f,480f,sin(t*.9f)*.1f,wool[3],true,-sign.toFloat(),1.06f)
-                        passer(868f+sign*29f,853f,sin(t)*.12f,wool[0],true,-sign.toFloat(),1.2f)
+                        passer(art,tint,957f+sign*42f,480f,t*.9f+sign,3,-sign.toFloat(),33f)
+                        passer(art,tint,868f+sign*29f,853f,t+sign,3,-sign.toFloat(),40f)
                     }
                 }
                 translate(if(wide)544f else 332f,if(wide)424f else 610f){
                     val distance=if(wide)1f else .78f
                     scale(distance,distance,Offset.Zero){
                         fun walk(i:Int){
-                            val a=t*.32f*activity.pace+i*2.4f
+                            val a=t*.52f*activity.pace+i*2.4f
                             val side=if(i%2==0)1f else -1f
-                            val x=if(i<3)25f*sin(a) else side*(96f+31f*cos(a))
-                            val y=if(i<3)55f+13f*i+6f*cos(a) else if(i<6)-13f+5f*sin(a) else 95f+4f*sin(a)
+                            val x=if(i<3)41f*sin(a) else side*(96f+31f*cos(a))
+                            val y=if(i<3)64f+14f*i+5f*cos(a) else if(i<6)-13f+5f*sin(a) else 95f+4f*sin(a)
                             val dir=if(i<3)cos(a) else -side*sin(a)
-                            passer(x,y,t*(4f+i*.17f)+i,wool[i%wool.size],false,
-                                if(dir>=0f)1f else -1f,if(y<0f).89f else 1.02f)
+                            passer(art,tint,x,y,x*.23f+i,i%3,if(dir>=0f)1f else -1f,
+                                if(y<0f)26f else 32f+i%3)
                         }
                         for(i in 3 until min(6,activity.walkers))walk(i)
                         fountain(t,activity.lamps,wide)
@@ -201,12 +220,12 @@ internal fun CapitalLife(plan:CapitalPlan,cam:CityCamera,air:Climate,time:LongSt
                             lightPool(spray,0f,-4f,52f,.66f*(1f-p),.48f)
                         }
                         for(sign in -1..1 step 2){
-                            passer(60f*sign,34f,.12f*sin(t+sign),wool[3],true,-sign.toFloat(),1f)
+                            passer(art,tint,60f*sign,34f,t+sign,3,-sign.toFloat(),36f)
                         }
                         for(i in 0 until activity.walkers)if(i !in 3..5)walk(i)
                         repeat(activity.birds){i->
                             val p=((elapsed-i*.1f)/3f).coerceIn(0f,1f)
-                            pigeon(t,i,if(p>=1f)0f else sin(p*PI.toFloat())*.98f)
+                            pigeon(art,tint,t,i,if(p>=1f)0f else sin(p*PI.toFloat())*.98f)
                         }
                     }
                 }

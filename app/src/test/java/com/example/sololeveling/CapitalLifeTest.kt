@@ -101,10 +101,32 @@ class CapitalLifeTest {
                     if(p[a]!=original[a] || p[a+1]!=original[a+1]){
                         moved=true
                         assertTrue(p[a+1]<layout.contact)
+                        assertTrue(MerchantPose.HEIGHT*row.toFloat()/rows<422f)
                     }
                 }
             }
             assertTrue(moved)
         }
+    }
+
+    @Test fun maskedSellerLeavesOnlyStationaryWallBehind(){
+        val width=17
+        val pixels=IntArray(width*14){it+1}
+        val mask=IntArray(pixels.size)
+        for(y in 0..12)for(x in 2..12){
+            if(y in 4..7 && x in 4..6)continue // space between an arm and the body
+            val index=y*width+x
+            mask[index]=if(x==2)0x02000000 else -1
+            pixels[index]=-1
+        }
+        extendShopWall(pixels,mask,width)
+        for(i in pixels.indices){
+            if(mask[i]==0)assertEquals(i+1,pixels[i])
+            else{
+                assertTrue(pixels[i]>0)
+                assertEquals(0,mask[pixels[i]-1])
+            }
+        }
+        assertEquals(4*width+5,pixels[4*width+3])
     }
 }

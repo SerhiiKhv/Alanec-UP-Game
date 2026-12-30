@@ -28,6 +28,8 @@ private val jewelTones=listOf(Color(0xffffb454),Color(0xffcd92ff),Color(0xffcdf6
 internal fun ShopStage(art:Int,layout:ShopLayout,air:Climate,paused:Boolean,sold:Int){
     val vendor=layout.vendor
     val bitmap=ImageBitmap.imageResource(art).asAndroidBitmap()
+    val layers=remember(bitmap,vendor){ShopLayers(bitmap,vendor)}
+    val projection=remember(layout){RoomProjection(layout)}
     val pose=remember(layout){MerchantPose(layout)}
     val paint=remember { Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG) }
     val time=sceneTime(paused)
@@ -40,6 +42,15 @@ internal fun ShopStage(art:Int,layout:ShopLayout,air:Climate,paused:Boolean,sold
     val tone=jewelTones[vendor]
     val gleam=remember(tone){glowBrush(tone)}
     val dark=1f-air.lighting.light
+    Canvas(Modifier.fillMaxSize().graphicsLayer()){
+        drawIntoCanvas { canvas->
+            val native=canvas.nativeCanvas
+            val saved=native.save()
+            native.scale(density,density)
+            projection.draw(native,layers.room,paint)
+            native.restoreToCount(saved)
+        }
+    }
     Canvas(Modifier.fillMaxSize()){
         val t=time.longValue/1000f
         val elapsed=(time.longValue-touch)/1300f
@@ -49,7 +60,7 @@ internal fun ShopStage(art:Int,layout:ShopLayout,air:Climate,paused:Boolean,sold
             val native=canvas.nativeCanvas
             val saved=native.save()
             native.scale(density,density)
-            native.drawBitmapMesh(bitmap,MerchantPose.COLS,MerchantPose.ROWS,pose.points,0,null,0,paint)
+            native.drawBitmapMesh(layers.seller,MerchantPose.COLS,MerchantPose.ROWS,pose.points,0,null,0,paint)
             native.restoreToCount(saved)
         }
         drawRect(Color(0xff211438).copy(.16f*dark))

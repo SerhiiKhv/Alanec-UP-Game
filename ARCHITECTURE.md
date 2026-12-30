@@ -30,7 +30,7 @@
 | Навички, ремесло, пробудження | SkillTree, BattleSkills, SkillIcons, Mastery, MasteryUi, Loot, Locations | MasteryTest, LocationTest |
 | Хроніки героя, діалоги, Перший міст і журнал | TwoShores, Chronicle, StoryArt, ChronicleUi, CapitalUi, DistrictUi, Game, BattleStorage | ChronicleTest, StoryTestModeTest |
 | Столиця, площа, камера та огляд інтер’єрів | CapitalUi, CapitalMap, CapitalPlan, CapitalLife, CityDetails, InteriorUi, GuildUi | CapitalPlanTest, CapitalLifeTest, WideWorldTest |
-| Крамниці, продавці, бібліотека, Колізей | DistrictUi, District, DistrictCodec, Bestiary, MarketUi, ShopLayout, ShopStage, MerchantPose, MarketStock | CapitalLifeTest, WideWorldTest, DistrictTest |
+| Крамниці, продавці, бібліотека, Колізей | DistrictUi, District, DistrictCodec, Bestiary, MarketUi, ShopLayout, ShopLayers, ShopStage, MerchantPose, MarketStock | CapitalLifeTest, WideWorldTest, DistrictTest |
 | Маєток, супутники, далекі землі | EstateUi, Expeditions, HomeTier, FrontierUi | EstateTest, HomeTierTest |
 | Гільдія, загрози та патрулі | Guild, GuildUi, Game | GuildTest |
 | Експорт та відновлення | BackupUi, ProgressFiles, ProgressArchive, Game, LifeCodec, BattleStorage | ArmoryTest, ProgressionTest |
@@ -56,6 +56,10 @@
 ## Жива тераса
 
 У горизонтальній сцені `TerraceScene` розміщує героя, панораму й атмосферні ефекти. Координати в `TerraceAir` і `TerraceHeraldry` відповідають малюнку 1774 × 887. Області дотику в `HeroUi` задано частками екрана. Прапори залежать від `Estate.hasTrophy` та `Game.perfectDays`. Експонат бере індекс із `Estate.display` після перевірки права на трофей.
+
+`TerraceHeraldry` бере прапори та підзорну трубу з `terrace_regalia.webp`, а `CapitalLife` бере містян і голубів із `square_life.webp`. Обидва атласи мають розмір 768 × 512. Після заміни перевір межі кадрів та точки опори.
+
+`ShopLayers` під час входу розділяє ілюстрацію крамниці 1254 × 623 за контуром продавця. `RoomProjection` відображає нерухому кімнату, а `MerchantPose` рухає лише прозорий шар персонажа 576 × 448 зі зміщенням 320 пікселів праворуч. Караван використовує контур ювеліра. При заміні ілюстрації звір контури, положення предметів і світла.
 
 `FaceLight` задає координати ока та застібки на кожній текстурі. Після заміни малюнка звір їх із новим файлом. `TerracePose.project` переносить точки на рухому сітку. Ліхтар тимчасово підставляє образ і освітлення лише для малювання. Вибір не записується у збереження. `sunlight` задає освітлення тераси й столиці незалежно від циклу подій.
 

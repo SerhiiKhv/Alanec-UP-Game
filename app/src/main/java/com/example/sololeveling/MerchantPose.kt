@@ -5,7 +5,13 @@ import kotlin.math.*
 /** Pose in the 1254 × 623 counter illustrations. An arm turns around its painted
  * elbow. Secondary motion follows the hand, not the walls or the merchandise. */
 internal class MerchantPose(private val layout:ShopLayout){
-    companion object { const val COLS=64; const val ROWS=36 }
+    companion object {
+        const val LEFT=320
+        const val WIDTH=576
+        const val HEIGHT=448
+        const val COLS=48
+        const val ROWS=36
+    }
     private val vendor=layout.vendor
     private val count=(COLS+1)*(ROWS+1)
     private val head=FloatArray(count)
@@ -23,8 +29,8 @@ internal class MerchantPose(private val layout:ShopLayout){
     }
     init {
         for(i in 0 until count){
-            val x=1254f*(i%(COLS+1))/COLS
-            val y=623f*(i/(COLS+1))/ROWS
+            val x=LEFT+WIDTH.toFloat()*(i%(COLS+1))/COLS
+            val y=HEIGHT.toFloat()*(i/(COLS+1))/ROWS
             fun weight(cx:Float,cy:Float,rx:Float,ry:Float):Float{
                 val dx=(x-cx)/rx
                 val dy=(y-cy)/ry
@@ -39,7 +45,6 @@ internal class MerchantPose(private val layout:ShopLayout){
                 else->weight(495f,171f,80f,97f)
             }
             tool[i]=when(vendor){
-                1->weight(432f,148f,88f,70f)
                 2->weight(544f,331f,49f,88f)
                 3,4->weight(549f,248f,53f,65f)
                 else->0f
@@ -63,9 +68,9 @@ internal class MerchantPose(private val layout:ShopLayout){
         val pendulum=sin(t*3.4f)*(.8f+gesture*4f)
         var at=0
         for(row in 0..ROWS){
-            val y=623f*row/ROWS
+            val y=HEIGHT.toFloat()*row/ROWS
             for(col in 0..COLS){
-                val x=1254f*col/COLS
+                val x=LEFT+WIDTH.toFloat()*col/COLS
                 val dx=x-elbowX
                 val dy=y-elbowY
                 val u=grip[at]
@@ -74,14 +79,34 @@ internal class MerchantPose(private val layout:ShopLayout){
                 var mx=x+u*(c*dx-s*dy)-(y-neckY)*tilt
                 var my=y+u*(s*dx+c*dy)+(x-625f)*tilt+breath*max(chest[at],head[at])
                 when(vendor){
-                    1->my+=v*(4f*sin(t*2.3f)-9f*gesture)
                     2->my-=v*4f*gesture*sin(t*6f)
                     3,4->{mx+=v*(pendulum-5f*gesture);my-=v*3f*gesture}
                 }
-                points[2*at]=layout.x(mx)
-                points[2*at+1]=layout.y(my)
+                val anchor=((422f-y)/30f).coerceIn(0f,1f)
+                points[2*at]=layout.x(x+(mx-x)*anchor)
+                points[2*at+1]=layout.y(y+(my-y)*anchor)
                 at++
             }
         }
+    }
+}
+
+// Fill behind the cutout with the closest unobstructed wall colour. Two distance
+// sweeps avoid a second copy of the seller appearing when a hand or head moves.
+internal fun extendShopWall(pixels:IntArray,mask:IntArray,width:Int){
+    val distance=IntArray(mask.size){if(mask[it] ushr 24==0)0 else mask.size}
+    fun spread(i:Int,from:Int){
+        if(distance[i]>distance[from]+1){
+            distance[i]=distance[from]+1
+            pixels[i]=pixels[from]
+        }
+    }
+    for(i in pixels.indices)if(distance[i]>0){
+        if(i%width!=0)spread(i,i-1)
+        if(i>=width)spread(i,i-width)
+    }
+    for(i in pixels.lastIndex downTo 0)if(distance[i]>0){
+        if((i+1)%width!=0)spread(i,i+1)
+        if(i+width<pixels.size)spread(i,i+width)
     }
 }

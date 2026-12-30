@@ -63,7 +63,12 @@ private val interiors=mapOf(
 
 @Composable
 internal fun InspectPoint(detail:Curio,x:Dp,y:Dp,action:()->Unit){
-    Box(Modifier.offset(x-22.dp,y-22.dp).size(44.dp)
+    InspectButton(detail,Modifier.offset(x-22.dp,y-22.dp),action)
+}
+
+@Composable
+internal fun InspectButton(detail:Curio,modifier:Modifier=Modifier,action:()->Unit){
+    Box(modifier.size(44.dp)
         .semantics { contentDescription="Оглянути · ${detail.title}" }
         .clickable(role=Role.Button,onClick=action),contentAlignment=Alignment.Center){
         Canvas(Modifier.size(20.dp).background(Color(0xdc261339),CircleShape)

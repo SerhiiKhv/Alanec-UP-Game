@@ -444,16 +444,15 @@ private fun Terrace(
         spot(.25f,.13f,.23f,.77f,"Профіль героя"){details=true}
         spot(.02f,.49f,.19f,.20f,"Книга завдань",daily)
         spot(.01f,.33f,.12f,.16f,"Стійка зі зброєю"){open(HeroPage.INVENTORY)}
-        spot(.063f,.184f,.077f,.146f,"Двері до маєтку",manor)
         spot(.14f,.22f,.09f,.23f,"Герб і досягнення"){navigate(4)}
         spot(.67f,.73f,.25f,.26f,"Карта світу"){navigate(2)}
         spot(.71f,.16f,.19f,.33f,"Столиця"){navigate(3)}
-        spot(.526f,.383f,.101f,.179f,"Підзорна труба · огляд столиці"){telescope=true;viewing=true}
+        spot(.531f,.369f,.09f,.198f,"Підзорна труба · огляд столиці"){telescope=true;viewing=true}
         spot(.82f,.57f,.068f,.16f,"Ліхтар · образи, погода та явища"){
             sampleAir=air.preview(air.sun,air.sky,null)
             preview=look
         }
-        if(flags.isNotEmpty())spot(.484f,.568f,.124f,.137f,"Здобуті прапори"){heraldry=true}
+        if(flags.isNotEmpty())spot(.484f,.568f,.124f,.15f,"Здобуті прапори"){heraldry=true}
         if(display!=null)spot(.683f,.647f,.074f,.14f,"Зала трофеїв · ${keepsakeNames[display]}"){gallery=true}
 
         val quests=g.quests()
@@ -520,6 +519,11 @@ private fun Terrace(
                 contentDescription=if(hints)"Сховати підсвічування" else "Підсвітити інтерактивні об’єкти"
             }.jewelTap{hints=!hints},contentAlignment=Alignment.Center) {
             Pic(R.drawable.gem_spark,if(hints)29 else 23)
+        }
+        Box(Modifier.align(Alignment.BottomStart).offset(x=96.dp).size(48.dp).padding(6.dp)
+            .amethyst().semantics {contentDescription="Маєток"}
+            .jewelTap(action=manor),contentAlignment=Alignment.Center){
+            Pic(R.drawable.gem_manor,26)
         }
         if(heraldry) LandscapeDialog("Прапори тераси",{heraldry=false},440.dp){
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(10.dp),

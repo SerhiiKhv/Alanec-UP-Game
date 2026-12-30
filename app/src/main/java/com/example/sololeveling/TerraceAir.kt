@@ -124,42 +124,7 @@ internal fun ValleyAir(air:Climate,time:LongState) {
     }
 }
 
-private val bronze=Brush.verticalGradient(listOf(Color(0xFF513115),Color(0xFFFFE1A0),
-    Color(0xFFAB6924),Color(0xFF462113),Color(0xFFB87B38)),-11f,11f)
-private val umber=Color(0xFF28191A)
 
-private fun DrawScope.telescope(day:Boolean){
-    translate(1021f,402f){
-        drawOval(Color(0x770D0615),Offset(-45f,76f),Size(98f,11f))
-        for(i in -1..1){
-            val foot=Offset(37f*i,if(i==0)86f else 78f)
-            drawLine(umber,Offset.Zero,foot,7f,StrokeCap.Round)
-            drawLine(Color(0xFFB47A3A),Offset(-1f,0f),foot-Offset(1f,0f),2f)
-            drawCircle(brass,3f,foot)
-        }
-        drawCircle(umber,12f,Offset.Zero)
-        drawLine(brass,Offset(0f,-9f),Offset(0f,26f),5f)
-        rotate(-24f,Offset.Zero){
-            drawRoundRect(umber,Offset(-69f,-8f),Size(106f,16f),CornerRadius(4f))
-            drawRect(bronze,Offset(-54f,-7f),Size(61f,14f))
-            drawRoundRect(umber,Offset(-21f,-13f),Size(94f,26f),CornerRadius(4f))
-            drawRect(bronze,Offset(-19f,-11f),Size(88f,22f))
-            for(x in listOf(-62f,-48f,-21f,-14f,14f,55f,67f)){
-                val r=if(x< -22f)9f else 14f
-                drawLine(umber,Offset(x,-r),Offset(x,r),6f)
-                drawLine(brass,Offset(x-1,-r),Offset(x-1,r),2f)
-            }
-            drawOval(brass,Offset(63f,-16f),Size(16f,32f))
-            drawOval(Color(0xFF172436),Offset(66f,-14f),Size(13f,28f))
-            drawOval(if(day)Color(0xFF97D9F5) else Color(0xFFCBACFF),Offset(68f,-10f),Size(6f,10f))
-            drawLine(Ivory.copy(.8f),Offset(18f,-7f),Offset(51f,-7f),1.1f)
-        }
-        drawCircle(umber,10f,Offset.Zero)
-        drawCircle(brass,8f,Offset.Zero)
-        drawCircle(Color(0xFF4B275E),5f,Offset.Zero)
-        drawCircle(Ivory,1.7f,Offset(-1f,-2f))
-    }
-}
 
 private fun DrawScope.bough(t:Float,wind:Float,day:Boolean,leaf:Path){
     val top=Offset(852f,1f)
@@ -193,7 +158,6 @@ internal fun TerraceForeground(air:Climate,time:LongState,trophy:Boolean){
         val day=air.daylight
         scale(size.width/1774f,size.height/887f,Offset.Zero){
             bough(t,breeze(t,air),day,leaf)
-            telescope(day)
             val flicker=.79f+.1f*sin(5.3f*t)+.065f*sin(9.7f*t)+.04f*sin(17f*t)
             val fire=Offset(1511f+2f*sin(6f*t),633f-6f*flicker)
             val dark=1f-air.lighting.light
