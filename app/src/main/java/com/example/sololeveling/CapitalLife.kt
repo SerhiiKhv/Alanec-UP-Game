@@ -12,6 +12,25 @@ import androidx.compose.ui.unit.*
 import kotlin.math.*
 
 internal data class StreetActivity(val walkers:Int,val birds:Int,val pace:Float,val lamps:Float)
+
+// Foot positions on the painted paving, in source pixels. The sentries face
+// the entrance to the square, clear of both the awnings and the walking lane.
+internal data class MarketLane(val x:Float,val y:Float,val across:Float,val depth:Float)
+internal class MarketGround(val fountain:CityPoint,val posts:List<CityPoint>,val lanes:List<MarketLane>)
+internal val wideMarket=MarketGround(CityPoint(544f,424f),
+    listOf(CityPoint(529f,524f),CityPoint(565f,524f)),listOf(
+        MarketLane(546f,481f,24f,3f), MarketLane(438f,418f,32f,2f),
+        MarketLane(647f,420f,32f,2f), MarketLane(537f,363f,21f,4f),
+        MarketLane(346f,397f,4f,26f), MarketLane(745f,390f,6f,25f),
+        MarketLane(546f,466f,19f,2f), MarketLane(339f,474f,5f,18f),
+        MarketLane(754f,474f,3f,13f)))
+internal val tallMarket=MarketGround(CityPoint(332f,610f),
+    listOf(CityPoint(315f,693f),CityPoint(357f,693f)),listOf(
+        MarketLane(332f,659f,27f,3f), MarketLane(266f,614f,12f,9f),
+        MarketLane(404f,614f,12f,9f), MarketLane(334f,573f,38f,3f),
+        MarketLane(282f,585f,15f,4f), MarketLane(393f,587f,19f,5f),
+        MarketLane(330f,646f,31f,3f), MarketLane(278f,635f,13f,3f),
+        MarketLane(391f,636f,16f,3f)))
 internal fun streetActivity(air:Climate):StreetActivity {
     val (people,pigeons)=when(air.sun){
         Sun.DAWN->3 to 3
@@ -180,6 +199,7 @@ internal fun CapitalLife(plan:CapitalPlan,cam:CityCamera,air:Climate,time:LongSt
     }
     val cloth=remember { Path() }
     val wide=plan.wide
+    val ground=if(wide)wideMarket else tallMarket
     val top=plan.point(cam,0f,0f)
     Canvas(Modifier.fillMaxSize()){
         val t=time.longValue/1000f
@@ -198,19 +218,20 @@ internal fun CapitalLife(plan:CapitalPlan,cam:CityCamera,air:Climate,time:LongSt
                         passer(art,tint,868f+sign*29f,853f,t+sign,3,-sign.toFloat(),40f)
                     }
                 }
-                translate(if(wide)544f else 332f,if(wide)424f else 610f){
+                fun walk(i:Int){
+                    val lane=ground.lanes[i]
+                    val a=t*.52f*activity.pace+i*2.4f
+                    val x=lane.x+lane.across*sin(a)
+                    val y=lane.y+lane.depth*cos(a)
+                    val stride=if(lane.across>=lane.depth)x else y
+                    val height=if(y<ground.fountain.y)26f else 31f+i%3
+                    passer(art,tint,x,y,stride*.23f+i,i%3,if(cos(a)>=0f)1f else -1f,
+                        if(wide)height else height*.66f)
+                }
+                for(i in 3 until min(6,activity.walkers))walk(i)
+                translate(ground.fountain.x,ground.fountain.y){
                     val distance=if(wide)1f else .78f
                     scale(distance,distance,Offset.Zero){
-                        fun walk(i:Int){
-                            val a=t*.52f*activity.pace+i*2.4f
-                            val side=if(i%2==0)1f else -1f
-                            val x=if(i<3)41f*sin(a) else side*(96f+31f*cos(a))
-                            val y=if(i<3)64f+14f*i+5f*cos(a) else if(i<6)-13f+5f*sin(a) else 95f+4f*sin(a)
-                            val dir=if(i<3)cos(a) else -side*sin(a)
-                            passer(art,tint,x,y,x*.23f+i,i%3,if(dir>=0f)1f else -1f,
-                                if(y<0f)26f else 32f+i%3)
-                        }
-                        for(i in 3 until min(6,activity.walkers))walk(i)
                         fountain(t,activity.lamps,wide)
                         val elapsed=(time.longValue-scatter)/1000f
                         if(elapsed in 0f..1.2f){
@@ -219,15 +240,15 @@ internal fun CapitalLife(plan:CapitalPlan,cam:CityCamera,air:Climate,time:LongSt
                             drawOval(Color.White.copy(.92f*(1f-p)),Offset(-r,-r*.28f),Size(2*r,r*.56f),style=Stroke(2.7f))
                             lightPool(spray,0f,-4f,52f,.66f*(1f-p),.48f)
                         }
-                        for(sign in -1..1 step 2){
-                            passer(art,tint,60f*sign,34f,t+sign,3,-sign.toFloat(),36f)
-                        }
-                        for(i in 0 until activity.walkers)if(i !in 3..5)walk(i)
                         repeat(activity.birds){i->
                             val p=((elapsed-i*.1f)/3f).coerceIn(0f,1f)
                             pigeon(art,tint,t,i,if(p>=1f)0f else sin(p*PI.toFloat())*.98f)
                         }
                     }
+                }
+                for(i in 0 until activity.walkers)if(i !in 3..5)walk(i)
+                ground.posts.forEachIndexed { i,p->
+                    passer(art,tint,p.x,p.y,t+i,3,if(i==0)1f else -1f,if(wide)35f else 23f)
                 }
                 plan.shops.forEachIndexed { i,site->
                     val x=site.x*(if(wide)1774f else 1122f)

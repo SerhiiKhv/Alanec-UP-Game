@@ -36,6 +36,10 @@ internal enum class Sun(val label:String,val previewHour:Float) {
 }
 internal data class Sunlight(val phase:Sun,val light:Float,val gold:Float,val violet:Float,val shadow:Float)
 
+// The two hand-painted town skylines differ slightly. Choose exactly one
+// painting, retaining continuous brightness for lamps, shadows and reflections.
+internal val Sunlight.dayPainting get()=light>=.25f
+
 // Sample local wall time. All lighting channels meet continuously, including at midnight.
 internal fun sunlight(hour:Float):Sunlight {
     fun ramp(begin:Float,end:Float):Float {

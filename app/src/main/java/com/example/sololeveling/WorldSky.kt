@@ -5,7 +5,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.*
@@ -44,32 +43,18 @@ internal fun WorldClock(paused:Boolean=false,content:@Composable ()->Unit) {
 
 internal val LocalMovingSky=compositionLocalOf { true }
 
+// No screen-sized colour washes. In town the skyline and local lights carry
+// time of day. Keep weather particles on travel maps and in lantern previews.
 @Composable
-internal fun Horizon(light:Sunlight,modifier:Modifier){
-    if(light.gold==0f && light.violet==0f)return
-    val tint=remember(light){
-        val glow=if(light.phase==Sun.DAWN || light.phase==Sun.MORNING || light.shadow>0f)Color(0xffffbc67) else Color(0xffff7140)
-        Brush.verticalGradient(0f to Color(0xff743ad7).copy(.33f*light.violet),
-            .24f to glow.copy(.34f*light.gold),.59f to Color(0xffcb5c93).copy(.11f*light.violet),
-            1f to Color.Transparent)
-    }
-    Canvas(modifier){drawRect(tint)}
-}
-
-// Transparent, input-free foreground. Only the canvas reads the animation clock.
-@Composable
-internal fun WorldSky(weather:Climate,modifier:Modifier=Modifier,sceneTime:LongState?=null) {
+internal fun WorldSky(weather:Climate,modifier:Modifier=Modifier,sceneTime:LongState?=null,
+                      onlyWonders:Boolean=false) {
     val event=weather.cycle.event
-    val still=weather.weight(Sky.CLEAR)==1f && weather.wonder==null && weather.season==0 && event!=Omen.STARS && event!=Omen.FAIR
-    @Composable fun amount(value:Float)=animateFloatAsState(value,tween(1800),label="Зміна погоди")
-    val storm=amount(weather.weight(Sky.THUNDER))
+    val still=if(onlyWonders)weather.wonder==null else
+        weather.weight(Sky.CLEAR)==1f && weather.wonder==null && weather.season==0 && event!=Omen.STARS && event!=Omen.FAIR
+    @Composable fun amount(value:Float)=animateFloatAsState(if(onlyWonders)0f else value,tween(1800),label="Зміна погоди")
     val snow=amount(weather.weight(Sky.SNOW))
-    val mist=amount(weather.weight(Sky.FOG))
     val rain=amount(weather.weight(Sky.RAIN)+weather.weight(Sky.THUNDER))
-    val cover=amount(1f-weather.weight(Sky.CLEAR)-.5f*weather.weight(Sky.FOG))
     val wing=remember { Path() }
-    val cloud=remember { Brush.radialGradient(listOf(Color(0xc5424c70),Color(0x8456688a),Color.Transparent),Offset.Zero,1f) }
-    val fog=remember { Brush.radialGradient(listOf(Color(0x47d7e6fa),Color.Transparent),Offset.Zero,1f) }
     val moving=sceneTime==null && LocalMovingSky.current && !still && android.animation.ValueAnimator.areAnimatorsEnabled()
     val ticks=remember { mutableLongStateOf(0L) }
     LaunchedEffect(moving) {
@@ -78,43 +63,13 @@ internal fun WorldSky(weather:Climate,modifier:Modifier=Modifier,sceneTime:LongS
             delay(48)
         }
     }
-    val top=when(event) {
-        Omen.BLOOD -> Color(0xb5bd1028)
-        Omen.STORM -> Color(0x863b2178)
-        Omen.STARS -> Color(0x54443797)
-        else -> Color.Transparent
-    }
-    val horizon=remember(top) { Brush.verticalGradient(0f to top,.23f to Color.Transparent) }
     Canvas(modifier) {
+        if(onlyWonders && weather.wonder==null)return@Canvas
         val s=(sceneTime ?: ticks).longValue/1000f
         val w=size.width
         val h=size.height
-        drawRect(horizon)
-        if(event==Omen.BLOOD)drawRect(Color(0x31aa1022))
-        val clouds=cover.value
-        if(clouds>0f){
-            drawRect(Color(0xff263458).copy(.18f*clouds))
-            clipRect(bottom=h*.45f){
-                repeat(5){i->
-                    val x=w*(1.45f-1.9f*((i*.234f+s*.008f)%1f))
-                    val y=h*(.03f+.047f*(i%3))
-                    translate(x,y){scale(w*.37f,h*.25f,Offset.Zero){
-                        drawCircle(cloud,1f,Offset.Zero,alpha=clouds)
-                    }}
-                }
-            }
-        }
-        if(mist.value>0f)repeat(7){i->
-            val x=w*(.5f+.48f*sin(s*.085f+i*1.9f))
-            val y=h*(.28f+.085f*i+.024f*cos(s*.18f+i))
-            translate(x,y){scale(w*.41f,h*.126f,Offset.Zero){
-                drawCircle(fog,1f,Offset.Zero,alpha=mist.value)
-            }}
-        }
-        if(storm.value>0f){
-            val pulse=max(1f-abs(s%14f-4f)*3.2f,.46f-abs(s%14f-4.55f)*3f).coerceAtLeast(0f)
-            drawRect(Color(0xffc2cdff).copy(alpha=.17f*pulse*storm.value))
-        }
+        weather.wonder?.let { passingWonder(it,s,wing) }
+        if(onlyWonders)return@Canvas
         val drift=.125f+.17f*breeze(s,weather)
         if(rain.value>0f)repeat(98){i->
             val f=(i*37%61)/61f
@@ -143,7 +98,6 @@ internal fun WorldSky(weather:Climate,modifier:Modifier=Modifier,sceneTime:LongS
                 drawLine(seasonal,point,point+Offset(cos(s+i)*r*2,sin(s+i)*r),r,alpha=leaf)
             }
         }
-        weather.wonder?.let { passingWonder(it,s,wing) }
         if(event==Omen.STARS || event==Omen.FAIR) repeat(24) { i ->
             val point=Offset(w*((.786f*i)%1),h*((.37f*i)%1))
             val alpha=(.5f+.46f*sin(s*2+i))

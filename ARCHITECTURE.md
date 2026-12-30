@@ -11,7 +11,7 @@
 | Горизонтальний режим, бічна навігація, панорами | AndroidManifest.xml, MainActivity, RealmUi, GameWindows, CapitalMap, CapitalPlan, IllustratedMap | WideWorldTest, CapitalPlanTest |
 | Спільні панелі, сцена героя, шкали, фільтри квестів і досягнень | Amethyst, ChapterUi, CompletionFilter, RealmUi | ChapterTest |
 | Жива тераса, камера, вітер, світло та трофеї | HeroUi, TerraceScene, TerraceMotion, FaceLight, TerraceAir, TerraceHeraldry, WorldSky, LivingWorld, EstateUi | TerraceMotionTest, LivingWorldTest, HeroFrameTest |
-| Переходи погоди й атмосферні явища | LivingWorld, WorldSky, SkyWonders, HeroUi | AtmosphereTest, LivingWorldTest |
+| Переходи погоди й атмосферні явища | LivingWorld, Skyline, WorldSky, SkyWonders, HeroUi | AtmosphereTest, LivingWorldTest |
 | Музика, оточення, бойові й інтерфейсні звуки | KingdomAudio, SoundPlan, SettingsUi, BattleUi, res/raw | AtmosphereTest |
 | Переходи, відгук кнопок, показ нагород | AlanecMotion, GameWindows, RewardPresentation, RewardUi, Game, BattleUi | RewardPresentationTest, ProgressionTest, WillTest |
 | Профіль, звіт, налаштування | HeroUi, FeaturesUi, SettingsUi, RealmUi | HeroFrameTest, ProgressionTest |
@@ -66,6 +66,8 @@
 Час сцени читають шари малювання. Анімація зупиняється у фоні, під вікнами профілю, колекції та системних повідомлень. `TerracePose` проєктує позу на наявну текстуру комплекту. `Mantle` обмежує крок інтегрування, щоб після паузи плащ не смикався. Позу й камеру не записуємо в прогрес.
 
 ## Погода та звук
+
+`Sunlight.dayPainting` вибирає одну панораму. `Skyline` обмежує корекцію кольору небом у координатах малюнка. На площі під час наближення небо виходить за межі екрана разом із панорамою. `WorldSky` показує опади на мапах подорожей та в огляді через ліхтар. На звичайній терасі залишаються рідкісні явища. `MarketGround` задає позиції ніг варти та маршрути містян у пікселях кожної панорами.
 
 `climate` обирає місцевий прогноз на три години, враховує чинну світову подію й протягом перших трьох хвилин змішує старий і новий стани. Ваги `Climate.weight` використовують графіка та звук. `visitor` обчислює хвилинні явища на основі часу й видимості. Візуальний зорепад не нараховує бонусів події `Omen.STARS`. Огляд через ліхтар змінює лише тимчасову копію клімату.
 

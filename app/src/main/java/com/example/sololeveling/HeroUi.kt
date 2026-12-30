@@ -160,9 +160,9 @@ private fun HeroHome(
         // Measure text first. Only the figure shrinks on short displays, and once it
         // reaches the minimum height the whole page can scroll.
         Layout(modifier=Modifier.fillMaxSize().verticalScroll(rememberScrollState()).clipToBounds(),content={
-            Image(painterResource(if(air.daylight)R.drawable.terrace_day else R.drawable.terrace_night),
+            Image(painterResource(if(air.lighting.dayPainting)R.drawable.terrace_day else R.drawable.terrace_night),
                 null,contentScale=ContentScale.FillBounds)
-            WorldSky(air)
+            WorldSky(air,onlyWonders=true)
             HeroFigure(look,world.artisan.form)
             HeroIdentity(g,look,small,onSettings)
             HeroStats(g,onDaily,small){open(HeroPage.PROGRESS)}
@@ -353,7 +353,7 @@ private fun TerracePreview(look:SetLook,air:Climate,show:(SetLook)->Unit,change:
                            close:()->Unit,modifier:Modifier){
     val looks=SetLook.values()
     val phases=Sun.values()
-    val skies=Sky.values()
+    val skies=Sky.values().filterNot { it==Sky.FOG }
     val events=listOf(null)+Wonder.values()
     Column(modifier.amethyst(RoundedCornerShape(17.dp)).verticalScroll(rememberScrollState())
         .padding(vertical=8.dp),horizontalAlignment=Alignment.CenterHorizontally){
@@ -379,7 +379,7 @@ private fun TerracePreview(look:SetLook,air:Climate,show:(SetLook)->Unit,change:
             change(air.preview(phases[(air.sun.ordinal+it+phases.size)%phases.size],air.sky,air.wonder))
         }
         picker(air.sky.label,"погода"){
-            change(air.preview(air.sun,skies[(air.sky.ordinal+it+skies.size)%skies.size],air.wonder))
+            change(air.preview(air.sun,skies[(skies.indexOf(air.sky)+it+skies.size)%skies.size],air.wonder))
         }
         picker(air.wonder?.title ?: "Без події","явище"){
             val next=events[(events.indexOf(air.wonder)+it+events.size)%events.size]
@@ -449,7 +449,7 @@ private fun Terrace(
         spot(.71f,.16f,.19f,.33f,"Столиця"){navigate(3)}
         spot(.531f,.369f,.09f,.198f,"Підзорна труба · огляд столиці"){telescope=true;viewing=true}
         spot(.82f,.57f,.068f,.16f,"Ліхтар · образи, погода та явища"){
-            sampleAir=air.preview(air.sun,air.sky,null)
+            sampleAir=air.preview(air.sun,if(air.sky==Sky.FOG)Sky.CLEAR else air.sky,null)
             preview=look
         }
         if(flags.isNotEmpty())spot(.484f,.568f,.124f,.15f,"Здобуті прапори"){heraldry=true}

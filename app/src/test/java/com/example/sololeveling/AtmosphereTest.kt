@@ -5,6 +5,20 @@ import org.junit.Test
 import java.time.ZoneId
 
 class AtmosphereTest {
+    @Test fun paintingChangesOnlyAtSunriseAndNightfall(){
+        val changes=(1 until 24*60).filter { minute->
+            sunlight((minute-1)/60f).dayPainting!=sunlight(minute/60f).dayPainting
+        }
+        assertEquals(2,changes.size)
+        assertTrue(changes.first() in 300..420)
+        assertTrue(changes.last() in 1140..1260)
+        for(phase in Sun.values())for(sky in Sky.values()){
+            val sample=base.preview(phase,sky,null)
+            assertEquals(phase !in listOf(Sun.NIGHT,Sun.EVENING),sample.lighting.dayPainting)
+            assertEquals(1f,sample.weight(sky),0f)
+        }
+    }
+
     private val zone=ZoneId.of("Europe/Kyiv")
     private val base=climate(FIRST_WINDOW,zone)
     @Test fun everyForecastFadesFromPreviousSkyAndHasValidAudio(){

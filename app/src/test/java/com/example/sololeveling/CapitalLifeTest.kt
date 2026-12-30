@@ -4,6 +4,36 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class CapitalLifeTest {
+    @Test fun guardPostsAndWalkingLanesStayOffTheCounters(){
+        // Limits read from the 1774 × 887 panorama, including the canopies.
+        val stalls=listOf(
+            listOf(360,321,505,412),listOf(574,321,712,414),
+            listOf(355,425,506,519),listOf(594,425,741,519))
+        fun checkPaving(x:Float,y:Float,radius:Float){
+            for((left,top,right,bottom) in stalls){
+                assertTrue("Feet at $x,$y overlap a stall",
+                    y<top || y>bottom || x+radius<left || x-radius>right)
+            }
+        }
+        assertEquals(2,wideMarket.posts.size)
+        for(post in wideMarket.posts){
+            assertTrue(post.x in 522f..571f && post.y in 520f..529f)
+            for(i in 0..35)checkPaving(post.x,post.y-i,9f)
+        }
+        for(ground in listOf(wideMarket,tallMarket)){
+            assertEquals(9,ground.lanes.size)
+            for(lane in ground.lanes)for(step in 0..360){
+                val angle=Math.toRadians(step.toDouble())
+                val x=lane.x+lane.across*kotlin.math.sin(angle).toFloat()
+                val y=lane.y+lane.depth*kotlin.math.cos(angle).toFloat()
+                if(ground==wideMarket)checkPaving(x,y,9f)
+                for(post in ground.posts){
+                    assertTrue(kotlin.math.abs(post.x-x)>16f || kotlin.math.abs(post.y-y)>22f)
+                }
+            }
+        }
+    }
+
     private val screens=listOf(462 to 189,560 to 221,652 to 269,824 to 335,930 to 368,
         1160 to 668,320 to 506,393 to 634)
 

@@ -38,38 +38,40 @@ private fun eveningFilter(d:Float)=ColorFilter.colorMatrix(ColorMatrix(floatArra
 internal val nightFilter=eveningFilter(1f)
 
 @Composable
-private fun CapitalScene(plan:CapitalPlan,cam:CityCamera,light:Float,home:HomeTier){
+private fun CapitalScene(plan:CapitalPlan,cam:CityCamera,air:Climate,home:HomeTier){
     if(plan.wide) {
-        val panorama=ImageBitmap.imageResource(R.drawable.wide_capital)
+        val painting=ImageBitmap.imageResource(R.drawable.wide_capital)
         val house=ImageBitmap.imageResource(when(home) {
             HomeTier.HUT -> R.drawable.wide_house0
             HomeTier.COTTAGE -> R.drawable.wide_house1
             HomeTier.HOUSE -> R.drawable.wide_house2
             HomeTier.MANOR -> R.drawable.wide_house3
         })
-        val filter=remember(light){if(light==1f)null else eveningFilter(1f-light)}
+        val filter=remember(air){Skyline.CAPITAL.skyFilter(air)}
         Canvas(Modifier.fillMaxSize()) {
             val origin=plan.point(cam,0f,0f)
             val w=plan.width*density*cam.scale
             val h=w*.5f
-            drawImage(panorama,dstOffset=IntOffset((origin.x*density).roundToInt(),(origin.y*density).roundToInt()),
-                dstSize=IntSize(w.roundToInt(),h.roundToInt()),colorFilter=filter)
+            panorama(painting,Skyline.CAPITAL,filter,
+                IntOffset((origin.x*density).roundToInt(),(origin.y*density).roundToInt()),
+                IntSize(w.roundToInt(),h.roundToInt()))
             val foot=plan.point(cam,.618f,.770f)
             val size=w*(.077f+.013f*home.ordinal)
             val tall=size*house.height/house.width
             drawOval(Color(0x730F0919),androidx.compose.ui.geometry.Offset(foot.x*density-size*.54f,foot.y*density-size*.14f),
                 androidx.compose.ui.geometry.Size(size*1.08f,size*.22f))
             drawImage(house,dstOffset=IntOffset((foot.x*density-size/2).roundToInt(),(foot.y*density-tall).roundToInt()),
-                dstSize=IntSize(size.roundToInt(),tall.roundToInt()),colorFilter=filter)
+                dstSize=IntSize(size.roundToInt(),tall.roundToInt()))
         }
         return
     }
-    if(light<1f)CapitalPainting(plan,cam,false,home,Modifier)
-    if(light>0f)CapitalPainting(plan,cam,true,home,if(light==1f)Modifier else Modifier.graphicsLayer { alpha=light })
+    CapitalPainting(plan,cam,air,home)
 }
 
 @Composable
-private fun CapitalPainting(plan:CapitalPlan,cam:CityCamera,day:Boolean,home:HomeTier,modifier:Modifier){
+private fun CapitalPainting(plan:CapitalPlan,cam:CityCamera,air:Climate,home:HomeTier){
+    val day=air.lighting.dayPainting
+    val filter=remember(air){Skyline.TALL_CAPITAL.skyFilter(air)}
     val art=ImageBitmap.imageResource(if(day)R.drawable.capital_day else R.drawable.capital)
     val plot=when(home) {
         HomeTier.HUT -> if(day)R.drawable.plot_1 else R.drawable.plot_0
@@ -83,7 +85,7 @@ private fun CapitalPainting(plan:CapitalPlan,cam:CityCamera,day:Boolean,home:Hom
         "tavern" to ImageBitmap.imageResource(R.drawable.plaza_tavern),
         "bank" to ImageBitmap.imageResource(R.drawable.plaza_bank))
     val sky=if(day)Color(0xff3967a6) else Color(0xff180f36)
-    Canvas(modifier.fillMaxSize().background(sky)) {
+    Canvas(Modifier.fillMaxSize().background(sky)) {
         val top=plan.point(cam,0f,0f)
         val start=top.y*density
         val width=plan.width*cam.scale*density
@@ -97,15 +99,14 @@ private fun CapitalPainting(plan:CapitalPlan,cam:CityCamera,day:Boolean,home:Hom
             // Continue the sky above the spires, in the same camera space as the painting.
             drawImage(art,srcSize=IntSize(art.width,12),
                 dstOffset=IntOffset((top.x*density).roundToInt(),0),
-                dstSize=IntSize(width.roundToInt(),start.roundToInt()+1))
+                dstSize=IntSize(width.roundToInt(),start.roundToInt()+1),colorFilter=filter)
         }
-        paint(art,0f,0f,1f,1f)
+        panorama(art,Skyline.TALL_CAPITAL,filter,IntOffset((top.x*density).roundToInt(),start.roundToInt()),
+            IntSize(width.roundToInt(),height.roundToInt()))
         if(plot!=null)paint(plot,592f/1122,636f/1402,490f/1122,412f/1402)
         cityBuildings.forEach { b->
             paint(landmarks.getValue(b.id),b.x-b.width/2,b.bottom-b.height,b.width,b.height,if(day)null else nightFilter)
         }
-        val end=start+height*.035f
-        if(end>0)drawRect(Brush.verticalGradient(listOf(sky.copy(alpha=.82f),sky.copy(alpha=0f)),startY=start-plan.sky*cam.scale*density,endY=end))
     }
 }
 
@@ -257,10 +258,8 @@ internal fun Capital(g:Game,open:(String)->Unit,header:@Composable (()->Unit)->U
                 if(plan.reachesMarket(camera,if(factor>1f) CityPoint(focus.x/density,focus.y/density) else null)) market=true
             }
         }){
-            CapitalScene(plan,cam,air.lighting.light,e.home)
+            CapitalScene(plan,cam,air,e.home)
             CapitalLife(plan,cam,air,time,scatter)
-            Horizon(air.lighting,Modifier.matchParentSize())
-            WorldSky(air,Modifier.matchParentSize(),time)
             if(mix==0f && !market){
                 // The architecture itself is tappable as well as its title or pin.
                 val areas=if(plan.wide) plan.sites.map { site ->

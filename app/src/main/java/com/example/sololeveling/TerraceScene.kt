@@ -20,6 +20,8 @@ import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.isActive
 import kotlin.math.*
 
@@ -138,14 +140,13 @@ internal fun TerraceScene(air:Climate,look:SetLook,form:PathForm?,display:Int?,f
             translationX=lens.x*size.width*t
             translationY=lens.y*size.height*t
         }){
-            val light=air.lighting.light
-            if(light<1f)Image(painterResource(R.drawable.alanec_night),
-                null,Modifier.matchParentSize(),contentScale=ContentScale.FillBounds)
-            if(light>0f)Image(painterResource(R.drawable.alanec_day),
-                null,Modifier.matchParentSize(),contentScale=ContentScale.FillBounds,alpha=light)
-            Horizon(air.lighting,Modifier.matchParentSize())
+            val art=ImageBitmap.imageResource(if(air.lighting.dayPainting)R.drawable.alanec_day else R.drawable.alanec_night)
+            val tint=remember(air){Skyline.TERRACE.skyFilter(air)}
+            Canvas(Modifier.matchParentSize()){
+                panorama(art,Skyline.TERRACE,tint,IntOffset.Zero,IntSize(size.width.toInt(),size.height.toInt()))
+            }
             ValleyAir(air,time)
-            WorldSky(air,Modifier.matchParentSize(),time)
+            WorldSky(air,Modifier.matchParentSize(),time,onlyWonders=!preview)
             TerraceHeraldry(air,time,flags)
             TerraceActor(look,form,air,time,Modifier.offset(w*.19f,h*.09f).size(w*.36f,h*.82f)
                 .graphicsLayer { translationX=camera.value.x*size.width*.065f*reveal.value })

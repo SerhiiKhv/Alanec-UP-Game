@@ -19,11 +19,10 @@ private val beams=Color(0xFFFFDC8A)
 private val moonlight=Color(0xFFC9ECFF)
 private val flame=Color(0xFFFFAD40)
 private val brass=Color(0xFFEAB861)
-private val mist=Color(0xff8cabdc)
 private val daySmoke=Color(0xFFF5F2E9)
 private val nightSmoke=Color(0xFF9AB8DD)
 private val wick=Color(0xFFFFF2BE)
-private val halos=listOf(Color.White,beams,moonlight,flame,brass,mist,daySmoke,nightSmoke,wick)
+private val halos=listOf(beams,moonlight,flame,brass,daySmoke,nightSmoke,wick)
     .associateWith { Brush.radialGradient(listOf(it,it.copy(alpha=0f)),Offset.Zero,1f) }
 
 private fun DrawScope.glow(p:Offset,r:Float,color:Color,alpha:Float=1f,stretch:Float=1f){
@@ -87,16 +86,6 @@ internal fun ValleyAir(air:Climate,time:LongState) {
         scale(size.width/1774f,size.height/887f,Offset.Zero){
             val clear=air.sky==Sky.CLEAR
             if(clear && day)birds(t,wing)
-            clipRect(540f,0f,1774f,148f){
-                repeat(4){i->
-                    val p=(t*.008f+i*.251f+.18f)%1f
-                    val opacity=(min(p,1-p)*6f).coerceAtMost(1f)
-                    val x=1930f-1510f*p
-                    val y=48f+19f*i
-                    glow(Offset(x,y),221f,if(day)Color.White else mist,.17f*opacity,.155f)
-                    glow(Offset(x+58f,y-12f),118f,if(day)Color.White else mist,.12f*opacity,.31f)
-                }
-            }
             if(dark>0f){
                 glow(Offset(1215f,119f),92f,moonlight,dark*(.09f+.03f*sin(t*.87f)))
                 windows.forEachIndexed { i,p->
@@ -161,11 +150,11 @@ internal fun TerraceForeground(air:Climate,time:LongState,trophy:Boolean){
             val flicker=.79f+.1f*sin(5.3f*t)+.065f*sin(9.7f*t)+.04f*sin(17f*t)
             val fire=Offset(1511f+2f*sin(6f*t),633f-6f*flicker)
             val dark=1f-air.lighting.light
-            glow(fire,42f+95f*dark,flame,(.35f+.12f*dark)*flicker)
+            glow(fire,35f+38f*dark,flame,(.26f+.10f*dark)*flicker)
             glow(fire,16f,wick,flicker,1.72f)
             if(dark>0f){
-                glow(Offset(1502f,703f),203f,flame,.31f*flicker*dark,.36f)
-                glow(Offset(169f,510f),180f,flame,.19f*flicker*dark,.67f)
+                glow(Offset(1502f,703f),126f,flame,.22f*flicker*dark,.36f)
+                glow(Offset(169f,510f),118f,flame,.14f*flicker*dark,.67f)
                 repeat(13){i->
                     val p=(i*.618f+t*.147f)%1f
                     val x=(if(i%2==0)1515f else 204f)+46f*sin(i*54f+t*.7f)
