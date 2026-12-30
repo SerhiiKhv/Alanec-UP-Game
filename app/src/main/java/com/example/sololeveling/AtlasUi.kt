@@ -137,15 +137,14 @@ internal fun WorldNotes(world:BattleWorld,now:Long) {
 @Composable
 private fun WorldEntry(icon:Int,accent:Color,title:String,timer:String,note:String,active:String?=null) {
     val shape=RoundedCornerShape(14.dp)
-    Column(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(accent.copy(alpha=.12f),
-        Color(0xFF181125))),shape).border(1.dp,accent.copy(alpha=.42f),shape).padding(12.dp),
+    Column(Modifier.fillMaxWidth().background(Color(0xFF211830),shape).border(1.dp,accent.copy(alpha=.42f),shape).padding(12.dp),
         verticalArrangement=Arrangement.spacedBy(7.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
             Pic(icon,36)
             Text(title,color=accent,fontSize=17.sp,fontWeight=FontWeight.Bold)
         }
-        Text(note,color=pale,fontSize=13.sp,lineHeight=19.sp)
-        if(active!=null) Text(active,color=Gold,fontSize=13.sp,fontWeight=FontWeight.SemiBold)
+        Passage(note)
+        if(active!=null) Passage(active,Gold)
         Text(timer,color=Color.White,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
     }
 }

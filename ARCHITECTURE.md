@@ -11,7 +11,7 @@
 | Горизонтальний режим, бічна навігація, панорами | AndroidManifest.xml, MainActivity, RealmUi, GameWindows, CapitalMap, CapitalPlan, IllustratedMap | WideWorldTest, CapitalPlanTest |
 | Спільні панелі, сцена героя, шкали, фільтри квестів і досягнень | Amethyst, ChapterUi, CompletionFilter, RealmUi | ChapterTest |
 | Жива тераса, камера, вітер, світло та трофеї | HeroUi, TerraceScene, TerraceMotion, FaceLight, TerraceAir, TerraceHeraldry, WorldSky, LivingWorld, EstateUi | TerraceMotionTest, LivingWorldTest, HeroFrameTest |
-| Переходи погоди й атмосферні явища | LivingWorld, Skyline, WorldSky, SkyWonders, HeroUi | AtmosphereTest, LivingWorldTest |
+| Переходи погоди й атмосферні явища | LivingWorld, CapitalMap, WorldSky, SkyWonders, HeroUi | AtmosphereTest, LivingWorldTest |
 | Музика, оточення, бойові й інтерфейсні звуки | KingdomAudio, SoundPlan, SettingsUi, BattleUi, res/raw | AtmosphereTest |
 | Переходи, відгук кнопок, показ нагород | AlanecMotion, GameWindows, RewardPresentation, RewardUi, Game, BattleUi | RewardPresentationTest, ProgressionTest, WillTest |
 | Профіль, звіт, налаштування | HeroUi, FeaturesUi, SettingsUi, RealmUi | HeroFrameTest, ProgressionTest |
@@ -28,11 +28,11 @@
 | Бій, черга ходів і шкода | BattleUi, BattleEngine, BattleTactics, BattleDamage, BattleDifficulty, CombatMath, EncounterHealth | BattleEngineTest, BattleTacticsTest, DamagePreviewTest, EnemyHealthTest |
 | Арена та ефекти | BattleArenaView, ArenaEffects, ArenaHudLayout, CinemaUi, CinemaStage, CinemaArt, ArenaMesh, BattlePresentation | VisualCombatTest, ArenaCommandTest, tools/CinemaSmoke.java, tools/check.py |
 | Навички, ремесло, пробудження | SkillTree, BattleSkills, SkillIcons, Mastery, MasteryUi, Loot, Locations | MasteryTest, LocationTest |
-| Хроніки героя, діалоги, Перший міст і журнал | TwoShores, Chronicle, StoryArt, ChronicleUi, CapitalUi, DistrictUi, Game, BattleStorage | ChronicleTest, StoryTestModeTest |
+| Хроніки героя, діалоги, Перший міст і журнал | TwoShores, Chronicle, StoryArt, ChronicleUi, ReadingUi, CapitalUi, DistrictUi, Game, BattleStorage | ChronicleTest, StoryTestModeTest |
 | Столиця, площа, камера та огляд інтер’єрів | CapitalUi, CapitalMap, CapitalPlan, CapitalLife, CityDetails, InteriorUi, GuildUi | CapitalPlanTest, CapitalLifeTest, WideWorldTest |
-| Крамниці, продавці, бібліотека, Колізей | DistrictUi, District, DistrictCodec, Bestiary, MarketUi, ShopLayout, ShopLayers, ShopStage, MerchantPose, MarketStock | CapitalLifeTest, WideWorldTest, DistrictTest |
+| Крамниці, продавці, бібліотека, Колізей | DistrictUi, ReadingUi, District, DistrictCodec, Bestiary, MarketUi, ShopLayout, ShopLayers, ShopStage, MerchantPose, MarketStock | CapitalLifeTest, WideWorldTest, DistrictTest |
 | Маєток, супутники, далекі землі | EstateUi, Expeditions, HomeTier, FrontierUi | EstateTest, HomeTierTest |
-| Гільдія, загрози та патрулі | Guild, GuildUi, Game | GuildTest |
+| Гільдія, загрози та патрулі | Guild, GuildBoard, GuildUi, Game | GuildTest, GuildBoardTest |
 | Довіра, особисті історії та гості площі | KingdomPeople, KingdomStories, SquareMeetings, PeopleUi, Game, BattleStorage | KingdomPeopleTest |
 | Експорт та відновлення | BackupUi, ProgressFiles, ProgressArchive, Game, LifeCodec, BattleStorage | ArmoryTest, ProgressionTest |
 
@@ -64,6 +64,8 @@
 
 У горизонтальній сцені `TerraceScene` розміщує героя, панораму й атмосферні ефекти. Координати в `TerraceAir` і `TerraceHeraldry` відповідають малюнку 1774 × 887. Області дотику в `HeroUi` задано частками екрана. Прапори залежать від `Estate.hasTrophy` та `Game.perfectDays`. Експонат бере індекс із `Estate.display` після перевірки права на трофей.
 
+У гільдії `GuildHall` вписує всю панораму `guild_hall.webp` у вікно. Позиції `Notice` задані частками ширини й висоти цієї панорами, вони також визначають межі дотику. Атлас `guild_bills.webp` містить 3 × 3 ілюстрації в порядку `Contract`. `Guild.notices()` залишає минуле особливе замовлення до видачі останньої нагороди.
+
 `TerraceHeraldry` бере прапори та підзорну трубу з `terrace_regalia.webp`, а `CapitalLife` бере містян і голубів із `square_life.webp`. Обидва атласи мають розмір 768 × 512. Після заміни перевір межі кадрів та точки опори.
 
 `ShopLayers` під час входу розділяє ілюстрацію крамниці 1254 × 623 за контуром продавця. `RoomProjection` відображає нерухому кімнату, а `MerchantPose` рухає лише прозорий шар персонажа 576 × 448 зі зміщенням 320 пікселів праворуч. Караван використовує контур ювеліра. При заміні ілюстрації звір контури, положення предметів і світла.
@@ -74,7 +76,7 @@
 
 ## Погода та звук
 
-`Sunlight.dayPainting` вибирає одну панораму. `Skyline` обмежує корекцію кольору небом у координатах малюнка. На площі під час наближення небо виходить за межі екрана разом із панорамою. `WorldSky` показує опади на мапах подорожей та в огляді через ліхтар. На звичайній терасі залишаються рідкісні явища. `MarketGround` задає позиції ніг варти та маршрути містян у пікселях кожної панорами.
+`Sunlight.dayPainting` вибирає денну або нічну ілюстрацію тераси. Горизонтальна столиця та її маєток використовують `nightFilter` за тієї ж умови, що й мапа локацій. Перемальовування неба окремою маскою немає. `WorldSky` показує опади на мапах подорожей та в огляді через ліхтар. На звичайній терасі залишаються рідкісні явища. `MarketGround` задає позиції ніг варти та маршрути містян у пікселях кожної панорами.
 
 `climate` обирає місцевий прогноз на три години, враховує чинну світову подію й протягом перших трьох хвилин змішує старий і новий стани. Ваги `Climate.weight` використовують графіка та звук. `visitor` обчислює хвилинні явища на основі часу й видимості. Візуальний зорепад не нараховує бонусів події `Omen.STARS`. Огляд через ліхтар змінює лише тимчасову копію клімату.
 

@@ -19,14 +19,13 @@ internal fun WorldAlmanac(now:Long) {
     val cycle=climate.cycle
     val active=cycle.event
     val season=listOf("Зима","Весна","Літо","Осінь")[climate.season]
-    Panel {
-        Text("$season  ·  ${climate.sun.label}  ·  ${climate.sky.label}",color=NeonSoft,fontSize=13.sp)
+    ReadingBlock(active?.title ?: "Календар подій") {
+        Text("$season  ·  ${climate.sun.label}  ·  ${climate.sky.label}",color=NeonSoft,fontSize=14.sp)
         if(active!=null) {
-            Glow(active.title,19)
-            Text(active.story,color=Color.White,fontSize=14.sp)
-            Text(active.effect,color=Gold,fontSize=13.sp)
-            Text("До завершення · ${duration(cycle.until-now)}",color=NeonSoft,fontSize=13.sp)
-        } else Text("${cycle.next.title} · через ${duration(cycle.until-now)}",color=Gold)
+            Passage(active.story)
+            Passage(active.effect,Gold)
+            Passage("До завершення · ${duration(cycle.until-now)}",NeonSoft)
+        } else Passage("${cycle.next.title} · через ${duration(cycle.until-now)}",Gold)
     }
 }
 
@@ -62,29 +61,29 @@ internal fun Bestiary(book:Map<String,Int>) {
                     Text(if(count==null)"Невідома істота" else role.label,color=if(count==null) Dim else NeonSoft,
                         fontWeight=FontWeight.Bold,fontSize=16.sp)
                     if(count!=null) Text(if(count>=25)"$count перемог · +3% шкоди" else "Перемог · $count",
-                        color=if(count>=25) Gold else Color.White,fontSize=12.sp)
+                        color=if(count>=25) Gold else Color.White,fontSize=14.sp,lineHeight=19.sp)
                 }
                 if(count!=null) Text(if(open)"−" else "+",color=Gold,fontSize=22.sp)
             }
             if(open && count!=null) {
                 val (story,tactic)=role.lore()
                 if(count>=1) {
-                    Text(story,color=Color.White,fontSize=14.sp)
+                    Passage(story)
                     val model=Fighter("book",role,1,1,atk=0.0,magic=0.0,defense=0.0,resist=0.0,speed=0.0)
                     val elements=DamageType.values().filter { model.damageResist(it)!=0 }
                     Text(elements.joinToString("  ·  ") {
                         val n=model.damageResist(it)
                         "${it.label} ${if(n>0)"+" else ""}$n%"
-                    },color=NeonSoft,fontSize=13.sp)
+                    },color=NeonSoft,fontSize=14.sp,lineHeight=20.sp)
                 }
-                if(count>=5)Text(tactic,color=Color.White,fontSize=14.sp)
+                if(count>=5)Passage(tactic)
                 if(count>=10) {
                     val mat=if(role==EnemyRole.BOSS)"Усі три матеріали" else MaterialDrop.fromRole(role).title
-                    Text("Здобич · $mat. Рідкість артефакту залежить від рівня героя й складності події.",color=Gold,fontSize=13.sp)
+                    Text("Здобич · $mat. Рідкість артефакту залежить від рівня героя й складності події.",color=Gold,fontSize=14.sp,lineHeight=20.sp)
                 }
                 if(count<25) {
                     val next=when { count<1->"1 · історія й опори";count<5->"5 · тактика";count<10->"10 · здобич";else->"25 · +3% шкоди цьому виду" }
-                    Text("Наступне відкриття · $next",color=Gold,fontSize=12.sp)
+                    Text("Наступне відкриття · $next",color=Gold,fontSize=14.sp,lineHeight=19.sp)
                 }
             }
         }

@@ -58,7 +58,7 @@ internal fun ChronicleEntry(c: Chronicle, testing: Boolean, open: () -> Unit) {
 
 private val brass = Color(0xFFE9C58B)
 private val night = Color(0xFF110D1C)
-private val mist = Color(0xFFBFC6E9)
+private val mist = Color(0xFFDCD8ED)
 
 @Composable
 private fun FrameImage(shot: Shot, mod: Modifier, fit: Boolean = false) {
@@ -126,21 +126,21 @@ private fun ShotView(shot: Shot, scene: Int, ep: Episode, beat: Beat, enlarge: (
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if(maxWidth>maxHeight && maxWidth>=485.dp) {
             Row(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(.535f).fillMaxHeight().clip(binding)
+                Box(Modifier.weight(.47f).fillMaxHeight().clip(binding)
                     .clickable(role=Role.Button,onClickLabel="Розгорнути ілюстрацію",onClick=enlarge)) {
                     FrameImage(shot,Modifier.matchParentSize())
                     Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(
-                        Brush.verticalGradient(listOf(Color.Transparent,night.copy(.96f)))).padding(14.dp)) {
-                        Text(ep.place,color=brass,fontSize=12.sp)
+                        Brush.verticalGradient(listOf(night.copy(.68f),night.copy(.97f)))).padding(12.dp)) {
+                        Text(ep.place,color=brass,fontSize=14.sp)
                         Text(ep.title,color=paper,fontSize=20.sp,fontFamily=FontFamily.Serif,fontWeight=FontWeight.Bold)
                         SceneRail(scene)
                     }
                 }
                 key(scene,beat) {
-                    Column(Modifier.weight(.465f).fillMaxHeight().verticalScroll(rememberScrollState())
+                    Column(Modifier.weight(.53f).fillMaxHeight().background(ink,binding).verticalScroll(rememberScrollState())
                         .padding(horizontal=15.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                         if(beat.speaker.isNotEmpty()) Text(beat.speaker,color=brass,fontSize=16.sp,fontWeight=FontWeight.Bold)
-                        Text(beat.text,color=paper,fontFamily=FontFamily.Serif,fontSize=17.sp,lineHeight=23.sp)
+                        Text(beat.text,color=paper,fontSize=18.sp,lineHeight=26.sp)
                         actions()
                     }
                 }
@@ -186,7 +186,7 @@ private fun ShotView(shot: Shot, scene: Int, ep: Episode, beat: Beat, enlarge: (
                                 "Ярина зі столиці" -> Color(0xFFFFB080)
                                 else -> brass
                             },fontSize=16.sp,lineHeight=21.sp,fontWeight=FontWeight.Bold)
-                        Text(beat.text,color=paper,fontFamily=FontFamily.Serif,fontSize=19.sp,lineHeight=27.sp)
+                        Text(beat.text,color=paper,fontSize=18.sp,lineHeight=26.sp)
                     }
                     Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(9.dp),content=actions)
                 }
@@ -230,10 +230,10 @@ internal fun ChronicleScreen(g: Game, close: () -> Unit) {
             Text(when {
                 testing -> "ТЕСТ"
                 reviewing -> "ПЕРЕГЛЯД"
-                book -> "ЖУРНАЛ"
+                book -> "Хроніки героя"
                 else -> "ДВА БЕРЕГИ"
             },Modifier.weight(1f),textAlign=TextAlign.Center,color=if(testing) Gold else paper,
-                fontSize=13.sp,fontWeight=FontWeight.Bold,letterSpacing=1.3.sp)
+                fontSize=15.sp,fontWeight=FontWeight.Bold,letterSpacing=.6.sp)
             if (!book && !reviewing) TextButton(onClick={journal=true}) { Text("Журнал",color=brass) }
             else Text(if (reviewing) "${page+1} / ${pages.size}" else "Глава I",
                 Modifier.widthIn(min=78.dp).padding(end=9.dp),color=mist,fontSize=13.sp,textAlign=TextAlign.End)
@@ -317,48 +317,75 @@ internal fun ChronicleScreen(g: Game, close: () -> Unit) {
 
 @Composable
 private fun ChronicleJournal(c: Chronicle, testing: Boolean, read: (Int)->Unit, test: (Boolean)->Unit, back: ()->Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp).padding(bottom=18.dp),
-        verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        val cover = when {
-            !c.finished -> Shot.BRIDGE
-            c.knot==Knot.CAPITAL -> Shot.TAVERN
-            else -> Shot.DRAWING
-        }
-        Box(Modifier.fillMaxWidth().aspectRatio(1.85f).clip(binding)) {
-            FrameImage(cover,Modifier.matchParentSize())
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Transparent,night))))
-            Column(Modifier.align(Alignment.BottomStart).padding(12.dp)) {
-                LifeCaption(if(c.finished)"ГЛАВУ ЗАВЕРШЕНО" else "ДВА БЕРЕГИ   /   ГЛАВА I",brass)
-                Text("Я вже вдома",color=paper,fontSize=24.sp,fontFamily=FontFamily.Serif)
+    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal=12.dp).padding(bottom=8.dp)){
+        val spacing=Arrangement.spacedBy(10.dp)
+        if(maxWidth>=490.dp){
+            Row(Modifier.fillMaxSize(),horizontalArrangement=spacing){
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=spacing){
+                    ChapterSummary(c,testing,test)
+                }
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=spacing){
+                    SceneIndex(c,read,back)
+                }
+            }
+        }else{
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=spacing){
+                SceneIndex(c,read,back)
+                ChapterSummary(c,testing,test)
             }
         }
-        c.knot?.let {
-            Text(it.title,color=brass,fontWeight=FontWeight.Bold,fontSize=18.sp)
-            LifeCaption("Твоє рішення · " + it.choice,mist)
-            if (c.finished) {
-                Text(it.consequence,color=paper,fontFamily=FontFamily.Serif,fontSize=17.sp,lineHeight=23.sp)
-                if (!testing) Keepsake()
-            }
-        }
-        if (testing) StoryButton("До основної історії") { test(false) }
-        if (ENABLE_STORY_TESTS) {
-            StoryButton(if(testing)"Почати тест заново" else "Перепройти главу · Тест") { test(true) }
-            LifeCaption("Тестова спроба зберігається окремо. Основний сюжет і нагороди не зміняться.",mist)
-        }
-        Text("Прочитані сцени",color=brass,fontSize=17.sp,fontWeight=FontWeight.Bold)
-        if (c==Chronicle()) LifeCaption("Тут з’являться діалоги, твоє рішення та його наслідок.")
-        c.episodes.forEachIndexed { i,ep ->
-            if (c.journal(i).isNotEmpty()) Row(Modifier.fillMaxWidth().clip(binding).background(Color(0xff241B32))
-                .clickable(role=Role.Button){read(i)}.padding(8.dp),
-                verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
-                FrameImage(Shot.forPage(i,0,c),Modifier.size(58.dp).clip(RoundedCornerShape(8.dp)))
-                Text(ep.title,Modifier.weight(1f),color=paper,fontSize=16.sp)
-                Text("›",color=brass,fontSize=22.sp)
-            }
-        }
-        if (c.finished) LifeCaption("Першу главу завершено. Далі — «Ніж розвідника».",brass)
-        StoryButton(if (c.finished)"До бібліотеки" else "Продовжити главу",onClick=back)
     }
+}
+
+@Composable
+private fun ChapterSummary(c:Chronicle,testing:Boolean,test:(Boolean)->Unit){
+    val cover=when{
+        !c.finished->Shot.BRIDGE
+        c.knot==Knot.CAPITAL->Shot.TAVERN
+        else->Shot.DRAWING
+    }
+    Box(Modifier.fillMaxWidth().heightIn(min=94.dp).clip(binding)){
+        FrameImage(cover,Modifier.matchParentSize())
+        Column(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(night,night.copy(.55f))))
+            .padding(14.dp)){
+            Text("Два береги",color=paper,fontSize=22.sp,lineHeight=27.sp,
+                fontFamily=FontFamily.Serif,fontWeight=FontWeight.Bold)
+            Passage(if(c.finished)"Главу завершено" else "Сцена ${c.scene+1} з 5",brass)
+            SceneRail(c.scene.coerceAtMost(4))
+        }
+    }
+    c.knot?.let {
+        ReadingBlock(it.title){
+            Passage("Твоє рішення · "+it.choice,mist)
+            if(c.finished)Passage(it.consequence)
+        }
+        if(c.finished && !testing)Keepsake()
+    }
+    if(testing)StoryButton("До основної історії"){test(false)}
+    if(ENABLE_STORY_TESTS){
+        StoryButton(if(testing)"Почати тест заново" else "Перепройти главу · Тест"){test(true)}
+        Passage("Тестове проходження зберігається окремо. Основний сюжет і нагороди не зміняться.",mist)
+    }
+}
+
+@Composable
+private fun SceneIndex(c:Chronicle,read:(Int)->Unit,back:()->Unit){
+    Text("Прочитані сцени",color=brass,fontSize=18.sp,fontWeight=FontWeight.Bold)
+    if(c==Chronicle())Passage("Тут з’являться діалоги, твоє рішення та його наслідок.",mist)
+    c.episodes.forEachIndexed { i,ep ->
+        if(c.journal(i).isNotEmpty())Row(Modifier.fillMaxWidth().clip(binding).background(Color(0xff271c35))
+            .clickable(role=Role.Button){read(i)}.padding(8.dp),
+            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+            FrameImage(Shot.forPage(i,0,c),Modifier.size(52.dp).clip(RoundedCornerShape(8.dp)))
+            Column(Modifier.weight(1f)){
+                Text("Сцена ${i+1}  ·  ${ep.place}",color=brass,fontSize=13.sp,lineHeight=17.sp)
+                Text(ep.title,color=paper,fontSize=16.sp,lineHeight=21.sp,fontWeight=FontWeight.SemiBold)
+            }
+            Text("›",color=brass,fontSize=22.sp)
+        }
+    }
+    if(c.finished)Passage("Першу главу завершено. Далі — «Ніж розвідника».",brass)
+    StoryButton(if(c.finished)"До бібліотеки" else "Продовжити главу",onClick=back)
 }
 
 @Composable

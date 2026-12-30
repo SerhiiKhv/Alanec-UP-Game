@@ -124,21 +124,27 @@ internal fun DistrictView(g:Game,id:String,place:Pair<String,Int>,back:()->Unit,
             "forge"->Spot(.45f,.78f,"Гартування"){selected=0}
             else->Spot(.5f,.7f,"Зачинено"){selected=0}
         }
-        if(selected>=0)InteriorSheet(place.first,{selected=-1}){
-            if(w.battle!=null || w.result!=null)LifeCaption("Спершу заверши бій у Локаціях.",Gold)
+        if(selected<0)return@Box
+        val close={selected=-1}
+        val busy=w.battle!=null || w.result!=null
+        when(id){
+            "library"->ReadingSheet("Кодекс світу",close,width=770.dp,
+                sections=listOf("Події","Історія","Заклинання","Бестіарій","Бій","Фрагменти"),
+                selected=tab,select={tab=it}){
+                if(busy)Passage("Спершу заверши бій у Локаціях.",Gold)
+                LibraryPages(g,tab,now)
+            }
+            "tavern"->ReadingSheet(if(selected==0)"Господиня Неля" else "Доручення таверни",
+                close,width=530.dp,atTable=selected==0){
+                if(busy && selected==1)Passage("Спершу заверши бій у Локаціях.",Gold)
+                Tavern(g,day,now,selected)
+            }
+            else->InteriorSheet(place.first,close){
+                if(busy)LifeCaption("Спершу заверши бій у Локаціях.",Gold)
                 when(id){
-                    "library"->{
-                        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal=10.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)){
-                            listOf("Події","Історія","Заклинання","Бестіарій","Бій","Фрагменти").forEachIndexed{ i,t->
-                                LifeOption(t,tab==i,Modifier.widthIn(min=67.dp)){tab=i}
-                            }
-                        }
-                        key(tab){ LibraryPages(g,tab,now) }
-                    }
                     "forge"->MasterForge(g)
                     "garden"->Garden(g,now,selected)
                     "bank"->Bank(g)
-                    "tavern"->Tavern(g,day,now,selected)
                     "temple"->Temple(g,selected)
                     "stable"->{
                         LifeCaption("Обери скакуна для майбутніх мандрівок. Нині всі шляхи доступні й пішки.")
@@ -172,6 +178,7 @@ internal fun DistrictView(g:Game,id:String,place:Pair<String,Int>,back:()->Unit,
                     "dark"->DistrictCard("Зачинено"){ LifeCaption("За цією брамою торгуватимуть рідкісними й проклятими речами.") }
                     "palace"->DistrictCard("Аудієнції призупинено"){ LifeCaption("Згодом тут відкриються королівська історія та завдання для досвідчених героїв.") }
                 }
+            }
         }
     }
 }
@@ -183,17 +190,17 @@ private fun LibraryPages(g:Game,tab:Int,now:Long){
     when(tab){
     0->{WorldAlmanac(now);WorldNotes(w,now)}
     1->{
-        DistrictCard("I · Перший міст"){LifeCaption("До появи столиці ріка розділяла два поселення. Щовесни течія забирала дерев’яний міст. Тоді каменярі обох берегів висікли по половині арки. На стику досі видно два герби.")}
-        DistrictCard("II · Ніч Зорепаду"){LifeCaption("Коли перша зоря торкнулася води, у вікнах бібліотеки спалахнули літери. Вранці за містом знайшли розлом. Відтоді писарі записують час появи кожного проходу.")}
-        DistrictCard("III · Кубок варти"){LifeCaption("Перші загони варти сперечалися, хто піде в розлом. Щоб обрати загін, на піску накреслили коло й провели три поєдинки. Коло стало Колізеєм, а звичай зберігся.")}
+        ReadingBlock("I · Перший міст"){Passage("До появи столиці ріка розділяла два поселення. Щовесни течія забирала дерев’яний міст. Тоді каменярі обох берегів висікли по половині арки. На стику досі видно два герби.")}
+        ReadingBlock("II · Ніч Зорепаду"){Passage("Коли перша зоря торкнулася води, у вікнах бібліотеки спалахнули літери. Вранці за містом знайшли розлом. Відтоді писарі записують час появи кожного проходу.")}
+        ReadingBlock("III · Кубок варти"){Passage("Перші загони варти сперечалися, хто піде в розлом. Щоб обрати загін, на піску накреслили коло й провели три поєдинки. Коло стало Колізеєм, а звичай зберігся.")}
     }
     2->{
-        LifeCaption("Одне підготовлене заклинання діє автоматично в боях поза Колізеєм. Зміна вивчених заклинань безкоштовна.")
+        Passage("Одне підготовлене заклинання діє автоматично в боях поза Колізеєм. Зміна вивчених заклинань безкоштовна.")
         chants.forEachIndexed{i,t->
-            DistrictCard(t){
-                LifeCaption(chantEffects[i])
+            ReadingBlock(t){
+                Passage(chantEffects[i])
                 val learned=s.known and (1 shl i)!=0
-                if(s.prepared==i+1)LifeCaption("Підготовлено",Gold)
+                if(s.prepared==i+1)Passage("Підготовлено",Gold)
                 else LifeButton(if(learned)"Підготувати" else "Вивчити й підготувати · 150 зол.",Modifier.fillMaxWidth(),learned || g.gear.gold>=150){
                     g.cityAction(s,CityOrder(Service.SPELL,i))
                 }
@@ -202,12 +209,11 @@ private fun LibraryPages(g:Game,tab:Int,now:Long){
     }
     3->Bestiary(w.bestiary)
     4->{
-        Panel {
-            Glow("Мистецтво бою",17,Gold)
-            Text("Бос дає два ходи на відповідь, Чаклун — один. Торкнися попередження, щоб оглянути ціль. Ультимативна навичка не витрачає хід.",color=NeonSoft,fontSize=13.sp)
-            Text("Влучання у слабке місце під час підготовки додає 30% шкоди й зриває удар. Для боса це блискавка, у другій фазі вода, у третій світло. Для Чаклуна — вогонь.",color=Color.White,fontSize=13.sp)
-            Text("Проти щита всі класи мають «Пробиття» у навичках за 15 MP. Зламаний щит перериває підготовку й знижує захист і магічний опір на 40% на два ходи ворога.",color=NeonSoft,fontSize=13.sp)
-            Text("Коли ворог без щита має 15% HP або менше, базова атака стає завершальною й завдає на 45% більше шкоди.",color=Color.White,fontSize=13.sp)
+        ReadingBlock("Мистецтво бою"){
+            Passage("Бос дає два ходи на відповідь, Чаклун — один. Торкнися попередження, щоб оглянути ціль. Ультимативна навичка не витрачає хід.")
+            Passage("Влучання у слабке місце під час підготовки додає 30% шкоди й зриває удар. Для боса це блискавка, у другій фазі вода, у третій світло. Для Чаклуна — вогонь.")
+            Passage("Проти щита всі класи мають «Пробиття» у навичках за 15 MP. Зламаний щит перериває підготовку й знижує захист і магічний опір на 40% на два ходи ворога.")
+            Passage("Коли ворог без щита має 15% HP або менше, базова атака стає завершальною й завдає на 45% більше шкоди.")
         }
         ReactionGuide()
     }
@@ -228,21 +234,23 @@ private fun Tavern(g:Game,day:Long,now:Long,index:Int){
     val rumors=listOf("Чула, у саду з місячної лілії отримують есенцію. Вона розквітає всього за дві години.",
         "У гільдії кажуть, що патруль зменшує небезпеку відразу на 50 пунктів.",
         "Бран гартує навіть старі речі. Для зброї прихопи ікла, а для броні — пластини.")
-    if(index==0)DistrictCard("Господиня Неля"){
-        LifeCaption("«"+(event?.let{it.title+" · "+it.effect}?:rumors[(day%3).toInt()])+"»",Color.White)
+    if(index==0){
+        event?.let { Text(it.title,color=Gold,fontWeight=FontWeight.SemiBold,fontSize=16.sp) }
+        Text("«"+(event?.effect ?: rumors[(day%3).toInt()])+"»",
+            color=Ivory,fontSize=17.sp,lineHeight=24.sp)
+        return
     }
-    if(index==0)return
-    if(s.jobDay==day && s.job==null){LifeCaption("Сьогодні платню вже отримано. Заходь завтра!",Gold);return}
-    LifeCaption("Одне доручення на день. Виконай його після прийняття й забери платню до опівночі.")
+    if(s.jobDay==day && s.job==null){Passage("Сьогодні платню вже отримано. Заходь завтра!",Gold);return}
+    Passage(if(s.jobDay==day)"Забери платню до опівночі." else "Обери одне доручення. Встигни виконати його й забрати платню до опівночі.",NeonSoft)
     Errand.values().forEach { j->
         val active=s.jobDay==day && s.job==j
-        if(active || s.jobDay<day)DistrictCard(j.who){
-            LifeCaption(j.task,Color.White)
-            LifeCaption("${j.gold} золота · ${j.mat.title} ×2")
+        if(active || s.jobDay<day)ReadingBlock(j.who){
+            Passage(j.task,Color.White)
+            Passage("Платня   ·   ${j.gold} золота   ·   ${j.mat.title} ×2",Gold)
             when {
                 active && s.done->LifeButton("Забрати платню",Modifier.fillMaxWidth()){g.cityAction(s,CityOrder(Service.CLAIM))}
-                active->LifeCaption("Доручення прийнято",Gold)
-                j==Errand.DUEL && s.score(day)==3->LifeCaption("Кубок уже здобуто")
+                active->Passage("Доручення прийнято",Color(0xffa5ebcd))
+                j==Errand.DUEL && s.score(day)==3->Passage("Кубок уже здобуто")
                 else->LifeButton("Взяти доручення",Modifier.fillMaxWidth()){g.cityAction(s,CityOrder(Service.TAKE,j.ordinal))}
             }
         }

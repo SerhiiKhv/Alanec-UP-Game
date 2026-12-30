@@ -20,7 +20,6 @@ import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.isActive
 import kotlin.math.*
@@ -141,9 +140,8 @@ internal fun TerraceScene(air:Climate,look:SetLook,form:PathForm?,display:Int?,f
             translationY=lens.y*size.height*t
         }){
             val art=ImageBitmap.imageResource(if(air.lighting.dayPainting)R.drawable.alanec_day else R.drawable.alanec_night)
-            val tint=remember(air){Skyline.TERRACE.skyFilter(air)}
             Canvas(Modifier.matchParentSize()){
-                panorama(art,Skyline.TERRACE,tint,IntOffset.Zero,IntSize(size.width.toInt(),size.height.toInt()))
+                drawImage(art,dstSize=IntSize(size.width.toInt(),size.height.toInt()))
             }
             ValleyAir(air,time)
             WorldSky(air,Modifier.matchParentSize(),time,onlyWonders=!preview)
