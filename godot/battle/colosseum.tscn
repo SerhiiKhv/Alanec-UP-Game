@@ -1,0 +1,306 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://battle/battle.gd" id="1"]
+[ext_resource type="Script" path="res://battle/hero/hero.gd" id="2"]
+[ext_resource type="Script" path="res://battle/foes/golem.gd" id="3"]
+[ext_resource type="Script" path="res://battle/foes/shade.gd" id="4"]
+[ext_resource type="Script" path="res://battle/fx/fx_group.gd" id="5"]
+[ext_resource type="Script" path="res://battle/shadow_caster.gd" id="6"]
+[ext_resource type="Script" path="res://ui/battle_hud.gd" id="7"]
+[ext_resource type="Script" path="res://ui/health_bar.gd" id="8"]
+[ext_resource type="Texture2D" path="res://battle/art/coliseum.webp" id="9"]
+[ext_resource type="Texture2D" path="res://battle/art/hero.webp" id="10"]
+[ext_resource type="Texture2D" path="res://battle/art/hero_n.webp" id="11"]
+[ext_resource type="Texture2D" path="res://battle/art/mobs.webp" id="12"]
+[ext_resource type="Texture2D" path="res://battle/art/mobs_n.webp" id="13"]
+[ext_resource type="Shader" path="res://shaders/figure.gdshader" id="14"]
+[ext_resource type="Shader" path="res://shaders/backdrop.gdshader" id="15"]
+[ext_resource type="Shader" path="res://shaders/shadow.gdshader" id="16"]
+[ext_resource type="Shader" path="res://shaders/silhouette.gdshader" id="17"]
+[ext_resource type="Shader" path="res://shaders/finish.gdshader" id="18"]
+[ext_resource type="AudioStream" path="res://audio/fx_blade.ogg" id="19"]
+[ext_resource type="AudioStream" path="res://audio/fx_impact.ogg" id="20"]
+[ext_resource type="AudioStream" path="res://audio/fx_magic.ogg" id="21"]
+[ext_resource type="AudioStream" path="res://audio/fx_armor.ogg" id="22"]
+[ext_resource type="AudioStream" path="res://audio/score_fight.ogg" id="23"]
+
+[sub_resource type="ShaderMaterial" id="hero"]
+shader = ExtResource("14")
+shader_parameter/surface = ExtResource("11")
+
+[sub_resource type="ShaderMaterial" id="golem"]
+shader = ExtResource("14")
+shader_parameter/surface = ExtResource("13")
+
+[sub_resource type="ShaderMaterial" id="shade"]
+shader = ExtResource("14")
+shader_parameter/surface = ExtResource("13")
+
+[sub_resource type="ShaderMaterial" id="back"]
+shader = ExtResource("15")
+
+[sub_resource type="ShaderMaterial" id="shadow"]
+shader = ExtResource("16")
+
+[sub_resource type="ShaderMaterial" id="sil"]
+shader = ExtResource("17")
+
+[sub_resource type="ShaderMaterial" id="finish"]
+shader = ExtResource("18")
+
+[sub_resource type="ViewportTexture" id="lay"]
+viewport_path = NodePath("ShadowView")
+
+[node name="Colosseum" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Backdrop" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+material = SubResource("back")
+position = Vector2(-65, -52)
+scale = Vector2(0.77214, 0.77214)
+texture = ExtResource("9")
+texture_filter = 4
+centered = false
+
+[node name="Torches" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("5")
+
+[node name="Stage" type="Node2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(91, 22)
+scale = Vector2(0.86, 0.86)
+
+[node name="Ground" type="Node2D" parent="Stage"]
+unique_name_in_owner = true
+script = ExtResource("5")
+
+[node name="Shadows" type="Sprite2D" parent="Stage"]
+material = SubResource("shadow")
+scale = Vector2(4, 4)
+texture = SubResource("lay")
+centered = false
+
+[node name="Contact" type="Node2D" parent="Stage"]
+unique_name_in_owner = true
+script = ExtResource("5")
+
+[node name="SpikesBack" type="Node2D" parent="Stage"]
+unique_name_in_owner = true
+script = ExtResource("5")
+
+[node name="Fighters" type="Node2D" parent="Stage"]
+texture_filter = 4
+
+[node name="Shade" type="Node2D" parent="Stage/Fighters"]
+unique_name_in_owner = true
+material = SubResource("shade")
+script = ExtResource("4")
+paint = ExtResource("12")
+
+[node name="Golem" type="Node2D" parent="Stage/Fighters"]
+unique_name_in_owner = true
+material = SubResource("golem")
+script = ExtResource("3")
+paint = ExtResource("12")
+
+[node name="Hero" type="Node2D" parent="Stage/Fighters"]
+unique_name_in_owner = true
+material = SubResource("hero")
+script = ExtResource("2")
+paint = ExtResource("10")
+
+[node name="SpikesFront" type="Node2D" parent="Stage"]
+unique_name_in_owner = true
+script = ExtResource("5")
+
+[node name="Front" type="Node2D" parent="Stage"]
+unique_name_in_owner = true
+script = ExtResource("5")
+
+[node name="Camera" type="Camera2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(650, 300)
+
+[node name="ShadowView" type="SubViewport" parent="."]
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(384, 150)
+render_target_update_mode = 4
+
+[node name="ShadowCaster" type="Node2D" parent="ShadowView"]
+unique_name_in_owner = true
+material = SubResource("sil")
+scale = Vector2(0.25, 0.25)
+script = ExtResource("6")
+
+[node name="FinishLayer" type="CanvasLayer" parent="."]
+
+[node name="Finish" type="ColorRect" parent="FinishLayer"]
+unique_name_in_owner = true
+material = SubResource("finish")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="HudLayer" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Hud" type="Control" parent="HudLayer" node_paths=PackedStringArray("battle")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("7")
+battle = NodePath("../..")
+
+[node name="HeroBar" type="Control" parent="HudLayer/Hud"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 40.0
+offset_top = 14.0
+offset_right = 290.0
+offset_bottom = 60.0
+mouse_filter = 2
+script = ExtResource("8")
+title = "Герой"
+tone = Color(0.184, 0.541, 0.333, 1)
+tone_top = Color(0.56, 0.88, 0.56, 1)
+
+[node name="GolemBar" type="Control" parent="HudLayer/Hud"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 715.0
+offset_top = 14.0
+offset_right = 945.0
+offset_bottom = 60.0
+mouse_filter = 2
+script = ExtResource("8")
+title = "Голем"
+
+
+[node name="ShadeBar" type="Control" parent="HudLayer/Hud"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1015.0
+offset_top = 14.0
+offset_right = 1245.0
+offset_bottom = 60.0
+mouse_filter = 2
+script = ExtResource("8")
+title = "Тінь"
+
+
+[node name="Title" type="Label" parent="HudLayer/Hud"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 310.0
+offset_top = 12.0
+offset_right = 700.0
+offset_bottom = 60.0
+theme_override_constants/outline_size = 9
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Fps" type="Label" parent="HudLayer/Hud"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 40.0
+offset_top = 62.0
+offset_right = 240.0
+offset_bottom = 88.0
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 17
+
+[node name="Bottom" type="HBoxContainer" parent="HudLayer/Hud"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -72.0
+offset_right = -28.0
+offset_bottom = -12.0
+alignment = 1
+theme_override_constants/separation = 26
+
+[node name="Actions" type="HBoxContainer" parent="HudLayer/Hud/Bottom"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="slash" type="Button" parent="HudLayer/Hud/Bottom/Actions"]
+layout_mode = 2
+text = "Удар"
+
+[node name="spear" type="Button" parent="HudLayer/Hud/Bottom/Actions"]
+layout_mode = 2
+text = "Вогняний спис"
+
+[node name="shards" type="Button" parent="HudLayer/Hud/Bottom/Actions"]
+layout_mode = 2
+text = "Льодяні уламки"
+
+[node name="spark" type="Button" parent="HudLayer/Hud/Bottom/Actions"]
+layout_mode = 2
+text = "Іскра"
+
+[node name="meteor" type="Button" parent="HudLayer/Hud/Bottom/Actions"]
+layout_mode = 2
+text = "Метеор"
+
+[node name="golem" type="Button" parent="HudLayer/Hud/Bottom/Actions"]
+layout_mode = 2
+text = "Б’є голем"
+
+[node name="shade" type="Button" parent="HudLayer/Hud/Bottom/Actions"]
+layout_mode = 2
+text = "Б’є тінь"
+
+[node name="win" type="Button" parent="HudLayer/Hud/Bottom/Actions"]
+layout_mode = 2
+text = "Перемога"
+
+[node name="View" type="HBoxContainer" parent="HudLayer/Hud/Bottom"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Slow" type="Button" parent="HudLayer/Hud/Bottom/View"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "Повільно"
+
+[node name="Auto" type="Button" parent="HudLayer/Hud/Bottom/View"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "По колу"
+
+[node name="Audio" type="Node" parent="."]
+
+[node name="blade" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("19")
+volume_db = -4.0
+
+[node name="impact" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("20")
+volume_db = -4.0
+
+[node name="magic" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("21")
+volume_db = -4.0
+
+[node name="armor" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("22")
+volume_db = -4.0
+
+[node name="Music" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("23")
+volume_db = -14.0
+autoplay = true
