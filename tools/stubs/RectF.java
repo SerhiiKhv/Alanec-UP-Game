@@ -1,2 +1,0 @@
-package android.graphics; public class RectF{float a,b,c,d;public void set(float x,float y,float z,float w){a=x;b=y;c=z;d=w;}public RectF(){}public RectF(float x,float y,float z,float w){set(x,y,z,w);}
-public float centerX(){return (a+c)/2;}public float centerY(){return (b+d)/2;}public boolean contains(float x,float y){return x>=a&&x<=c&&y>=b&&y<=d;}}

@@ -1,18 +1,31 @@
 @echo off
-rem Bere najnoviszu versiju z GitHub. Vlasni nezberezheni zminy lyszajutsja na misci.
+rem Bere najnoviszu versiju z GitHub. Vlasni zminy lyszajutsja na misci.
 setlocal
-title Alanec Godot
+title Alanec - Update
 cd /d "%~dp0"
 (
   where git >nul 2>nul || (echo Git is not installed: https://git-scm.com/download/win & pause & exit /b 1)
+  rem Odyn raz: projekt pereizhdzhaje z teky godot u korin.
+  if exist "godot\project.godot" (
+    tasklist | find /i "godot" >nul && (echo Please close Godot completely and run this file again. & pause & exit /b 1)
+    del /q "godot\*.idsig" 2>nul
+    git checkout -q -- "godot/export_presets.cfg"
+    if exist "godot\*.apk" move /y "godot\*.apk" . >nul
+  )
   echo Checking GitHub...
-  git fetch origin godot-core || (echo No connection to GitHub. & pause & exit /b 1)
+  git remote set-branches origin main
+  git fetch origin main || (echo No connection to GitHub. & pause & exit /b 1)
   git add -A
   git diff --cached --quiet FETCH_HEAD && (git reset -q FETCH_HEAD & echo. & echo DONE. You already have the latest version. & pause & exit /b 0)
-  git pull --rebase --autostash origin godot-core || (echo. & echo Something went wrong. Send a screenshot of this window to Claude. & pause & exit /b 1)
-  echo.
+  git -c merge.directoryRenames=true pull --rebase --autostash origin main || (echo. & echo Something went wrong. Send a screenshot of this window to Claude. & pause & exit /b 1)
   git reset -q
-  echo DONE. Return to Godot, it will reload the files.
+  git branch -M main
+  git branch -q -u origin/main
+  if exist "godot\.godot" if not exist ".godot" move "godot\.godot" ".godot" >nul
+  if exist "godot\android" if not exist "android" move "godot\android" "android" >nul
+  if exist "godot" rmdir "godot" 2>nul
+  echo.
+  echo DONE. The project is here: %~dp0project.godot
   pause
   exit /b 0
 )

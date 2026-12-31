@@ -1,1 +1,0 @@
-package android.graphics; public class Rect{int a,b,c,d;public void set(int x,int y,int z,int w){a=x;b=y;c=z;d=w;}}

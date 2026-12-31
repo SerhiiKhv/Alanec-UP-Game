@@ -1,1 +1,0 @@
-package android.graphics; public class Bitmap{java.awt.image.BufferedImage image;}

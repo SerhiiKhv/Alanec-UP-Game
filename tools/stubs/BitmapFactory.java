@@ -1,1 +1,0 @@
-package android.graphics; public class BitmapFactory{public static Bitmap decodeResource(android.content.res.Resources r,int i){try{Bitmap b=new Bitmap();b.image=javax.imageio.ImageIO.read(new java.io.File("actor"+i+".png"));return b;}catch(Exception e){throw new Error(e);}}}
