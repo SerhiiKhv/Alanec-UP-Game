@@ -127,23 +127,5 @@ func _draw_birds() -> void:
 		if way < 0 or way > 1:
 			continue
 		var at := Vector2(747 + 614 * way, 114 - 46 * sin(way * PI) + (1 if i % 2 == 0 else -1) * i * 6 + sin(_t * 1.6 + i) * 6)
-		var phase := _t * 12 + i * 2.4
-		var flap := clampf(.55 + .6 * sin(_t * 1.84 + i), 0, 1)
-		var a := sin(phase) * flap
-		var tip := sin(phase - .83) * flap
-		var span := (16 - i * 1.1) * (1 - way * .32)
-		var ink := Color(Color("28243d"), .78 * minf(1, minf(way, 1 - way) * 7))
-		_birds.draw_set_transform(at, deg_to_rad(-13 + 26 * way), Vector2.ONE * span)
-		_birds.draw_circle(Vector2(.05, 0), .16, ink)
-		for side: int in [-1, 1]:
-			var end := Vector2(side, -.2 - tip * .67)
-			var points := PackedVector2Array()
-			var index := PackedInt32Array()
-			for k in 7:
-				var u := k / 6.0
-				points.append(Vector2(.13, 0).bezier_interpolate(Vector2(.4 * side, -.29 - a * .29), Vector2(.69 * side, -.35 - a * .29), end, u))
-				points.append(Vector2(-.15, .05).bezier_interpolate(Vector2(.32 * side, -.16 - a * .25), Vector2(.7 * side, -.24 - a * .25), end, u))
-				if k > 0:
-					index.append_array([k * 2 - 2, k * 2 - 1, k * 2, k * 2 - 1, k * 2 + 1, k * 2])
-			RenderingServer.canvas_item_add_triangle_array(_birds.get_canvas_item(), index, points, PackedColorArray([ink]))
+		LivingArt.bird(_birds, at, deg_to_rad(-13 + 26 * way), (16 - i * 1.1) * (1 - way * .32), _t + i * .2, Color(Color("28243d"), .78 * minf(1, minf(way, 1 - way) * 7)))
 	_birds.draw_set_transform(Vector2.ZERO)

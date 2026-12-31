@@ -34,7 +34,8 @@ func place() -> void:
 	if r.is_empty():
 		close()
 		return
-	picture.texture = Ui.tex(SCENES[_path])
+	place_key = SCENES[_path]
+	picture.texture = Ui.tex(Places.art(place_key))
 	var d := War.row("descents", _path)
 	var left := [steps(1), Ui.text(RegionPlace.tries(r), 19, Tone.GOLD), Ui.text("Після першого бою відкриються зала загадок і три бічні кімнати. Здоров'я, мана й ходи спільні для обох боїв. Відступ або поразка забирає спробу.", 19),
 		Ui.text("%s: %s" % [d.gate, RegionPlace.roles(d.keepers).to_lower()], 19, TONES[_path]), Ui.button("Почати: " + d.title, RegionPlace.fight.bind(_id, _path), "gem_swords")]

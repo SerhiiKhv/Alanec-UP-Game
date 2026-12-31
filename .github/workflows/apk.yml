@@ -55,6 +55,7 @@ jobs:
           timeout 180 ~/godot/godot --headless --path . --audio-driver Dummy res://tests/replay.tscn
           timeout 180 ~/godot/godot --headless --fixed-fps 60 --path . --audio-driver Dummy res://tests/war.tscn
           timeout 180 ~/godot/godot --headless --path . --audio-driver Dummy res://tests/studio.tscn
+          timeout 180 ~/godot/godot --headless --path . --audio-driver Dummy res://tests/places.tscn
 
       - name: Prepare Android SDK
         run: |

@@ -69,7 +69,7 @@ func place() -> void:
 		tag.position = b.position + Vector2(6, b.size.y - 24)
 		tag.mouse_filter = MOUSE_FILTER_IGNORE
 		_spots.add_child(tag)
-	spot(.8, .7, "Лія", func() -> void: open(ResidentWindow.new("LIA")), Tone.GOLD, [["gem_book", Tone.MINT]] if Story.can_talk(Game.world.people(), "LIA") else [], "gem_hero")
+	tag("LIA").spot(.8, .7, "Лія", func() -> void: open(ResidentWindow.new("LIA")), Tone.GOLD, [["gem_book", Tone.MINT]] if Story.can_talk(Game.world.people(), "LIA") else [], "gem_hero")
 	if _sheet_of == "list":
 		var list: Array = [Ui.heading("gem_scroll", "Замовлення", "оновлення через " + _reset())]
 		for n: Dictionary in _notices():

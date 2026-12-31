@@ -65,12 +65,14 @@ var _given := {}
 var _struck := false
 var _next := {}
 var _torches := true
+var _living := LivingArt.new()
 var _air := Color.WHITE
 
 
 func _ready() -> void:
 	for n: String in ["Torches", "Ground", "Contact", "SpikesBack", "SpikesFront", "Front"]:
 		_groups[n] = get_node("%" + n)
+	backdrop.add_sibling(_living)
 	var glow := GradientTexture2D.new()
 	glow.fill = GradientTexture2D.FILL_RADIAL
 	glow.fill_from = Vector2(.5, .5)
@@ -112,12 +114,14 @@ func enter(f: Dictionary) -> void:
 
 func _scene(f: Dictionary) -> void:
 	var s := BattleScenes.of(f)
-	backdrop.texture = Ui.tex("cinema_" + s[0])
+	var art := Places.art("cinema_" + String(s[0]))
+	backdrop.texture = Ui.tex(art)
 	_air = s[1]
 	_torches = s[0] == "coliseum"
 	var k := 1430.0 / backdrop.texture.get_width()
 	backdrop.scale = Vector2(k, k)
 	backdrop.position = Vector2(-65, -52 if _torches else -78)
+	_living.fit(art, backdrop.texture.get_size(), backdrop.position, k)
 
 
 func _line_up(f: Dictionary) -> void:
@@ -490,6 +494,7 @@ func step(dt: float) -> void:
 		d = cut
 		_struck = true
 	time += d
+	_living.step(d)
 	_lamps.clear()
 	_want = Vector3(650, 300, 1)
 	if spell == null:
@@ -632,6 +637,7 @@ func show_frame() -> void:
 		m.look(&"ambient", shine)
 		m.apply_look()
 	var dark := clampf(1 - dim * 1.35, .2, 1)
+	_living.dimmed = dark
 	var back := backdrop.material as ShaderMaterial
 	back.set_shader_parameter(&"ambient", Color(dark * .80, dark * .74, dark * .84) if _torches else Color(dark, dark, dark) * .84)
 	back.set_shader_parameter(&"glow", .08 + .04 * sin(time * 7.3))

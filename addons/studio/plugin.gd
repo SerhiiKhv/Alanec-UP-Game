@@ -1,18 +1,24 @@
 @tool
 extends EditorPlugin
-## Кнопка «Анімації» вгорі редактора.
+## Кнопки «Анімації» й «Місця» вгорі редактора.
 
-var _open: Button
+const ROOMS := [["Анімації", "Майстерня рухів героя й ворогів", "res://studio/studio.tscn"], ["Місця", "Локації, магазини, столиця й арени", "res://studio/places_studio.tscn"]]
+
+var _doors: Array[Button] = []
 
 
 func _enter_tree() -> void:
-	_open = Button.new()
-	_open.text = "Анімації"
-	_open.tooltip_text = "Майстерня рухів героя й ворогів"
-	_open.pressed.connect(func() -> void: EditorInterface.play_custom_scene("res://studio/studio.tscn"))
-	add_control_to_container(CONTAINER_TOOLBAR, _open)
+	for q: Array in ROOMS:
+		var b := Button.new()
+		b.text = q[0]
+		b.tooltip_text = q[1]
+		b.pressed.connect(func() -> void: EditorInterface.play_custom_scene(q[2]))
+		add_control_to_container(CONTAINER_TOOLBAR, b)
+		_doors.append(b)
 
 
 func _exit_tree() -> void:
-	remove_control_from_container(CONTAINER_TOOLBAR, _open)
-	_open.queue_free()
+	for b in _doors:
+		remove_control_from_container(CONTAINER_TOOLBAR, b)
+		b.queue_free()
+	_doors.clear()

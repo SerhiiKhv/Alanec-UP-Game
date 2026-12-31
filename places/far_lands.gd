@@ -15,5 +15,5 @@ func place() -> void:
 	for t: Dictionary in War.table().trails:
 		var on := Realm.trail_open(w, t.key)
 		var words: String = "Вежа, поверх %d" % (w.estate.cleared.get("TOWER", 0) + 1) if t.key == "TOWER" else t.title if on else t.title + ", закрито"
-		spot(SPOTS[t.key].x, SPOTS[t.key].y, words, func() -> void: open(TrailPlace.new(t.key)), Tone.GOLD if on else Tone.DIM)
-	spot(.5, .95, "До локацій", close, Tone.GOLD, [], "gem_back")
+		tag(t.key, false).spot(SPOTS[t.key].x, SPOTS[t.key].y, words, func() -> void: open(TrailPlace.new(t.key)), Tone.GOLD if on else Tone.DIM)
+	tag("back").spot(.5, .95, "До локацій", close, Tone.GOLD, [], "gem_back")

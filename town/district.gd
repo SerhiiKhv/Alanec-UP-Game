@@ -37,30 +37,30 @@ func place() -> void:
 		curio(Story.table().curios[_key])
 	match _key:
 		"library":
-			spot(.49, .72, "Хроніки героя", func() -> void: open(ChronicleWindow.new()), Tone.GOLD, [] if Story.finished(Game.world.story()) else [["gem_book", Tone.MINT]])
-			spot(.86, .57, "Кодекс світу", func() -> void: open(CodexWindow.new()))
+			tag("chronicle").spot(.49, .72, "Хроніки героя", func() -> void: open(ChronicleWindow.new()), Tone.GOLD, [] if Story.finished(Game.world.story()) else [["gem_book", Tone.MINT]])
+			tag("codex").spot(.86, .57, "Кодекс світу", func() -> void: open(CodexWindow.new()))
 			return
 		"stable":
 			for q: Array in [[1, .095, .69], [2, .33, .86], [0, .81, .73]]:
-				spot(q[1], q[2], Story.table().steeds[q[0]].get_slice("· ", 1) + (", осідлано" if s.mount == q[0] else ""), _open.bind(q[0]))
+				tag("steed_%d" % q[0], false).spot(q[1], q[2], Story.table().steeds[q[0]].get_slice("· ", 1) + (", осідлано" if s.mount == q[0] else ""), _open.bind(q[0]))
 		"garden":
 			for i in 3:
 				var b: Variant = s.beds[i]
 				var words: String = "Грядка %d" % (i + 1) if b == null else "Зібрати" if now >= b.ready else Story.row("crops", b.crop).title
-				spot(.09 + .41 * i, .68 if i == 1 else .86, words, _open.bind(i), Tone.MINT if b and now >= b.ready else Tone.GOLD)
+				tag("bed_%d" % i, false).spot(.09 + .41 * i, .68 if i == 1 else .86, words, _open.bind(i), Tone.MINT if b and now >= b.ready else Tone.GOLD)
 		"temple":
-			spot(.48, .58, "Молитва", _open.bind(0))
-			spot(.88, .82, "Очищення", _open.bind(1))
+			tag("prayer").spot(.48, .58, "Молитва", _open.bind(0))
+			tag("cleanse").spot(.88, .82, "Очищення", _open.bind(1))
 		"bank":
-			spot(.85, .62, "Сховище, %d" % s.bank, _open.bind(0), Tone.GOLD, [], "gem_coin")
+			tag("vault", false).spot(.85, .62, "Сховище, %d" % s.bank, _open.bind(0), Tone.GOLD, [], "gem_coin")
 		"tavern":
-			spot(.5, .54, "Запитати Нелю", _open.bind(0))
-			spot(.15, .84, "Забрати платню" if s.jobDay == day and s.done and s.job else "Доручення", _open.bind(1))
+			tag("talk").spot(.5, .54, "Запитати Нелю", _open.bind(0))
+			tag("errand", false).spot(.15, .84, "Забрати платню" if s.jobDay == day and s.done and s.job else "Доручення", _open.bind(1))
 		"coliseum":
-			spot(.49, .45, "Кубок столиці, %d із 3" % Realm.arena_wins(w, day), _open.bind(0))
-			spot(.16, .8, "Тренування", _open.bind(1))
+			tag("cup", false).spot(.49, .45, "Кубок столиці, %d із 3" % Realm.arena_wins(w, day), _open.bind(0))
+			tag("training").spot(.16, .8, "Тренування", _open.bind(1))
 		_:
-			spot(.5, .7, "Зачинено", _open.bind(0), Tone.DIM)
+			tag("closed_" + _key).spot(.5, .7, "Зачинено", _open.bind(0), Tone.DIM)
 	if _at < 0:
 		return
 	var kids: Array = [_stable, _garden, _temple, _bank, _tavern, _coliseum][["stable", "garden", "temple", "bank", "tavern", "coliseum"].find(_key)].call() if _key not in ["dark", "palace"] else \

@@ -3,6 +3,13 @@ extends GameWindow
 ## Місце на весь екран: картина, назва, позначки на предметах, аркуш із подробицями праворуч.
 
 var picture := TextureRect.new()
+## Ключ місця в data/places.json: назва початкової картини.
+var place_key := ""
+## Таблички на картині для майстерні: {id, words, x, y, fixed, node}.
+var placed: Array[Dictionary] = []
+var living := LivingArt.new()
+var _tag := ""
+var _fixed := true
 var _spots := Control.new()
 var _sheet := MarginContainer.new()
 var _bar := HBoxContainer.new()
@@ -17,7 +24,8 @@ func _init(title: String, art: String, tint := false) -> void:
 	_name = title
 	_card.queue_free()
 	_center.visible = false
-	picture.texture = Ui.tex(art)
+	place_key = art
+	picture.texture = Ui.tex(Places.art(art))
 	picture.set_anchors_preset(PRESET_FULL_RECT)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -25,6 +33,7 @@ func _init(title: String, art: String, tint := false) -> void:
 	if tint and Game.air.light < .25:
 		picture.modulate = Color(.56, .56, .84)
 	add_child(picture)
+	add_child(living)
 	var shade := ColorRect.new()
 	shade.set_anchors_preset(PRESET_FULL_RECT)
 	shade.mouse_filter = MOUSE_FILTER_IGNORE
@@ -58,6 +67,16 @@ func _ready() -> void:
 func _process(dt: float) -> void:
 	_t += dt
 	picture.queue_redraw()
+	var art := picture.texture.get_size()
+	var k := maxf(size.x / art.x, size.y / art.y)
+	living.fit(art_name(), art, (size - art * k) / 2, k)
+	living.step(dt)
+	FxGroup.tick(_t)
+
+
+## Назва картини, яку зараз видно.
+func art_name() -> String:
+	return picture.texture.resource_path.get_file().get_basename()
 
 
 ## Порошинки світла, що ліниво пливуть угору.
@@ -81,6 +100,7 @@ func _draw_now() -> void:
 	var at := 0
 	for s: ScrollContainer in _sheet.find_children("*", "ScrollContainer", true, false):
 		at = s.scroll_vertical
+	placed.clear()
 	Ui.clear(_spots)
 	Ui.clear(_sheet)
 	Ui.clear(_bar)
@@ -126,9 +146,25 @@ func on_art(x: float, y: float) -> Vector2:
 	return (size - art * k) / 2 + Vector2(x, y) * art * k
 
 
+## Ім'я наступної таблички для майстерні. fixed: напис сталий, його можна змінити.
+func tag(id: String, fixed := true) -> Scenery:
+	_tag = id
+	_fixed = fixed
+	return self
+
+
 ## Табличка на картині. marks: [малюнок, колір] маячків над нею.
 func spot(x: float, y: float, words: String, action: Callable, tone := Tone.GOLD, marks: Array = [], icon := "") -> void:
+	var id := _tag if _tag else words
+	var own := Places.spot(place_key, id)
+	if _fixed:
+		words = own.get("text", words)
+	x = own.get("x", x)
+	y = own.get("y", y)
 	var s := Spot.new(words, tone, marks, icon)
+	placed.append({"id": id, "words": words, "x": x, "y": y, "fixed": _fixed and words != "", "node": s})
+	_tag = ""
+	_fixed = true
 	s.pressed.connect(action)
 	_spots.add_child(s)
 	s.reset_size()
@@ -138,7 +174,7 @@ func spot(x: float, y: float, words: String, action: Callable, tone := Tone.GOLD
 
 ## Дрібниця, яку можна роздивитися.
 func curio(q: Dictionary) -> void:
-	spot(q.x, q.y, "", func() -> void: GameWindow.tell(get_parent(), q.title, q.text), Tone.FROST, [], "gem_eye")
+	tag(q.title).spot(q.x, q.y, "", func() -> void: GameWindow.tell(get_parent(), q.title, q.text), Tone.FROST, [], "gem_eye")
 
 
 ## Аркуш праворуч, частка ширини екрана.

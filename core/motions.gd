@@ -18,19 +18,19 @@ static func text(data: Dictionary) -> String:
 		for k: String in data[name]:
 			var v: Variant = data[name][k]
 			if v is Array and v and v[0] is Array:
-				var keys: Array = v.map(func(q: Array) -> String: return "\t\t\t" + _one(q))
+				var keys: Array = v.map(func(q: Array) -> String: return "\t\t\t" + line(q))
 				parts.append("\t\t\"%s\": [\n%s\n\t\t]" % [k, ",\n".join(keys)])
 			else:
-				parts.append("\t\t\"%s\": %s" % [k, _one(v)])
+				parts.append("\t\t\"%s\": %s" % [k, line(v)])
 		clips.append("\t\"%s\": {\n%s\n\t}" % [name, ",\n".join(parts)])
 	return "{\n%s\n}\n" % ",\n".join(clips)
 
 
-static func _one(v: Variant) -> String:
+static func line(v: Variant) -> String:
 	if v is Array:
-		return "[%s]" % ", ".join(v.map(_one))
+		return "[%s]" % ", ".join(v.map(line))
 	if v is Dictionary:
-		return "{%s}" % ", ".join(v.keys().map(func(k: String) -> String: return "\"%s\": %s" % [k, _one(v[k])]))
+		return "{%s}" % ", ".join(v.keys().map(func(k: String) -> String: return "\"%s\": %s" % [k, line(v[k])]))
 	if v is String:
 		return JSON.stringify(v)
 	return str(snappedf(v, .001)).trim_suffix(".0")
