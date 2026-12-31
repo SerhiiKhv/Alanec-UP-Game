@@ -4,6 +4,9 @@ extends Control
 
 signal closed
 
+## Аргументи, з якими вікно відкриється знову після бою; null — не відкривати.
+var again: Variant = null
+
 var body := MarginContainer.new()
 
 var _center := CenterContainer.new()
@@ -90,4 +93,12 @@ static func ask(host: Node, title: String, words: String, yes: String, action: C
 	var t := Ui.text(words, 21)
 	t.size_flags_vertical = SIZE_EXPAND_FILL
 	w.body.add_child(Ui.column([t, Ui.row([no, go])]))
+	host.add_child(w)
+
+
+## Коротке пояснення з однією кнопкою.
+static func tell(host: Node, title: String, words: String) -> void:
+	var w := GameWindow.new(title, 720, 300)
+	var t := Ui.text(words, 21)
+	w.body.add_child(Ui.column([Ui.scroll(t), Ui.button("Гаразд", w.close)]))
 	host.add_child(w)

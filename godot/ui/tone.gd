@@ -19,3 +19,5 @@ const FROST := Color("b7e7ff")
 const TIERS := [Color("decfea"), Color("68bfff"), Color("b966ff"), Color("ffac42"), Color("f097d4")]
 const XP := [Color("632795"), Color("b966ff"), Color("e6d2f5")]
 const BATTLE_XP := [Color("922c46"), Color("f14f39"), Color("ffac8b")]
+const ELEMENTS := {"PHYSICAL": Color("e1d4ff"), "FIRE": Color("ff7845"), "WATER": Color("74d5ff"), "LIGHTNING": Color("9ca3ff"), "LIGHT": Color("ffd464"), "DARK": Color("cf8aff"),
+	"POISON": Color("abed72"), "ARCANE": Color("e1d4ff")}

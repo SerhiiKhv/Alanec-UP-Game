@@ -24,8 +24,9 @@ func _draw() -> void:
 		for i in 13:
 			points.append(c + Vector2.from_angle(PI + PI / 2 * (k + i / 12.0)) * r)
 	var uv := PackedVector2Array()
+	var part := picture as AtlasTexture
 	for p in points:
-		uv.append(p / size)
+		uv.append((part.region.position + p / size * part.region.size) / part.atlas.get_size() if part else p / size)
 	draw_colored_polygon(points, Color("522565"))
 	draw_colored_polygon(points, Color.WHITE, uv, picture)
 	points.append(points[0])
