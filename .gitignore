@@ -9,6 +9,7 @@ local.properties
 *.p12
 *.apk
 *.aab
+*.idsig
 output/
 project.zip
 __pycache__/
