@@ -346,13 +346,19 @@ func start(what: String, path := "") -> bool:
 func act(action: String, target := "") -> Dictionary:
 	if not w.fight:
 		return {}
-	return _play(action, func(f: Dictionary, hits: Dictionary) -> Dictionary: return Duel.act(f, action, target, hits))
+	var t := _play(action, func(f: Dictionary, hits: Dictionary) -> Dictionary: return Duel.act(f, action, target, hits))
+	if t:
+		t.target = target
+	return t
 
 
 func enemy_turn() -> Dictionary:
 	if not w.fight:
 		return {}
-	return _play(Duel.intent(w.fight, Duel.unit(w.fight, w.fight.current)) if Duel.unit(w.fight, w.fight.current) else "", Duel.enemy)
+	var t := _play(Duel.intent(w.fight, Duel.unit(w.fight, w.fight.current)) if Duel.unit(w.fight, w.fight.current) else "", Duel.enemy)
+	if t:
+		t.enemy = true
+	return t
 
 
 func _play(action: String, step: Callable) -> Dictionary:

@@ -1,8 +1,11 @@
 class_name SettingsWindow
 extends GameWindow
-## Ім'я, ефекти, звук і копії прогресу.
+## Ім'я, квести, складність, копії прогресу, звук.
 
-const TABS := [["Копії даних", "gem_bag"], ["Профіль", "gem_hero"], ["Звук", "gem_sound"]]
+const TABS := [["Профіль", "gem_hero"], ["Квести", "gem_scroll"], ["Складність", "gem_swords"], ["Звук", "gem_sound"], ["Копії даних", "gem_bag"]]
+const COPIES := 4
+const LEVELS := [["Легкий", "Обсяг квестів ×0,75, XP і золото ×0,8. Рівні зростають повільніше."], ["Звичайний", "Базовий обсяг квестів і нагород."],
+	["Важкий", "Обсяг квестів ×1,3, XP і золото ×1,2. Рівні зростають швидше."]]
 
 var _page := VBoxContainer.new()
 var _buttons: Array[Button] = []
@@ -34,7 +37,7 @@ func show_tab(i: int) -> void:
 	_page.add_child(Ui.heading(TABS[i][1], TABS[i][0]))
 	_page.add_child(_status)
 	_say("")
-	[_copies, _profile, _sound][i].call()
+	[_profile, _quests, _difficulty, _sound, _copies][i].call()
 
 
 func _say(words: String) -> void:
@@ -79,7 +82,7 @@ func _confirm(text: String) -> void:
 	var who := "%s, рівень %d, %d зол., речей: %d." % [f.playerName if f.playerName else "Мисливець", Growth.life(f.xp, f.get("examIdx", -1)).level, Gear.decode(f.gear).gold, Gear.decode(f.gear).items.size()]
 	GameWindow.ask(get_parent(), "Замінити прогрес?", who + "\nПоточний прогрес перед заміною збережеться як локальна копія.", "Замінити", func() -> void:
 		var fine: bool = Game.import_text(text)
-		show_tab(0)
+		show_tab(COPIES)
 		_say("Прогрес завантажено" if fine else "Не вдалося завантажити прогрес"))
 
 
@@ -118,6 +121,27 @@ func _profile() -> void:
 	_page.add_child(Ui.label("Ім'я героя", 21, Tone.GOLD, false))
 	_page.add_child(Ui.row([field, keep]))
 	_page.add_child(Ui.row([Ui.text("Відблиски обладунків і зброї", 21), Switch.new(Game.armory.effects, func(on: bool) -> void: Game.set_effects(on))]))
+
+
+func _quests() -> void:
+	_page.add_child(Ui.button("Мої квести", func() -> void: Screens.open(CustomsWindow.new()), "gem_scroll"))
+	_page.add_child(Ui.button("Обрати вправи", func() -> void: Screens.open(ExercisesWindow.new()), "gem_body"))
+	_page.add_child(Ui.text("Нагадувань на телефон у цій версії ще немає.", 20, Tone.DIM))
+
+
+func _difficulty() -> void:
+	var now: int = Game.fields.diff
+	var line := Ui.row([], 8)
+	for i in LEVELS.size():
+		var b := Ui.button(LEVELS[i][0], func() -> void:
+			Game.days.set_difficulty(i)
+			show_tab(2), "", &"Tab")
+		b.toggle_mode = true
+		b.set_pressed_no_signal(i == now)
+		line.add_child(Ui.wide(b))
+	_page.add_child(line)
+	_page.add_child(Ui.text(LEVELS[now][1], 22))
+	_page.add_child(Ui.text("Зміна діє одразу, якщо сьогодні ще нічого не виконано, інакше з наступного дня.", 20, Tone.DIM))
 
 
 func _sound() -> void:

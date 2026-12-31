@@ -12,20 +12,19 @@ var _hit := false
 
 
 func _init() -> void:
-	title = "Вогняний спис"
 	clip = "spear"
 	tint = Magic.HOT
 	length = 2.1
 
 
 func _aim(from: Vector2) -> float:
-	return (b.golem.center() + Vector2(0, 4) - from).angle()
+	return (b.target.center() + Vector2(0, 4) - from).angle()
 
 
 func step(t: float, dt: float) -> void:
 	var m := b.magic
 	var h := b.hero.palm()
-	var target := b.golem.center()
+	var target := b.target.center()
 	if t < RELEASE:
 		var k := smoothstep(0.12, 0.85, t)
 		b.focus(Vector2(400, 330), 1 + 0.10 * k)
@@ -55,12 +54,12 @@ func step(t: float, dt: float) -> void:
 			m.smoke(_at - Vector2(110, 0), 1, Color(.20, .13, .13), Vector2(12, 8), 0.4, 16, 48, 0.7, 20)
 		if u >= 1:
 			_hit = true
-			b.fire_hit(b.golem, target)
-			b.damage(b.golem, 46, tint, "Горіння")
+			b.fire_hit(b.target, target)
+			b.strike(b.target, 1, tint)
 	if _hit:
 		b.dim *= exp(-dt * 2.2)
 		if t < 1.5:
-			b.focus(Vector2(700, 330), 1.06)
+			b.focus(Vector2(b.target.home.x - 110, 330), 1.06)
 
 
 func under(t: float, g: FxGroup) -> void:

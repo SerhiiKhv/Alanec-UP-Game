@@ -1,49 +1,133 @@
 extends SceneTree
-## godot --headless --path godot --script res://tests/soak.gd
-## Багато дій поспіль за різної частоти кадрів: бій не зависає, числа скінченні, кожен удар рахується один раз.
+## godot --headless --path godot --script res://tests/soak.gd [-- збереження]
+## Справжні бої поспіль за різної частоти кадрів: показ не зависає, числа скінченні,
+## сума показаної шкоди збігається з правилами, усі дії мають свій показ.
 
-const EXPECT := {"slash": 1, "spear": 1, "shards": 5, "spark": 1, "meteor": 2, "golem": 1, "shade": 1, "win": 0}
 const BEATS := [1.0 / 60, 1.0 / 60, 1.0 / 30, 1.0 / 120, 0.05]
+const FIGHTS := ["training", "trial:TOWER", "trial:ICE", "training", "trial:FIRE", "training"]
+const ROLES := ["TANK", "GRUNT", "ASSASSIN", "BERSERK", "BOSS", "EMBER", "FROST", "HEALER", "MAGE"]
+
+var bad := 0
+var shown := {}
 
 
+# Класи бою тут без типів: сценарій читається раніше за автозавантаження.
 func _init() -> void:
 	await process_frame
-	var b: Battle = load("res://battle/colosseum.tscn").instantiate()
-	root.add_child(b)
-	await process_frame
-	b.set_process(false)
-	var hits := [0]
-	b.hurt.connect(func(_f: Figure, _n: int, _at: Vector2, _c: Color, _s: String) -> void: hits[0] += 1)
-	var bad := 0
+	var game: Node = root.get_node("Game")
+	game.folder = "user://check/"
+	DirAccess.make_dir_recursive_absolute("user://check/history")
+	var a := OS.get_cmdline_user_args()
+	if a:
+		game.import_text(FileAccess.get_file_as_string(a[0]))
+	game.newborn = false
+	seed(11)
+	var acts: Array = War.table().skills.filter(func(s: Dictionary) -> bool: return s.kind != "PASSIVE").map(func(s: Dictionary) -> String: return s.id)
+	var next := 0
+	var turns := 0
 	var frames := 0
-	var step_us := 0
-	var show_us := 0
+	var us := 0
 	var worst := 0
-	for round_ in 6:
-		for name: String in EXPECT:
-			hits[0] = 0
-			if not b.perform(name):
-				printerr("ПОМИЛКА: дія не почалась: ", name)
-				bad += 1
+	for round_ in 18:
+		game.world.w.fight = null
+		game.world.w.result = null
+		game.world.w.estate.attempts = 0
+		if not game.world.start(FIGHTS[round_ % FIGHTS.size()]):
+			game.world.start("training")
+		var f: Dictionary = game.world.w.fight
+		_cast(f, round_)
+		var b: Variant = load("res://battle/colosseum.tscn").instantiate()
+		root.add_child(b)
+		current_scene = b
+		await process_frame
+		b.set_process(false)
+		b.get_node("HudLayer/Hud").set_process(false)
+		var lost := {}
+		b.hurt.connect(func(who: Figure, n: int, _at: Vector2, _c: Color, _s: String) -> void:
+			var id: String = "hero" if who == b.hero else who.id
+			lost[id] = lost.get(id, 0) + n)
+		for step in 60:
+			var now: Variant = game.world.w.fight
+			if not now or now.status != "ACTIVE" or Duel.in_chamber(now):
+				break
+			var turn := {}
+			if Duel.hero_turn(now):
+				var h := Duel.hero(now)
+				h.mp = h.maxMp
+				h.hp = maxi(h.hp, h.maxHp / 2)
+				now.cd = {}
+				now.energy = 100
+				now.pots = 2
+				now.manaPots = 1
+				var id: String = acts[next % acts.size()]
+				if step % 6 == 5:
+					id = ["attack", "defend", "potion", "mana", "attack"][step / 6 % 5]
+				else:
+					next += 1
+				var s := War.skill(id)
+				if s.get("kind") == "ULTIMATE":
+					for k: String in now.skills.keys():
+						if War.skill(k).kind == "ULTIMATE":
+							now.skills.erase(k)
+				if s:
+					now.skills[id] = 5
+				b.fight = now
+				b.sync()
+				turn = game.world.act("ultimate" if s.get("kind") == "ULTIMATE" else id, "")
+			else:
+				turn = game.world.enemy_turn()
+			if turn.is_empty():
+				if not Duel.hero_turn(now):
+					_fail("ворог не зробив ходу")
+					break
+				continue
+			lost.clear()
+			b.show_turn(turn)
+			shown[b.act] = shown.get(b.act, 0) + 1
+			turns += 1
 			var n := 0
 			while b.busy() and n < 1500:
 				var t0 := Time.get_ticks_usec()
 				b.step(BEATS[(round_ + n) % 5])
-				var t1 := Time.get_ticks_usec()
 				b.show_frame()
-				var t2 := Time.get_ticks_usec()
-				step_us += t1 - t0
-				show_us += t2 - t1
-				worst = maxi(worst, t2 - t0)
+				var spent := Time.get_ticks_usec() - t0
+				us += spent
+				worst = maxi(worst, spent)
 				frames += 1
 				n += 1
-				if not (b.hero.pose.tip.is_finite() and b.golem.at.is_finite() and b.shade.at.is_finite() and b.camera.position.is_finite()):
-					printerr("ПОМИЛКА: нескінченне число: ", name)
-					bad += 1
-			if n >= 1500 or hits[0] != EXPECT[name]:
-				printerr("ПОМИЛКА: %s: кадрів %d, влучань %d замість %d" % [name, n, hits[0], EXPECT[name]])
-				bad += 1
-	print("48 дій, %d кадрів, розрахунок %.2f мс, показ %.2f мс, найдовший %.1f мс" % [frames, step_us / 1000.0 / frames, show_us / 1000.0 / frames, worst / 1000.0])
+				if not (b.hero.pose.tip.is_finite() and b.camera.position.is_finite() and b.foes.all(func(m: Figure) -> bool: return m.at.is_finite())):
+					_fail("нескінченне число: " + b.act)
+			if n >= 1500:
+				_fail("завис показ: %s" % turn.action)
+			var after: Dictionary = turn.after
+			for u: Dictionary in turn.before.units:
+				var v := Duel.unit(after, u.id)
+				if v and turn.hits.has(u.id) and v.hp < u.hp and lost.get(u.id, 0) != u.hp - v.hp:
+					_fail("%s %s: показано %d, у правилах %d" % [turn.action, u.id, lost.get(u.id, 0), u.hp - v.hp])
+				if v and b.vital[u.id].hp != v.hp:
+					_fail("%s: видиме здоров'я відстає" % turn.action)
+		b.free()
+	print("%d ходів, %d кадрів, у середньому %.2f мс, найдовший %.1f мс" % [turns, frames, us / 1000.0 / frames, worst / 1000.0])
+	print("Показано: ", shown)
 	print("Прогін пройдено" if bad == 0 else "Помилок: %d" % bad)
-	b.free()
 	quit(1 if bad else 0)
+
+
+func _fail(words: String) -> void:
+	bad += 1
+	if bad < 15:
+		printerr("ПОМИЛКА: ", words)
+
+
+## Щоб у прогоні побували всі ролі й гурти від одного до п'яти ворогів.
+static func _cast(f: Dictionary, k: int) -> void:
+	var like: Dictionary = Duel.foes(f)[0]
+	f.units = [Duel.hero(f)]
+	for i in 1 + k % 5:
+		var u: Dictionary = like.duplicate(true)
+		u.role = ROLES[(k * 2 + i) % ROLES.size()]
+		u.id = "e%d" % (i + 1)
+		u.maxHp *= 3
+		u.hp = u.maxHp
+		f.units.append(u)
+	f.current = "hero"

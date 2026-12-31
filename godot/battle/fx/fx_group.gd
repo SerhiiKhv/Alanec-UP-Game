@@ -6,6 +6,10 @@ const RAMP := {
 	"fire": [Color(1, .95, .72), Color(1, .52, .10), Color(.50, .07, .02)],
 	"ice": [Color(.92, 1, 1), Color(.35, .78, 1), Color(.04, .20, .52)],
 	"torch": [Color(1, .86, .50), Color(1, .48, .11), Color(.45, .06, .02)],
+	"sun": [Color(1, 1, .9), Color(1, .84, .36), Color(.55, .28, .03)],
+	"dark": [Color(.95, .8, 1), Color(.58, .2, .95), Color(.16, .02, .32)],
+	"venom": [Color(.95, 1, .75), Color(.45, .85, .15), Color(.06, .28, .03)],
+	"arcane": [Color(1, .92, 1), Color(.85, .45, 1), Color(.3, .05, .45)],
 }
 
 static var _mask: ShaderMaterial

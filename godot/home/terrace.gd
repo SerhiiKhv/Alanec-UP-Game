@@ -2,8 +2,6 @@ class_name Terrace
 extends Node2D
 ## Головний екран. Предмети на терасі натискаються, кнопки дублюють їх.
 
-const LATER := "%s ще у старій версії гри"
-
 @onready var valley: Valley = %Valley
 @onready var _hud: Control = %Hud
 @onready var _windows: Control = %Windows
@@ -25,7 +23,12 @@ func _ready() -> void:
 	%Settings.pressed.connect(func() -> void: open(SettingsWindow.new()))
 	%Bag.pressed.connect(func() -> void: open(BagWindow.new()))
 	%Progress.pressed.connect(_profile.bind(2))
-	%Arena.pressed.connect(_travel)
+	%Skills.pressed.connect(func() -> void: Screens.open(SkillsWindow.new()))
+	for q: Array in [["Квести", "gem_scroll", QuestsWindow], ["Столиця", "gem_castle", Capital], ["Локації", "gem_compass", Atlas]]:
+		var b := Ui.button(q[0], func() -> void: Screens.open(q[2].new()), q[1])
+		b.custom_minimum_size = Vector2(168, 62)
+		b.name = q[0]
+		%Ways.add_child(b)
 	%Look.pressed.connect(_set_looking.bind(true))
 	%Hints.pressed.connect(_toggle_hints)
 	for s: Button in %Spots.get_children():
@@ -34,13 +37,29 @@ func _ready() -> void:
 	Sound.score("home")
 	_weather()
 	_refresh()
+	_return_to_fight()
 	if Game.warning:
 		Screens.say(Game.warning)
 		Game.warning = ""
 	if Game.newborn:
 		Game.newborn = false
 		GameWindow.ask(_windows, "Вітаю на терасі!", "Маєш прогрес у старій версії? Збережи його там у файл (Налаштування, Копії даних) і завантаж сюди. Стара гра лишиться незмінною.",
-			"Вибрати файл", func() -> void: open(SettingsWindow.new()))
+			"Вибрати файл", func() -> void: open(SettingsWindow.new(4)))
+	elif Game.fields.reportPending and Game.fields.lastReport:
+		Game.fields.reportPending = false
+		Game.save()
+		Screens.open(WeekWindow.new())
+
+
+## Незакінчений бій чекає: одна кнопка повертає на арену.
+func _return_to_fight() -> void:
+	if not Game.world.w.fight:
+		return
+	var b := Ui.button("Повернутися до бою", func() -> void: Screens.go("colosseum"), "gem_swords")
+	b.custom_minimum_size = Vector2(330, 62)
+	b.name = "Fight"
+	%Ways.add_child(b)
+	%Ways.move_child(b, 0)
 
 
 func open(w: GameWindow) -> void:
@@ -67,24 +86,11 @@ func _touch(what: String) -> void:
 		"Crest":
 			_profile(3)
 		"Map":
-			_travel()
+			Screens.open(Atlas.new())
 		"Book":
-			Screens.say(LATER % "Щоденні квести")
+			Screens.open(QuestsWindow.new())
 		"Castle":
-			Screens.say(LATER % "Столиця")
-
-
-func _travel() -> void:
-	var w := GameWindow.new("Локації", 860, 520)
-	var pic := TextureRect.new()
-	pic.texture = Ui.tex("cinema_coliseum")
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	pic.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	w.body.add_child(Ui.column([pic, Ui.heading("gem_swords", "Колізей"),
-		Ui.text("Пробна арена: рухи героя, чотири закляття, голем і тінь. Числа поки тимчасові, прогрес не змінюється.", 20),
-		Ui.button("Вийти на арену", func() -> void: Screens.go("colosseum"), "gem_swords")]))
-	open(w)
+			Screens.open(Capital.new())
 
 
 func _refresh() -> void:
@@ -99,6 +105,8 @@ func _refresh() -> void:
 		valley.hero.key = Game.look.key
 	var fresh := Game.armory.fresh.size()
 	(%Bag as Orb).badge = str(fresh) if fresh else ""
+	var left := Game.days.left()
+	(%Ways.get_node("Квести") as Button).text = "Квести, %d" % left if left else "Квести"
 
 
 func _weather() -> void:

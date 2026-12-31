@@ -1,6 +1,6 @@
 class_name IceShards
 extends Spell
-## Льодяні уламки: п'ять кристалів ростуть над головою й летять по черзі в обох ворогів.
+## Льодяні уламки: п'ять кристалів ростуть над головою й летять по черзі в цілі.
 
 class Shard:
 	var at: Vector2
@@ -19,7 +19,6 @@ var _finished := 0.0
 
 
 func _init() -> void:
-	title = "Льодяні уламки"
 	clip = "shards"
 	tint = Magic.COLD
 	length = 2.7
@@ -32,7 +31,7 @@ func _prepare() -> void:
 		s.now = s.at
 		s.born = 0.24 + i * 0.065
 		s.go = 0.98 + i * 0.066
-		s.target = b.shade if i % 2 else b.golem
+		s.target = b.marks[i % b.marks.size()]
 		s.jitter = Vector2(randf_range(-30, 30), randf_range(-50, 46))
 		s.size = randf_range(0.9, 1.12)
 		s.phase = randf() * 9
@@ -75,7 +74,7 @@ func step(t: float, dt: float) -> void:
 		if u >= 1:
 			q.hit = true
 			b.ice_hit(q.target, to)
-			b.damage(q.target, 12 if q.target == b.shade else 9, tint)
+			b.strike(q.target, 1.0 / _list.filter(func(x: Shard) -> bool: return x.target == q.target).size(), tint)
 	if _finished == 0 and _list.all(func(q: Shard) -> bool: return q.hit):
 		_finished = t
 		b.shake = maxf(b.shake, 0.5)

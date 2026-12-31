@@ -110,12 +110,10 @@ func _activity() -> void:
 			["gem_swords", "Бойовий XP", str(f.combatXp)]]:
 		grid.add_child(Ui.panel(Ui.row([Ui.icon(q[0], 52), Ui.column([Ui.label(q[1], 19, Tone.LILAC), Ui.label(q[2], 24, Color.WHITE, false)], 0)], 12)))
 	_page.add_child(grid)
-	_page.add_child(Ui.text("Стан на %s. Квести виконуй у старій версії, потім завантаж сюди свіжий файл прогресу." % _date(f.day), 19, Tone.DIM))
-
-
-static func _date(day: String) -> String:
-	var p := day.split("-")
-	return "%s.%s.%s" % [p[2], p[1], p[0]] if p.size() == 3 else day
+	var line := Ui.row([], 8)
+	for q: Array in [["Цілі", "gem_trophy", GoalsWindow], ["Журнал", "gem_book", JournalWindow], ["Звіти", "gem_report", ReportsWindow]]:
+		line.add_child(Ui.wide(Ui.button(q[0], func() -> void: Screens.open(q[2].new()), q[1])))
+	_page.add_child(line)
 
 
 func _feats() -> void:

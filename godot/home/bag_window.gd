@@ -321,5 +321,15 @@ func _effects() -> Control:
 		words.add_child(Ui.text(l, 20, Tone.LILAC))
 	if b.lines.is_empty():
 		words.add_child(Ui.text("Комплект діє від 3 справних речей, пасивні ефекти з епічної рідкості.", 20, Tone.DIM))
+	var counts := Realm.set_counts(Game.gear.items)
+	for f: int in counts:
+		var t: Dictionary = War.table().talents[f - 2]
+		var class_: String = War.row("branches", GearCatalog.BRANCH_KEYS[f - 2]).label
+		if counts[f] < 3:
+			words.add_child(Ui.text("%s, %d з 8: талант «%s» почне діяти від 3 речей" % [class_, counts[f], t.title], 20, Tone.DIM))
+		elif Realm.trained(Game.world.w.build, f):
+			words.add_child(Ui.text("%s: %s" % [t.title, Realm.talent_text(t, counts[f])], 20, Tone.GOLD))
+		else:
+			words.add_child(Ui.text("%s: %s. Вивчи будь-яку навичку класу «%s»" % [t.title, Realm.talent_text(t, counts[f]), class_], 20, Tone.PEACH))
 	words.add_child(Ui.text("Основний XP розвитку від речей не залежить.", 19, Tone.DIM))
 	return Ui.scroll(Ui.column([Ui.heading("gem_swords", "Ігрові характеристики"), stats, Ui.heading("gem_spark", "Ефекти"), Ui.panel(words)]))

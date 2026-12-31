@@ -13,6 +13,8 @@ class Chunk:
 
 const PELVIS := Vector2(320, 280)
 
+const MOVES := {"strike": "golemHit", "cast": "golemHit", "mend": "golemBrace", "brace": "golemBrace", "hurt": "golemHurt", "dodge": "golemDodge"}
+
 var fist: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 var bones: Dictionary[String, Transform2D] = {}
 
@@ -25,15 +27,20 @@ var _chunks: Dictionary[String, Chunk] = {}
 
 func _init() -> void:
 	sheet = Sheet.read("res://battle/art/foes.json")
-	home = Vector2(800, 534)
 	size = 0.585
+	reach = 330.0
+	tone = Color(1, .55, .2)
 	tint = Color(1.2, 1.14, 1.16)
 	at = home
 
 
+func clips() -> Dictionary:
+	return MOVES
+
+
 func step(dt: float, hero: Vector2) -> void:
 	var h := tick(dt)
-	var p := place(330, hero + Vector2(0, 2))
+	var p := place(reach * size / .585, hero + Vector2(0, 2))
 	var b := sin(time * 1.8)
 	var q := 0.35 if playing() else 1.0
 	var vx := (p.x - _last_x) / h if h > 0 and not is_nan(_last_x) else 0.0
@@ -95,7 +102,7 @@ func die() -> void:
 		i += 1
 
 
-## Кожна частина падає окремо й гасне. Для наступного показу голем збирається знову.
+## Кожна частина падає окремо й гасне.
 func _crumble(h: float) -> void:
 	dead += h
 	for n in _chunks:
@@ -103,7 +110,7 @@ func _crumble(h: float) -> void:
 		var s := sheet.parts[n].size
 		var m := _middle(n)
 		var floor_y := at.y - minf(s.x, s.y) * 0.22
-		if dead > c.delay and dead < 3:
+		if dead > c.delay:
 			c.speed.y += 1500 * h
 			c.shift += c.speed * h
 			c.angle += c.spin * h
@@ -113,22 +120,18 @@ func _crumble(h: float) -> void:
 					chunk_landed.emit(Vector2(m.x + c.shift.x, at.y))
 				c.speed = Vector2(c.speed.x * 0.5, c.speed.y * -0.18)
 				c.spin *= 0.35
-		elif dead >= 3:
-			var u := 1 - exp(-h * 8)
-			c.shift -= c.shift * u
-			c.angle -= c.angle * u
-	if dead > REVIVE:
-		dead = -1
-		_chunks.clear()
 
 
 func build(out: FigureMesh) -> void:
+	if gone():
+		return
+	var a := 1 - smoothstep(1.0, GONE, dead)
 	for n: String in FoeClips.RIG.golem.order:
 		var m := bones[n]
 		if _chunks.has(n):
 			m = Calc.turn(_middle(n), _chunks[n].angle, _chunks[n].shift) * m
-		out.part(sheet, n, m)
+		out.part(sheet, n, m, 1.0, a)
 
 
 func glow_now() -> float:
-	return maxf(-0.7, 1 - dead * 1.6) if dead >= 0 and dead < 3 else glow - frost * 0.75
+	return maxf(-0.7, 1 - dead * 1.6) if dead >= 0 else glow - frost * 0.75

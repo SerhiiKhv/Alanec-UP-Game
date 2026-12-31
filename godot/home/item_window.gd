@@ -120,4 +120,10 @@ func _actions(i: Item) -> Control:
 		GameWindow.ask(get_parent(), "Розібрати?", "«%s» стане уламками: %d." % [i.title(), Item.SHARDS[i.tier]], "Розібрати", Game.dismantle.bind(i.id)), i.worn or safe, &"Tab")
 	var held := Game.armory.locks.has(i.id)
 	var guard := _wide("Захищено набором" if safe and not held else "Зняти захист" if held else "Захистити", Game.lock.bind(i.id, not held), safe and not held, &"Tab")
-	return Ui.column([Ui.row([wear_, better, mend], 8), Ui.row([sell, parts, guard], 8)], 8)
+	var rows: Array = [Ui.row([wear_, better, mend], 8), Ui.row([sell, parts, guard], 8)]
+	var r := Game.world.temper(i)
+	if r:
+		var have: int = Game.world.w.materials.get(r.material, 0)
+		rows.append(_wide("Покращити без уламків: %d зол. + %s %d з %d" % [r.gold, String(War.row("materials", r.material).title).to_lower(), have, r.count],
+			func() -> void: Game.world.forge(r), not Game.world.affordable(r)))
+	return Ui.column(rows, 8)

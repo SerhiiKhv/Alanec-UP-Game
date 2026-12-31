@@ -13,6 +13,8 @@ var _veil := ColorRect.new()
 var _going := false
 var _host := Control.new()
 var _gain := {}
+## Місця, з яких пішли в бій: після нього вони відкриються знову.
+var _trail := []
 var _moments := []
 var _notes := []
 var _pay := PanelContainer.new()
@@ -121,15 +123,23 @@ func go(place: String) -> void:
 	_going = true
 	_veil.mouse_filter = Control.MOUSE_FILTER_STOP
 	var path: String = PLACES[place]
+	if place == "colosseum":
+		_trail = windows.filter(func(w: GameWindow) -> bool: return w.again != null).map(func(w: GameWindow) -> Array: return [w.get_script(), w.again])
 	ResourceLoader.load_threaded_request(path)
 	Sound.play("door")
 	await create_tween().tween_property(_veil, "color:a", 1, .28).finished
 	while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		await get_tree().process_frame
+	for w in windows:
+		w.queue_free()
 	windows.clear()
 	get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(path))
 	await get_tree().process_frame
 	await get_tree().process_frame
+	if place == "terrace":
+		for q: Array in _trail:
+			open(q[0].new.callv(q[1]))
+		_trail = []
 	await create_tween().tween_property(_veil, "color:a", 0, .4).finished
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_going = false
@@ -140,8 +150,8 @@ func back() -> void:
 		return
 	if not windows.is_empty():
 		windows[-1].close()
-	elif get_tree().current_scene.scene_file_path != PLACES.terrace:
-		go("terrace")
+	elif get_tree().current_scene.scene_file_path == PLACES.colosseum:
+		(get_tree().get_first_node_in_group("battle_hud") as BattleHud)._ask_retreat()
 	else:
 		get_tree().quit()
 

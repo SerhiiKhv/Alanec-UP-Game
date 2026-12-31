@@ -1,9 +1,9 @@
 class_name Spell
 extends RefCounted
-## Сценарій закляття. Для нового закляття успадкуй цей клас і додай його в Battle.spells.
+## Сценарій закляття. Для нового успадкуй цей клас, додай його в Battle.spells і вибери в Cue.
+## Цілі в b.marks, головна b.target, шкода через b.strike(ціль, частка).
 ## step рухає події, under малює на підлозі, over поверх бійців. t = секунди від початку.
 
-var title: String
 var clip: String
 var tint: Color
 var length: float

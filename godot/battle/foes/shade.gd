@@ -7,6 +7,7 @@ const NECK := Vector2(190, 108)
 const SHOULDER := Vector2(166, 138)
 const ELBOW := Vector2(126, 194)
 const ROOT := Vector2(215, 585)
+const MOVES := {"strike": "shadeHit", "cast": "shadeHit", "mend": "shadeHit", "brace": "shadeHurt", "hurt": "shadeHurt", "dodge": "shadeDodge"}
 
 var blade: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 var alpha := 1.0
@@ -22,15 +23,19 @@ var _blade_xf: Transform2D
 
 func _init() -> void:
 	sheet = Sheet.read("res://battle/art/foes.json")
-	home = Vector2(1085, 498)
 	size = 0.565
+	tone = Color(.35, .9, 1)
 	tint = Color(1.18, 1.14, 1.26)
 	at = home
 
 
+func clips() -> Dictionary:
+	return MOVES
+
+
 func step(dt: float, hero: Vector2) -> void:
 	var h := tick(dt)
-	var p := place(120, hero + Vector2(0, -6))
+	var p := place(reach, hero + Vector2(0, -6))
 	var body := Vector2(p.x, p.y - 16 - 9 * sin(time * 2.1) - ch("lift"))
 	if h > 0 and _last != Vector2.INF:
 		var v := (body - _last) / h
@@ -49,8 +54,6 @@ func step(dt: float, hero: Vector2) -> void:
 	blade = [_blade_xf * Vector2(45, 408), _blade_xf * Vector2(72, 285)]
 	if not alive():
 		dead += dt
-		if dead > REVIVE:
-			dead = -1
 
 
 ## Точка малюнка -> точка сцени: голова й рука повертаються, поли одягу хвилюються.
@@ -74,14 +77,10 @@ func center() -> Vector2:
 	return warp(Vector2(190, 175))
 
 
-func die() -> void:
-	dead = 0.0
-
-
 func dissolve() -> float:
 	if dead < 0:
 		return 0.0
-	return Calc.clamp01(dead / 0.9) * 1.02 if dead < 3 else Calc.clamp01(1 - (dead - 3) / 0.8)
+	return Calc.clamp01(dead / 0.9) * 1.02
 
 
 func build(out: FigureMesh) -> void:

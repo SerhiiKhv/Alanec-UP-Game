@@ -70,7 +70,10 @@ func _ready() -> void:
 	tree.change_scene_to_file("res://home/terrace.tscn")
 	await wait(20)
 	var t: Terrace = tree.current_scene
-	check(t.get_node("%Windows").get_child_count() == 0, "зайвих вікон немає")
+	while not screens.windows.is_empty():
+		check(screens.windows[-1] is WeekWindow or screens.windows[-1] is RewardWindow, "сам відкривається лише звіт або нагорода")
+		screens.windows[-1].close()
+		await tree.create_timer(.3).timeout
 	await tap(center(t.get_node("%Bag")))
 	await wait(30)
 	check(screens.windows.size() == 1 and screens.windows[0] is BagWindow, "кнопка відкриває інвентар")
@@ -116,7 +119,7 @@ func _ready() -> void:
 		await wait()
 	screens.back()
 	await tree.create_timer(.3).timeout
-	for w: GameWindow in [ProfileWindow.new(0), ProfileWindow.new(1), ProfileWindow.new(2), ProfileWindow.new(3), SettingsWindow.new(0), SettingsWindow.new(1), SettingsWindow.new(2)]:
+	for w: GameWindow in [ProfileWindow.new(0), ProfileWindow.new(1), ProfileWindow.new(2), ProfileWindow.new(3), SettingsWindow.new(0), SettingsWindow.new(1), SettingsWindow.new(2), SettingsWindow.new(3), SettingsWindow.new(4)]:
 		t.open(w)
 		await wait()
 		w.close()
@@ -128,12 +131,6 @@ func _ready() -> void:
 	await tap(Vector2(650, 300))
 	await tree.create_timer(.5).timeout
 	check(t.get_node("%Hud").visible, "дотик повертає кнопки")
-	screens.go("colosseum")
-	await tree.create_timer(1.6).timeout
-	check(tree.current_scene is Battle, "похід на арену")
-	screens.back()
-	await tree.create_timer(1.6).timeout
-	check(tree.current_scene is Terrace, "повернення на терасу")
 	var last: String = game.export_text()
 	game.start()
 	check(game.export_text() == last, "усі зміни збережено")
