@@ -21,12 +21,13 @@ var _push := 0.0
 
 
 func _init() -> void:
-	flat = true
-	for s: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled", &"focus"]:
-		add_theme_stylebox_override(s, StyleBoxEmpty.new())
+	# Порожні стилі живуть у темі: кнопка малює себе сама.
+	theme_type_variation = &"Orb"
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
 	tooltip_text = hint
 	button_down.connect(_press.bind(1.0, .06))
 	button_up.connect(_press.bind(0.0, .18))
@@ -57,3 +58,4 @@ func _draw() -> void:
 		var w := font.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 16
 		_jewel.draw(get_canvas_item(), Rect2(size.x - w, size.y - 25, w, 25))
 		draw_string(font, Vector2(size.x - w + 8, size.y - 6), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Tone.GOLD)
+

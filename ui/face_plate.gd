@@ -6,7 +6,7 @@ var picture: Texture2D:
 	set(v):
 		picture = v
 		queue_redraw()
-var round_frame := false
+@export var round_frame := false
 
 
 func _init() -> void:

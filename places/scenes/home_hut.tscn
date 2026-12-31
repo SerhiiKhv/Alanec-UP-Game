@@ -1,98 +1,106 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://1po13cfeo77t"]
 
-[ext_resource type="PackedScene" path="res://places/place_view.tscn" id="1"]
-[ext_resource type="Texture2D" path="res://art/plaza/plaza_room_0.webp" id="2"]
+[ext_resource type="PackedScene" uid="uid://ld501r815obb" path="res://places/place_view.tscn" id="1"]
+[ext_resource type="Texture2D" uid="uid://diwgqjxeqerb7" path="res://art/plaza/plaza_room_0.webp" id="2"]
 [ext_resource type="PackedScene" path="res://places/effects/fire.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://places/effects/sparks.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://places/effects/glow.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://places/effects/smoke.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://places/effects/motes.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://places/place_sign.tscn" id="8"]
-[ext_resource type="Texture2D" path="res://art/gem/gem_eye.svg" id="9"]
-[ext_resource type="Texture2D" path="res://art/pin/pin_armor.webp" id="10"]
-[ext_resource type="Texture2D" path="res://art/gem/gem_trophy.svg" id="11"]
-[ext_resource type="Texture2D" path="res://art/gem/gem_compass.svg" id="12"]
+[ext_resource type="Texture2D" uid="uid://ds40t5u36qtis" path="res://art/pin/pin_armor.webp" id="10"]
+[ext_resource type="Texture2D" uid="uid://dvw72lvge2yb7" path="res://art/gem/gem_trophy.svg" id="11"]
 [ext_resource type="PackedScene" path="res://places/pet.tscn" id="13"]
-[ext_resource type="Texture2D" path="res://art/nav/nav_achievements.png" id="14"]
-[ext_resource type="Texture2D" path="res://art/ic/ic_atlas.svg" id="15"]
+[ext_resource type="Texture2D" uid="uid://qpf2eccqp8kb" path="res://art/nav/nav_achievements.png" id="14"]
+[ext_resource type="Texture2D" uid="uid://d2fl4ekp6s4ue" path="res://art/ic/ic_atlas.svg" id="15"]
 
-[node name="HomeHut" instance=ExtResource("1")]
+[node name="HomeHut" unique_id=553490330 instance=ExtResource("1")]
 
-[node name="Picture" parent="." index="0"]
+[node name="Picture" parent="." index="0" unique_id=131475159]
 texture = ExtResource("2")
 
-[node name="Fire" parent="Effects" index="0" instance=ExtResource("3")]
+[node name="Fire" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="0" unique_id=840298091 instance=ExtResource("3")]
 position = Vector2(627, 408.06)
 scale = Vector2(0.8, 0.8)
 
-[node name="Sparks" parent="Effects" index="1" instance=ExtResource("4")]
+[node name="Sparks" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="1" unique_id=1304248702 instance=ExtResource("4")]
 position = Vector2(627, 392.49)
 scale = Vector2(0.5, 0.5)
 
-[node name="Glow" parent="Effects" index="2" instance=ExtResource("5")]
+[node name="Glow" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="2" unique_id=1924545552 instance=ExtResource("5")]
 position = Vector2(1047.09, 305.27)
 
-[node name="Smoke" parent="Effects" index="3" instance=ExtResource("6")]
+[node name="Smoke" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="3" unique_id=877252300 instance=ExtResource("6")]
 modulate = Color(0.8471, 0.8235, 0.7922, 0.6)
 position = Vector2(627, 342.65)
 scale = Vector2(0.35, 0.35)
 
-[node name="Motes" parent="Effects" index="4" instance=ExtResource("7")]
+[node name="Motes" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="4" unique_id=482557654 instance=ExtResource("7")]
 modulate = Color(1, 0.851, 0.6275, 0.4)
 position = Vector2(627, 467.25)
 scale = Vector2(1.4, 1.4)
 
-[node name="Story" parent="Signs" index="0" instance=ExtResource("8")]
+[node name="Story" parent="Signs" parent_id_path=PackedInt32Array(1328131023) index="0" unique_id=1671661505 instance=ExtResource("8")]
+layout_mode = 0
 offset_left = 611.5
 offset_top = 371.8
 offset_right = 642.5
 offset_bottom = 402.8
 scale = Vector2(1.038, 1.038)
 pivot_offset = Vector2(15.5, 15.5)
+tooltip_text = "Домашнє вогнище"
 look = 4
 title = "Домашнє вогнище"
 story = "На камені біля вогню лишилися сліди кіптяви. Навіть після довгого походу тут пахне сухими дровами й домом."
 
-[node name="armory" parent="Signs" index="1" instance=ExtResource("8")]
-offset_left = 104.4
+[node name="armory" parent="Signs" parent_id_path=PackedInt32Array(1328131023) index="1" unique_id=856339075 instance=ExtResource("8")]
+layout_mode = 0
+offset_left = 105.5
 offset_top = 293.8
-offset_right = 324.6
+offset_right = 323.5
 offset_bottom = 351.8
 scale = Vector2(1.038, 1.038)
-pivot_offset = Vector2(110.1, 29.0)
+pivot_offset = Vector2(109, 29)
+tooltip_text = "Збройна палата"
 words = "Збройна палата"
 icon = ExtResource("10")
 
-[node name="trophies" parent="Signs" index="2" instance=ExtResource("8")]
-offset_left = 1008.0
+[node name="trophies" parent="Signs" parent_id_path=PackedInt32Array(1328131023) index="2" unique_id=1097462408 instance=ExtResource("8")]
+layout_mode = 0
+offset_left = 1008.1
 offset_top = 293.8
-offset_right = 1144.2
+offset_right = 1144.1
 offset_bottom = 351.8
 scale = Vector2(1.038, 1.038)
-pivot_offset = Vector2(68.1, 29.0)
+pivot_offset = Vector2(68, 29)
+tooltip_text = "Трофеї"
 words = "Трофеї"
 icon = ExtResource("14")
 
-[node name="pets" parent="Signs" index="3" instance=ExtResource("8")]
-offset_left = 153.1
+[node name="pets" parent="Signs" parent_id_path=PackedInt32Array(1328131023) index="3" unique_id=12673224 instance=ExtResource("8")]
+layout_mode = 0
+offset_left = 152.85
 offset_top = 530.1
-offset_right = 284.6
+offset_right = 284.85
 offset_bottom = 588.1
 scale = Vector2(1.038, 1.038)
-pivot_offset = Vector2(65.7, 29.0)
+pivot_offset = Vector2(66, 29)
+tooltip_text = "Фамільяри"
 words = "Фамільяри"
 
-[node name="trips" parent="Signs" index="4" instance=ExtResource("8")]
-offset_left = 970.7
+[node name="trips" parent="Signs" parent_id_path=PackedInt32Array(1328131023) index="4" unique_id=1997441474 instance=ExtResource("8")]
+layout_mode = 0
+offset_left = 971.69995
 offset_top = 530.1
-offset_right = 1146.7
+offset_right = 1145.7
 offset_bottom = 588.1
 scale = Vector2(1.038, 1.038)
-pivot_offset = Vector2(88.0, 29.0)
+pivot_offset = Vector2(86.99997, 29)
+tooltip_text = "Експедиції"
 words = "Експедиції"
 icon = ExtResource("15")
 
-[node name="Trophy" type="TextureRect" parent="." index="4"]
+[node name="Trophy" type="TextureRect" parent="." index="4" unique_id=1062401665]
 offset_left = 572.03
 offset_top = 136.92
 offset_right = 681.97
@@ -102,5 +110,5 @@ texture = ExtResource("11")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Pet" parent="." index="5" instance=ExtResource("13")]
+[node name="Pet" parent="." index="5" unique_id=108787387 instance=ExtResource("13")]
 position = Vector2(627, 566.08)

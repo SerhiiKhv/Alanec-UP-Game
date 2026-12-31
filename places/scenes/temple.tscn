@@ -1,76 +1,80 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b0t7spvtjch5e"]
 
-[ext_resource type="PackedScene" path="res://places/place_view.tscn" id="1"]
-[ext_resource type="Texture2D" path="res://art/plaza/plaza_district_3.webp" id="2"]
+[ext_resource type="PackedScene" uid="uid://ld501r815obb" path="res://places/place_view.tscn" id="1"]
+[ext_resource type="Texture2D" uid="uid://bjo0f246u4a17" path="res://art/plaza/plaza_district_3.webp" id="2"]
 [ext_resource type="PackedScene" path="res://places/effects/rays.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://places/effects/glow.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://places/effects/motes.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://places/place_sign.tscn" id="6"]
-[ext_resource type="Texture2D" path="res://art/gem/gem_eye.svg" id="7"]
 
-[node name="Temple" instance=ExtResource("1")]
+[node name="Temple" unique_id=866558809 instance=ExtResource("1")]
 
-[node name="Picture" parent="." index="0"]
+[node name="Picture" parent="." index="0" unique_id=131475159]
 texture = ExtResource("2")
 
-[node name="Rays" parent="Effects" index="0" instance=ExtResource("3")]
+[node name="Rays" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="0" unique_id=1804255908 instance=ExtResource("3")]
 modulate = Color(1, 0.902, 0.6902, 1.2)
 position = Vector2(777.48, 62.3)
 scale = Vector2(1.5, 1.5)
 
-[node name="Glow1" parent="Effects" index="1" instance=ExtResource("4")]
+[node name="Glow1" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="1" unique_id=1603787903 instance=ExtResource("4")]
 modulate = Color(1, 0.9412, 0.6902, 1)
 position = Vector2(771.21, 74.76)
 scale = Vector2(2, 2)
 
-[node name="Motes" parent="Effects" index="2" instance=ExtResource("5")]
+[node name="Motes" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="2" unique_id=874991259 instance=ExtResource("5")]
 modulate = Color(1, 0.9412, 0.6902, 1)
 position = Vector2(752.4, 311.5)
 scale = Vector2(1.6, 1.6)
 
-[node name="Glow2" parent="Effects" index="3" instance=ExtResource("4")]
+[node name="Glow2" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="3" unique_id=1858637455 instance=ExtResource("4")]
 position = Vector2(257.07, 261.66)
 scale = Vector2(0.8, 0.8)
 
-[node name="Glow3" parent="Effects" index="4" instance=ExtResource("4")]
+[node name="Glow3" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="4" unique_id=1141831125 instance=ExtResource("4")]
 position = Vector2(959.31, 261.66)
 scale = Vector2(0.8, 0.8)
 
-[node name="Glow4" parent="Effects" index="5" instance=ExtResource("4")]
+[node name="Glow4" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="5" unique_id=1952355670 instance=ExtResource("4")]
 position = Vector2(413.82, 317.73)
 scale = Vector2(0.7, 0.7)
 
-[node name="Glow5" parent="Effects" index="6" instance=ExtResource("4")]
+[node name="Glow5" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="6" unique_id=1057403640 instance=ExtResource("4")]
 modulate = Color(1, 0.7686, 0.4196, 0.6)
 position = Vector2(777.48, 274.12)
 scale = Vector2(1.4, 1.4)
 
-[node name="Story" parent="Signs" index="0" instance=ExtResource("6")]
+[node name="Story" parent="Signs" parent_id_path=PackedInt32Array(1328131023) index="0" unique_id=1698925840 instance=ExtResource("6")]
+layout_mode = 0
 offset_left = 755.7
 offset_top = 64.2
 offset_right = 786.7
 offset_bottom = 95.2
 scale = Vector2(1.038, 1.038)
 pivot_offset = Vector2(15.5, 15.5)
+tooltip_text = "Сонячна розета"
 look = 4
 title = "Сонячна розета"
 story = "Золоті промені розходяться від центру вітража й тягнуться до сходів вівтаря."
 
-[node name="prayer" parent="Signs" index="1" instance=ExtResource("6")]
-offset_left = 548.4
+[node name="prayer" parent="Signs" parent_id_path=PackedInt32Array(1328131023) index="1" unique_id=156309076 instance=ExtResource("6")]
+layout_mode = 0
+offset_left = 549.15
 offset_top = 327.5
-offset_right = 661.9
+offset_right = 661.15
 offset_bottom = 385.5
 scale = Vector2(1.038, 1.038)
-pivot_offset = Vector2(56.8, 29.0)
+pivot_offset = Vector2(56, 29)
+tooltip_text = "Молитва"
 words = "Молитва"
 
-[node name="cleanse" parent="Signs" index="2" instance=ExtResource("6")]
-offset_left = 968.7
-offset_top = 462.6
-offset_right = 1101.0
+[node name="cleanse" parent="Signs" parent_id_path=PackedInt32Array(1328131023) index="2" unique_id=2126788024 instance=ExtResource("6")]
+layout_mode = 0
+offset_left = 969.35
+offset_top = 462.59998
+offset_right = 1100.3499
 offset_bottom = 520.6
 scale = Vector2(1.038, 1.038)
-pivot_offset = Vector2(66.1, 29.0)
+pivot_offset = Vector2(65.49997, 28.999985)
+tooltip_text = "Очищення"
 words = "Очищення"
-

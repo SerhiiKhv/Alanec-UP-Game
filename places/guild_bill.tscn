@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bjhm417foxowr"]
 
-[ext_resource type="Script" path="res://places/guild_bill.gd" id="1"]
+[ext_resource type="Script" uid="uid://dydwihiv1a7ms" path="res://places/guild_bill.gd" id="1"]
 
 [sub_resource type="StyleBoxFlat" id="mark"]
 content_margin_left = 10.0
@@ -13,15 +13,15 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
-[node name="Bill" type="TextureButton"]
+[node name="Bill" type="TextureButton" unique_id=1343949778]
 offset_right = 139.0
 offset_bottom = 125.0
 ignore_texture_size = true
 stretch_mode = 0
 script = ExtResource("1")
 
-[node name="Mark" type="Label" parent="."]
-anchors_preset = 2
+[node name="Mark" type="Label" parent="." unique_id=903405710]
+layout_mode = 0
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_top = -36.0

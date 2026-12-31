@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://places/place_sign.gd" id="1"]
 
-[node name="Sign" type="BaseButton"]
+[node name="Sign" type="TextureButton"]
 offset_right = 150.0
 offset_bottom = 50.0
 script = ExtResource("1")

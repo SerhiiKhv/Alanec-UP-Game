@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bk6wes7aakkqy"]
 
-[ext_resource type="PackedScene" path="res://places/place_view.tscn" id="1"]
-[ext_resource type="Texture2D" path="res://art/wide/wide_capital.webp" id="2"]
+[ext_resource type="PackedScene" uid="uid://ld501r815obb" path="res://places/place_view.tscn" id="1"]
+[ext_resource type="Texture2D" uid="uid://cpbij78lxg4wn" path="res://art/wide/wide_capital.webp" id="2"]
 [ext_resource type="PackedScene" path="res://places/effects/smoke.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://places/effects/water.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://places/effects/glow.tscn" id="5"]
@@ -10,291 +10,323 @@
 [ext_resource type="PackedScene" path="res://places/effects/petals.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://places/effects/weather.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://places/place_sign.tscn" id="10"]
-[ext_resource type="Texture2D" path="res://art/pin/pin_library.webp" id="11"]
-[ext_resource type="Texture2D" path="res://art/pin/pin_bank.webp" id="12"]
-[ext_resource type="Texture2D" path="res://art/pin/pin_garden.webp" id="13"]
-[ext_resource type="Texture2D" path="res://art/pin/pin_tavern.webp" id="14"]
-[ext_resource type="Texture2D" path="res://art/pin/pin_dark.webp" id="15"]
-[ext_resource type="Texture2D" path="res://art/pin/pin_stable.webp" id="16"]
-[ext_resource type="Texture2D" path="res://art/pin/pin_smith.webp" id="17"]
-[ext_resource type="Texture2D" path="res://art/pin/pin_magic.webp" id="18"]
-[ext_resource type="Texture2D" path="res://art/pin/pin_armor.webp" id="19"]
-[ext_resource type="Texture2D" path="res://art/pin/pin_jewel.webp" id="20"]
-[ext_resource type="Texture2D" path="res://art/wide/wide_house0.webp" id="21"]
-[ext_resource type="Script" path="res://town/capital_life.gd" id="22"]
+[ext_resource type="Texture2D" uid="uid://k8vnbcosxw85" path="res://art/pin/pin_library.webp" id="11"]
+[ext_resource type="Texture2D" uid="uid://cwytrewlsi6c0" path="res://art/pin/pin_bank.webp" id="12"]
+[ext_resource type="Texture2D" uid="uid://r8mxw5s81yst" path="res://art/pin/pin_garden.webp" id="13"]
+[ext_resource type="Texture2D" uid="uid://csar2vaf8jp03" path="res://art/pin/pin_tavern.webp" id="14"]
+[ext_resource type="Texture2D" uid="uid://bc5o32y73v8v6" path="res://art/pin/pin_dark.webp" id="15"]
+[ext_resource type="Texture2D" uid="uid://cwy8vde7p2dnq" path="res://art/pin/pin_stable.webp" id="16"]
+[ext_resource type="Texture2D" uid="uid://d14k3h2k8fcgy" path="res://art/pin/pin_smith.webp" id="17"]
+[ext_resource type="Texture2D" uid="uid://cpy46jtk66wkp" path="res://art/pin/pin_magic.webp" id="18"]
+[ext_resource type="Texture2D" uid="uid://ds40t5u36qtis" path="res://art/pin/pin_armor.webp" id="19"]
+[ext_resource type="Texture2D" uid="uid://b3xcdnjbddgsa" path="res://art/pin/pin_jewel.webp" id="20"]
+[ext_resource type="Texture2D" uid="uid://dpmnn2eo5v24w" path="res://art/wide/wide_house0.webp" id="21"]
+[ext_resource type="Script" uid="uid://dff1a65lb47fr" path="res://town/capital_life.gd" id="22"]
 
-[node name="Capital" instance=ExtResource("1")]
+[node name="Capital" unique_id=1315352030 instance=ExtResource("1")]
 
-[node name="Picture" parent="." index="0"]
+[node name="Picture" parent="." index="0" unique_id=131475159]
 texture = ExtResource("2")
 
-[node name="Smoke1" parent="Effects" index="0" instance=ExtResource("3")]
-position = Vector2(113.54, 510.02)
-
-[node name="Smoke2" parent="Effects" index="1" instance=ExtResource("3")]
-position = Vector2(145.47, 501.15)
-scale = Vector2(0.78, 0.78)
-
-[node name="Smoke3" parent="Effects" index="2" instance=ExtResource("3")]
-position = Vector2(1605.47, 532.2)
-scale = Vector2(0.64, 0.64)
-
-[node name="Glow1" parent="Effects" index="4" instance=ExtResource("5")]
-modulate = Color(1, 0.898, 0.5412, 1)
-position = Vector2(1529.19, 141.92)
-scale = Vector2(2.14, 2.14)
-
-[node name="Glow2" parent="Effects" index="5" instance=ExtResource("5")]
-modulate = Color(0.7804, 0.6078, 1, 1)
-position = Vector2(164.98, 314.88)
-scale = Vector2(1.42, 1.42)
-
-[node name="Glow3" parent="Effects" index="6" instance=ExtResource("5")]
-position = Vector2(945.54, 443.5)
-scale = Vector2(0.71, 0.71)
-
-[node name="Glow4" parent="Effects" index="7" instance=ExtResource("5")]
-position = Vector2(1259.54, 443.5)
-scale = Vector2(0.71, 0.71)
-
-[node name="Glow5" parent="Effects" index="8" instance=ExtResource("5")]
-modulate = Color(0.6902, 0.4196, 1, 1)
-position = Vector2(665.25, 620.9)
-scale = Vector2(1.57, 1.57)
-
-[node name="Motes1" parent="Effects" index="9" instance=ExtResource("6")]
-position = Vector2(1064.4, 638.64)
-scale = Vector2(1.42, 1.42)
-when = 2
-
-[node name="Motes2" parent="Effects" index="10" instance=ExtResource("6")]
-position = Vector2(1649.82, 337.06)
-scale = Vector2(1.14, 1.14)
-when = 2
-
-[node name="Birds" parent="Effects" index="11" instance=ExtResource("7")]
-position = Vector2(745.08, 79.83)
-when = 1
-
-[node name="Petals1" parent="Effects" index="12" instance=ExtResource("8")]
-modulate = Color(0.8863, 0.651, 1, 0.7)
-position = Vector2(585.42, 310.45)
-scale = Vector2(1.14, 1.14)
-
-[node name="Petals2" parent="Effects" index="13" instance=ExtResource("8")]
-modulate = Color(0.8863, 0.651, 1, 0.7)
-position = Vector2(1454.68, 665.25)
-scale = Vector2(1.14, 1.14)
-
-[node name="Water2" parent="Effects" index="14" instance=ExtResource("4")]
-position = Vector2(24.84, 212.88)
-scale = Vector2(0.28, 0.28)
-
-[node name="Weather" parent="Effects" index="15" instance=ExtResource("9")]
-position = Vector2(887, 443.5)
-scale = Vector2(1.42, 1.42)
-
-[node name="Dust" parent="." index="2"]
-position = Vector2(887, 470.11)
-scale = Vector2(1.41, 1.42)
-
-[node name="Signs" parent="." index="3"]
-offset_right = 1774.0
-offset_bottom = 887.0
-
-[node name="palace" parent="Signs" index="0" instance=ExtResource("10")]
-offset_left = 823.7
-offset_top = 159.7
-offset_right = 1010.6
-offset_bottom = 197.7
-scale = Vector2(1.477, 1.477)
-pivot_offset = Vector2(93.4, 19.0)
-look = 1
-words = "Королівський палац"
-tone = Color(0.8706, 0.8118, 0.9176, 1)
-
-[node name="coliseum" parent="Signs" index="1" instance=ExtResource("10")]
-offset_left = 312.6
-offset_top = 183.6
-offset_right = 400.5
-offset_bottom = 221.6
-scale = Vector2(1.477, 1.477)
-pivot_offset = Vector2(44.0, 19.0)
-look = 1
-words = "Колізей"
-tone = Color(1.0000, 0.6745, 0.5451, 1)
-
-[node name="temple" parent="Signs" index="2" instance=ExtResource("10")]
-offset_left = 1479.3
-offset_top = 183.6
-offset_right = 1547.2
-offset_bottom = 221.6
-scale = Vector2(1.477, 1.477)
-pivot_offset = Vector2(33.9, 19.0)
-look = 1
-words = "Храм"
-tone = Color(1.0000, 0.6745, 0.5451, 1)
-
-[node name="library" parent="Signs" index="3" instance=ExtResource("10")]
-offset_left = 152.4
-offset_top = 363.5
-offset_right = 202.4
-offset_bottom = 413.5
-scale = Vector2(1.477, 1.477)
-pivot_offset = Vector2(25.0, 25.0)
-look = 2
-words = "Бібліотека"
-icon = ExtResource("11")
-tone = Color(0.9020, 0.8235, 0.9608, 1)
-
-[node name="market" parent="Signs" index="4" instance=ExtResource("10")]
-offset_left = 467.9
-offset_top = 444.4
-offset_right = 617.7
-offset_bottom = 482.4
-scale = Vector2(1.477, 1.477)
-pivot_offset = Vector2(74.9, 19.0)
-look = 1
-words = "Ринкова площа"
-tone = Color(1.0000, 0.6745, 0.5451, 1)
-
-[node name="guild" parent="Signs" index="5" instance=ExtResource("10")]
-offset_left = 918.0
-offset_top = 421.3
-offset_right = 997.9
-offset_bottom = 459.3
-scale = Vector2(1.477, 1.477)
-pivot_offset = Vector2(40.0, 19.0)
-look = 1
-words = "Гільдія"
-tone = Color(0.9020, 0.8235, 0.9608, 1)
-
-[node name="bank" parent="Signs" index="6" instance=ExtResource("10")]
-offset_left = 1245.2
-offset_top = 382.1
-offset_right = 1295.2
-offset_bottom = 432.1
-scale = Vector2(1.477, 1.477)
-pivot_offset = Vector2(25.0, 25.0)
-look = 2
-words = "Банк"
-icon = ExtResource("12")
-tone = Color(1.0000, 0.6745, 0.5451, 1)
-
-[node name="garden" parent="Signs" index="7" instance=ExtResource("10")]
-offset_left = 1592.9
-offset_top = 398.1
-offset_right = 1642.9
-offset_bottom = 448.1
-scale = Vector2(1.477, 1.477)
-pivot_offset = Vector2(25.0, 25.0)
-look = 2
-words = "Сад алхіміка"
-icon = ExtResource("13")
-tone = Color(0.9020, 0.8235, 0.9608, 1)
-
-[node name="tavern" parent="Signs" index="8" instance=ExtResource("10")]
-offset_left = 191.4
-offset_top = 611.9
-offset_right = 241.4
-offset_bottom = 661.9
-scale = Vector2(1.477, 1.477)
-pivot_offset = Vector2(25.0, 25.0)
-look = 2
-words = "Таверна"
-icon = ExtResource("14")
-tone = Color(0.9020, 0.8235, 0.9608, 1)
-
-[node name="dark" parent="Signs" index="9" instance=ExtResource("10")]
-offset_left = 634.9
-offset_top = 608.3
-offset_right = 684.9
-offset_bottom = 658.3
-scale = Vector2(1.477, 1.477)
-pivot_offset = Vector2(25.0, 25.0)
-look = 2
-words = "Чорний ринок"
-icon = ExtResource("15")
-tone = Color(0.8706, 0.8118, 0.9176, 1)
-
-[node name="home" parent="Signs" index="10" instance=ExtResource("10")]
-offset_left = 1055.6
-offset_top = 695.4
-offset_right = 1140.6
-offset_bottom = 733.4
-scale = Vector2(1.477, 1.477)
-pivot_offset = Vector2(42.5, 19.0)
-look = 1
-words = "Маєток"
-tone = Color(0.9020, 0.8235, 0.9608, 1)
-
-[node name="stable" parent="Signs" index="11" instance=ExtResource("10")]
-offset_left = 1537.9
-offset_top = 613.6
-offset_right = 1587.9
-offset_bottom = 663.6
-scale = Vector2(1.477, 1.477)
-pivot_offset = Vector2(25.0, 25.0)
-look = 2
-words = "Стійла"
-icon = ExtResource("16")
-tone = Color(0.9020, 0.8235, 0.9608, 1)
-
-[node name="stall0" parent="Signs" index="12" instance=ExtResource("10")]
-offset_left = 401.1
-offset_top = 339.9
-offset_right = 468.1
-offset_bottom = 446.9
-scale = Vector2(0.500, 0.500)
-pivot_offset = Vector2(33.5, 53.5)
-look = 3
-words = "Кузня"
-icon = ExtResource("17")
-tone = Color(1.0000, 0.6745, 0.5451, 1)
-
-[node name="stall1" parent="Signs" index="13" instance=ExtResource("10")]
-offset_left = 594.4
-offset_top = 339.9
-offset_right = 693.5
-offset_bottom = 446.9
-scale = Vector2(0.500, 0.500)
-pivot_offset = Vector2(49.6, 53.5)
-look = 3
-words = "Вежа магії"
-icon = ExtResource("18")
-tone = Color(1.0000, 0.6745, 0.5451, 1)
-
-[node name="stall2" parent="Signs" index="14" instance=ExtResource("10")]
-offset_left = 387.6
-offset_top = 444.6
-offset_right = 481.6
-offset_bottom = 551.6
-scale = Vector2(0.500, 0.500)
-pivot_offset = Vector2(47.0, 53.5)
-look = 3
-words = "Бронярня"
-icon = ExtResource("19")
-tone = Color(1.0000, 0.6745, 0.5451, 1)
-
-[node name="stall3" parent="Signs" index="15" instance=ExtResource("10")]
-offset_left = 616.8
-offset_top = 444.6
-offset_right = 692.4
-offset_bottom = 551.6
-scale = Vector2(0.500, 0.500)
-pivot_offset = Vector2(37.8, 53.5)
-look = 3
-words = "Ювелір"
-icon = ExtResource("20")
-tone = Color(1.0000, 0.6745, 0.5451, 1)
-
-[node name="House" type="Sprite2D" parent="Picture" index="0"]
+[node name="House" type="Sprite2D" parent="Picture" index="0" unique_id=1037942560]
 texture_filter = 4
 position = Vector2(1096.3, 683)
 scale = Vector2(0.427, 0.427)
 texture = ExtResource("21")
 offset = Vector2(0, -119.5)
 
-[node name="Life" type="Node2D" parent="Picture" index="1"]
+[node name="Life" type="Node2D" parent="Picture" index="1" unique_id=110947810]
 texture_filter = 4
 script = ExtResource("22")
+
+[node name="Smoke1" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="0" unique_id=225955568 instance=ExtResource("3")]
+position = Vector2(113.54, 510.02)
+
+[node name="Smoke2" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="1" unique_id=1948547711 instance=ExtResource("3")]
+position = Vector2(145.47, 501.15)
+scale = Vector2(0.78, 0.78)
+
+[node name="Smoke3" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="2" unique_id=1697247198 instance=ExtResource("3")]
+position = Vector2(1605.47, 532.2)
+scale = Vector2(0.64, 0.64)
+
+[node name="Glow1" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="3" unique_id=1204495716 instance=ExtResource("5")]
+modulate = Color(1, 0.898, 0.5412, 1)
+position = Vector2(1529.19, 141.92)
+scale = Vector2(2.14, 2.14)
+
+[node name="Glow2" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="4" unique_id=1368203713 instance=ExtResource("5")]
+modulate = Color(0.7804, 0.6078, 1, 1)
+position = Vector2(164.98, 314.88)
+scale = Vector2(1.42, 1.42)
+
+[node name="Glow3" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="5" unique_id=954816471 instance=ExtResource("5")]
+position = Vector2(945.54, 443.5)
+scale = Vector2(0.71, 0.71)
+
+[node name="Glow4" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="6" unique_id=658330838 instance=ExtResource("5")]
+position = Vector2(1259.54, 443.5)
+scale = Vector2(0.71, 0.71)
+
+[node name="Glow5" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="7" unique_id=1230686334 instance=ExtResource("5")]
+modulate = Color(0.6902, 0.4196, 1, 1)
+position = Vector2(665.25, 620.9)
+scale = Vector2(1.57, 1.57)
+
+[node name="Motes1" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="8" unique_id=1017400104 instance=ExtResource("6")]
+position = Vector2(1064.4, 638.64)
+scale = Vector2(1.42, 1.42)
+when = 2
+
+[node name="Motes2" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="9" unique_id=1462420226 instance=ExtResource("6")]
+position = Vector2(1649.82, 337.06)
+scale = Vector2(1.14, 1.14)
+when = 2
+
+[node name="Birds" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="10" unique_id=1090884495 instance=ExtResource("7")]
+position = Vector2(745.08, 79.83)
+when = 1
+
+[node name="Petals1" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="11" unique_id=1465182481 instance=ExtResource("8")]
+modulate = Color(0.8863, 0.651, 1, 0.7)
+position = Vector2(585.42, 310.45)
+scale = Vector2(1.14, 1.14)
+
+[node name="Petals2" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="12" unique_id=535968921 instance=ExtResource("8")]
+modulate = Color(0.8863, 0.651, 1, 0.7)
+position = Vector2(1454.68, 665.25)
+scale = Vector2(1.14, 1.14)
+
+[node name="Water2" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="13" unique_id=1856360877 instance=ExtResource("4")]
+position = Vector2(24.84, 212.88)
+scale = Vector2(0.28, 0.28)
+
+[node name="Weather" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="14" unique_id=1767684980 instance=ExtResource("9")]
+position = Vector2(887, 443.5)
+scale = Vector2(1.42, 1.42)
+
+[node name="Dust" parent="." index="2" unique_id=1122929685]
+position = Vector2(887, 470.11)
+scale = Vector2(1.41, 1.42)
+
+[node name="Signs" parent="." index="3" unique_id=1328131023]
+offset_right = 1774.0
+offset_bottom = 887.0
+
+[node name="palace" parent="Signs" index="0" unique_id=1407384889 instance=ExtResource("10")]
+layout_mode = 0
+offset_left = 818.65
+offset_top = 159.7
+offset_right = 1015.65
+offset_bottom = 197.7
+scale = Vector2(1.477, 1.477)
+pivot_offset = Vector2(98.5, 19)
+tooltip_text = "Королівський палац"
+look = 1
+words = "Королівський палац"
+tone = Color(0.8706, 0.8118, 0.9176, 1)
+
+[node name="coliseum" parent="Signs" index="1" unique_id=898636820 instance=ExtResource("10")]
+layout_mode = 0
+offset_left = 311.05
+offset_top = 183.6
+offset_right = 402.05
+offset_bottom = 221.6
+scale = Vector2(1.477, 1.477)
+pivot_offset = Vector2(45.5, 19)
+tooltip_text = "Колізей"
+look = 1
+words = "Колізей"
+tone = Color(1, 0.6745, 0.5451, 1)
+
+[node name="temple" parent="Signs" index="2" unique_id=218431519 instance=ExtResource("10")]
+layout_mode = 0
+offset_left = 1478.25
+offset_top = 183.6
+offset_right = 1548.25
+offset_bottom = 221.6
+scale = Vector2(1.477, 1.477)
+pivot_offset = Vector2(35, 19)
+tooltip_text = "Храм"
+look = 1
+words = "Храм"
+tone = Color(1, 0.6745, 0.5451, 1)
+
+[node name="library" parent="Signs" index="3" unique_id=992930604 instance=ExtResource("10")]
+layout_mode = 0
+offset_left = 152.4
+offset_top = 363.5
+offset_right = 202.4
+offset_bottom = 413.5
+scale = Vector2(1.477, 1.477)
+pivot_offset = Vector2(25, 25)
+tooltip_text = "Бібліотека"
+look = 2
+words = "Бібліотека"
+icon = ExtResource("11")
+tone = Color(0.902, 0.8235, 0.9608, 1)
+
+[node name="market" parent="Signs" index="4" unique_id=57801095 instance=ExtResource("10")]
+layout_mode = 0
+offset_left = 463.8
+offset_top = 444.4
+offset_right = 621.80005
+offset_bottom = 482.4
+scale = Vector2(1.477, 1.477)
+pivot_offset = Vector2(79.000015, 19)
+tooltip_text = "Ринкова площа"
+look = 1
+words = "Ринкова площа"
+tone = Color(1, 0.6745, 0.5451, 1)
+
+[node name="guild" parent="Signs" index="5" unique_id=2136862768 instance=ExtResource("10")]
+layout_mode = 0
+offset_left = 914.95
+offset_top = 421.3
+offset_right = 1000.95
+offset_bottom = 459.3
+scale = Vector2(1.477, 1.477)
+pivot_offset = Vector2(43, 19)
+tooltip_text = "Гільдія"
+look = 1
+words = "Гільдія"
+tone = Color(0.902, 0.8235, 0.9608, 1)
+
+[node name="bank" parent="Signs" index="6" unique_id=1389211808 instance=ExtResource("10")]
+layout_mode = 0
+offset_left = 1245.2
+offset_top = 382.1
+offset_right = 1295.2
+offset_bottom = 432.1
+scale = Vector2(1.477, 1.477)
+pivot_offset = Vector2(25, 25)
+tooltip_text = "Банк"
+look = 2
+words = "Банк"
+icon = ExtResource("12")
+tone = Color(1, 0.6745, 0.5451, 1)
+
+[node name="garden" parent="Signs" index="7" unique_id=580581007 instance=ExtResource("10")]
+layout_mode = 0
+offset_left = 1592.9
+offset_top = 398.1
+offset_right = 1642.9
+offset_bottom = 448.1
+scale = Vector2(1.477, 1.477)
+pivot_offset = Vector2(25, 25)
+tooltip_text = "Сад алхіміка"
+look = 2
+words = "Сад алхіміка"
+icon = ExtResource("13")
+tone = Color(0.902, 0.8235, 0.9608, 1)
+
+[node name="tavern" parent="Signs" index="8" unique_id=1750735918 instance=ExtResource("10")]
+layout_mode = 0
+offset_left = 191.4
+offset_top = 611.9
+offset_right = 241.4
+offset_bottom = 661.9
+scale = Vector2(1.477, 1.477)
+pivot_offset = Vector2(25, 25)
+tooltip_text = "Таверна"
+look = 2
+words = "Таверна"
+icon = ExtResource("14")
+tone = Color(0.902, 0.8235, 0.9608, 1)
+
+[node name="dark" parent="Signs" index="9" unique_id=200084784 instance=ExtResource("10")]
+layout_mode = 0
+offset_left = 634.9
+offset_top = 608.3
+offset_right = 684.9
+offset_bottom = 658.3
+scale = Vector2(1.477, 1.477)
+pivot_offset = Vector2(25, 25)
+tooltip_text = "Чорний ринок"
+look = 2
+words = "Чорний ринок"
+icon = ExtResource("15")
+tone = Color(0.8706, 0.8118, 0.9176, 1)
+
+[node name="home" parent="Signs" index="10" unique_id=535447168 instance=ExtResource("10")]
+layout_mode = 0
+offset_left = 1053.6
+offset_top = 695.4
+offset_right = 1142.6
+offset_bottom = 733.4
+scale = Vector2(1.477, 1.477)
+pivot_offset = Vector2(44.5, 19)
+tooltip_text = "Маєток"
+look = 1
+words = "Маєток"
+tone = Color(0.902, 0.8235, 0.9608, 1)
+
+[node name="stable" parent="Signs" index="11" unique_id=1108904203 instance=ExtResource("10")]
+layout_mode = 0
+offset_left = 1537.9
+offset_top = 613.6
+offset_right = 1587.9
+offset_bottom = 663.6
+scale = Vector2(1.477, 1.477)
+pivot_offset = Vector2(25, 25)
+tooltip_text = "Стійла"
+look = 2
+words = "Стійла"
+icon = ExtResource("16")
+tone = Color(0.902, 0.8235, 0.9608, 1)
+
+[node name="stall0" parent="Signs" index="12" unique_id=1376872272 instance=ExtResource("10")]
+layout_mode = 0
+offset_left = 401.1
+offset_top = 339.9
+offset_right = 468.1
+offset_bottom = 446.9
+scale = Vector2(0.5, 0.5)
+pivot_offset = Vector2(33.5, 53.5)
+tooltip_text = "Кузня"
+look = 3
+words = "Кузня"
+icon = ExtResource("17")
+tone = Color(1, 0.6745, 0.5451, 1)
+
+[node name="stall1" parent="Signs" index="13" unique_id=1878376604 instance=ExtResource("10")]
+layout_mode = 0
+offset_left = 591.45
+offset_top = 339.9
+offset_right = 696.45
+offset_bottom = 446.9
+scale = Vector2(0.5, 0.5)
+pivot_offset = Vector2(52.5, 53.5)
+tooltip_text = "Вежа магії"
+look = 3
+words = "Вежа магії"
+icon = ExtResource("18")
+tone = Color(1, 0.6745, 0.5451, 1)
+
+[node name="stall2" parent="Signs" index="14" unique_id=1293353444 instance=ExtResource("10")]
+layout_mode = 0
+offset_left = 386.1
+offset_top = 444.59998
+offset_right = 483.1
+offset_bottom = 551.6
+scale = Vector2(0.5, 0.5)
+pivot_offset = Vector2(48.5, 53.499985)
+tooltip_text = "Бронярня"
+look = 3
+words = "Бронярня"
+icon = ExtResource("19")
+tone = Color(1, 0.6745, 0.5451, 1)
+
+[node name="stall3" parent="Signs" index="15" unique_id=583261579 instance=ExtResource("10")]
+layout_mode = 0
+offset_left = 615.6
+offset_top = 444.59998
+offset_right = 693.6
+offset_bottom = 551.6
+scale = Vector2(0.5, 0.5)
+pivot_offset = Vector2(39, 53.499985)
+tooltip_text = "Ювелір"
+look = 3
+words = "Ювелір"
+icon = ExtResource("20")
+tone = Color(1, 0.6745, 0.5451, 1)

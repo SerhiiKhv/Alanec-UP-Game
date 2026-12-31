@@ -1,97 +1,100 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://qkxcx26vyrsh"]
 
-[ext_resource type="PackedScene" path="res://places/place_view.tscn" id="1"]
-[ext_resource type="Texture2D" path="res://art/guild/guild_hall.webp" id="2"]
+[ext_resource type="PackedScene" uid="uid://ld501r815obb" path="res://places/place_view.tscn" id="1"]
+[ext_resource type="Texture2D" uid="uid://c0aa6bskg8vri" path="res://art/guild/guild_hall.webp" id="2"]
 [ext_resource type="PackedScene" path="res://places/effects/fire.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://places/effects/sparks.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://places/effects/glow.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://places/effects/motes.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://places/place_sign.tscn" id="7"]
-[ext_resource type="Texture2D" path="res://art/gem/gem_eye.svg" id="8"]
-[ext_resource type="Texture2D" path="res://art/gem/gem_hero.svg" id="9"]
-[ext_resource type="PackedScene" path="res://places/guild_bill.tscn" id="10"]
+[ext_resource type="PackedScene" uid="uid://bjhm417foxowr" path="res://places/guild_bill.tscn" id="10"]
 
-[node name="Guild" instance=ExtResource("1")]
+[node name="Guild" unique_id=454758774 instance=ExtResource("1")]
 whole = true
 
-[node name="Picture" parent="." index="0"]
+[node name="Picture" parent="." index="0" unique_id=131475159]
 texture = ExtResource("2")
 
-[node name="Fire" parent="Effects" index="0" instance=ExtResource("3")]
+[node name="Fire" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="0" unique_id=1926844071 instance=ExtResource("3")]
 position = Vector2(867.69, 465.3)
 scale = Vector2(1.49, 1.49)
 
-[node name="Sparks" parent="Effects" index="1" instance=ExtResource("4")]
+[node name="Sparks" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="1" unique_id=19762504 instance=ExtResource("4")]
 position = Vector2(867.69, 448.38)
 scale = Vector2(0.95, 0.95)
 
-[node name="Glow1" parent="Effects" index="2" instance=ExtResource("5")]
+[node name="Glow1" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="2" unique_id=1659935054 instance=ExtResource("5")]
 position = Vector2(525.81, 600.66)
 scale = Vector2(2.04, 2.04)
 
-[node name="Glow2" parent="Effects" index="3" instance=ExtResource("5")]
+[node name="Glow2" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="3" unique_id=1828857707 instance=ExtResource("5")]
 position = Vector2(811.95, 109.98)
 scale = Vector2(1.9, 1.9)
 
-[node name="Glow3" parent="Effects" index="4" instance=ExtResource("5")]
+[node name="Glow3" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="4" unique_id=111062572 instance=ExtResource("5")]
 position = Vector2(510.95, 42.3)
 scale = Vector2(1.09, 1.09)
 
-[node name="Glow4" parent="Effects" index="5" instance=ExtResource("5")]
+[node name="Glow4" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="5" unique_id=2107746610 instance=ExtResource("5")]
 position = Vector2(1830.13, 236.88)
 scale = Vector2(1.09, 1.09)
 
-[node name="Glow5" parent="Effects" index="6" instance=ExtResource("5")]
+[node name="Glow5" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="6" unique_id=544829753 instance=ExtResource("5")]
 position = Vector2(1830.13, 414.54)
 scale = Vector2(0.95, 0.95)
 
-[node name="Motes" parent="Effects" index="7" instance=ExtResource("6")]
+[node name="Motes" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="7" unique_id=513196153 instance=ExtResource("6")]
 modulate = Color(1, 0.851, 0.6275, 0.5)
 position = Vector2(1114.8, 338.4)
 scale = Vector2(1.63, 1.63)
 
-[node name="Dust" parent="." index="2"]
+[node name="Dust" parent="." index="2" unique_id=1122929685]
 position = Vector2(929, 448.38)
 scale = Vector2(1.48, 1.36)
 
-[node name="Signs" parent="." index="3"]
+[node name="Signs" parent="." index="3" unique_id=1328131023]
 offset_right = 1858.0
 offset_bottom = 846.0
 
-[node name="Story" parent="Signs" index="0" instance=ExtResource("7")]
+[node name="Story" parent="Signs" index="0" unique_id=416275637 instance=ExtResource("7")]
+layout_mode = 0
 offset_left = 1227.5
 offset_top = 525.9
 offset_right = 1258.5
 offset_bottom = 556.9
 scale = Vector2(1.593, 1.593)
 pivot_offset = Vector2(15.5, 15.5)
+tooltip_text = "Перо літописця"
 look = 4
 title = "Перо літописця"
 story = "На кінчику пера ще блищить чорнило. У розгорнутому реєстрі записують звіти патрулів."
 
-[node name="LIA" parent="Signs" index="1" instance=ExtResource("7")]
+[node name="LIA" parent="Signs" index="1" unique_id=746875891 instance=ExtResource("7")]
+layout_mode = 0
 offset_left = 1356.3
 offset_top = 152.3
 offset_right = 1616.5
 offset_bottom = 380.7
+tooltip_text = "Лія"
 look = 6
 title = "Лія"
 
-[node name="Bills" type="Control" parent="." index="4"]
+[node name="Bills" type="Control" parent="." index="4" unique_id=1515332110]
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="PATROL" parent="Bills" index="0" instance=ExtResource("10")]
+[node name="PATROL" parent="Bills" index="0" unique_id=1739440578 instance=ExtResource("10")]
+layout_mode = 0
 offset_left = 54.81
 offset_top = 164.97
 offset_right = 194.16
 offset_bottom = 290.18
 rotation = -0.07
 pivot_offset = Vector2(69.68, 62.6)
-bill = 0
 
-[node name="GHOST" parent="Bills" index="1" instance=ExtResource("10")]
+[node name="GHOST" parent="Bills" index="1" unique_id=2090058083 instance=ExtResource("10")]
+layout_mode = 0
 offset_left = 210.88
 offset_top = 196.27
 offset_right = 350.23
@@ -100,7 +103,8 @@ rotation = 0.09
 pivot_offset = Vector2(69.68, 62.6)
 bill = 1
 
-[node name="RIFTS" parent="Bills" index="2" instance=ExtResource("10")]
+[node name="RIFTS" parent="Bills" index="2" unique_id=1385767385 instance=ExtResource("10")]
+layout_mode = 0
 offset_left = 368.81
 offset_top = 235.19
 offset_right = 508.16
@@ -109,7 +113,8 @@ rotation = 0.07
 pivot_offset = Vector2(69.68, 54.99)
 bill = 2
 
-[node name="ELITE" parent="Bills" index="3" instance=ExtResource("10")]
+[node name="ELITE" parent="Bills" index="3" unique_id=393735939 instance=ExtResource("10")]
+layout_mode = 0
 offset_left = 43.66
 offset_top = 303.71
 offset_right = 183.01
@@ -118,7 +123,8 @@ rotation = 0.03
 pivot_offset = Vector2(69.68, 62.6)
 bill = 3
 
-[node name="PURE" parent="Bills" index="4" instance=ExtResource("10")]
+[node name="PURE" parent="Bills" index="4" unique_id=1286624174 instance=ExtResource("10")]
+layout_mode = 0
 offset_left = 205.31
 offset_top = 323.17
 offset_right = 344.66
@@ -127,7 +133,8 @@ rotation = -0.07
 pivot_offset = Vector2(69.68, 62.6)
 bill = 4
 
-[node name="WORLD" parent="Bills" index="5" instance=ExtResource("10")]
+[node name="WORLD" parent="Bills" index="5" unique_id=495051003 instance=ExtResource("10")]
+layout_mode = 0
 offset_left = 370.67
 offset_top = 350.24
 offset_right = 510.02
@@ -136,7 +143,8 @@ rotation = -0.05
 pivot_offset = Vector2(69.68, 54.99)
 bill = 5
 
-[node name="CREST" parent="Bills" index="6" instance=ExtResource("10")]
+[node name="CREST" parent="Bills" index="6" unique_id=1973853693 instance=ExtResource("10")]
+layout_mode = 0
 offset_left = 47.38
 offset_top = 448.38
 offset_right = 186.73
@@ -145,7 +153,8 @@ rotation = -0.05
 pivot_offset = Vector2(69.68, 62.6)
 bill = 6
 
-[node name="WATCH" parent="Bills" index="7" instance=ExtResource("10")]
+[node name="WATCH" parent="Bills" index="7" unique_id=75566334 instance=ExtResource("10")]
+layout_mode = 0
 offset_left = 196.02
 offset_top = 453.46
 offset_right = 335.37
@@ -154,7 +163,8 @@ rotation = 0.05
 pivot_offset = Vector2(69.68, 62.6)
 bill = 7
 
-[node name="RESCUE" parent="Bills" index="8" instance=ExtResource("10")]
+[node name="RESCUE" parent="Bills" index="8" unique_id=66041165 instance=ExtResource("10")]
+layout_mode = 0
 offset_left = 339.08
 offset_top = 466.15
 offset_right = 478.44

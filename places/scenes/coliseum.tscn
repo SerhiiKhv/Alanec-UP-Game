@@ -1,67 +1,71 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cgg08tkil153x"]
 
-[ext_resource type="PackedScene" path="res://places/place_view.tscn" id="1"]
-[ext_resource type="Texture2D" path="res://art/cinema/cinema_coliseum.webp" id="2"]
+[ext_resource type="PackedScene" uid="uid://ld501r815obb" path="res://places/place_view.tscn" id="1"]
+[ext_resource type="Texture2D" uid="uid://bk01kgdcods5w" path="res://art/cinema/cinema_coliseum.webp" id="2"]
 [ext_resource type="PackedScene" path="res://places/effects/rays.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://places/effects/motes.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://places/effects/birds.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://places/place_sign.tscn" id="6"]
-[ext_resource type="Texture2D" path="res://art/gem/gem_eye.svg" id="7"]
 
-[node name="Coliseum" instance=ExtResource("1")]
+[node name="Coliseum" unique_id=2096121508 instance=ExtResource("1")]
 
-[node name="Picture" parent="." index="0"]
+[node name="Picture" parent="." index="0" unique_id=131475159]
 texture = ExtResource("2")
 
-[node name="Rays" parent="Effects" index="0" instance=ExtResource("3")]
+[node name="Rays" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="0" unique_id=1780704528 instance=ExtResource("3")]
 modulate = Color(1, 0.902, 0.6902, 0.8)
 position = Vector2(111.12, 0)
 scale = Vector2(2.18, 2.18)
 
-[node name="Motes" parent="Effects" index="1" instance=ExtResource("4")]
+[node name="Motes" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="1" unique_id=838542297 instance=ExtResource("4")]
 modulate = Color(1, 0.851, 0.6275, 0.6)
 position = Vector2(926, 382.05)
 scale = Vector2(3, 3)
 
-[node name="Birds" parent="Effects" index="2" instance=ExtResource("5")]
+[node name="Birds" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="2" unique_id=1980011203 instance=ExtResource("5")]
 position = Vector2(1111.2, 42.45)
 scale = Vector2(0.82, 0.82)
 when = 1
 
-[node name="Dust" parent="." index="2"]
+[node name="Dust" parent="." index="2" unique_id=1122929685]
 position = Vector2(926, 449.97)
 scale = Vector2(1.48, 1.36)
 
-[node name="Signs" parent="." index="3"]
+[node name="Signs" parent="." index="3" unique_id=1328131023]
 offset_right = 1852.0
 offset_bottom = 849.0
 
-[node name="Story" parent="Signs" index="0" instance=ExtResource("6")]
+[node name="Story" parent="Signs" index="0" unique_id=1048540873 instance=ExtResource("6")]
+layout_mode = 0
 offset_left = 382.7
 offset_top = 332.6
 offset_right = 413.7
 offset_bottom = 363.6
 scale = Vector2(1.415, 1.415)
 pivot_offset = Vector2(15.5, 15.5)
+tooltip_text = "Смолоскип арени"
 look = 4
 title = "Смолоскип арени"
 story = "Перед початком кубка чаші запалюють по черзі від західної брами до східної."
 
-[node name="cup" parent="Signs" index="1" instance=ExtResource("6")]
-offset_left = 798.6
+[node name="cup" parent="Signs" index="1" unique_id=782772618 instance=ExtResource("6")]
+layout_mode = 0
+offset_left = 806.25
 offset_top = 357.2
-offset_right = 1026.9
+offset_right = 1019.25
 offset_bottom = 415.2
 scale = Vector2(1.415, 1.415)
-pivot_offset = Vector2(114.1, 29.0)
+pivot_offset = Vector2(106.5, 29)
+tooltip_text = "Кубок столиці · %s/3"
 words = "Кубок столиці · %s/3"
 
-[node name="training" parent="Signs" index="2" instance=ExtResource("6")]
-offset_left = 362.3
+[node name="training" parent="Signs" index="2" unique_id=1859137206 instance=ExtResource("6")]
+layout_mode = 0
+offset_left = 362.5
 offset_top = 625.6
-offset_right = 504.7
+offset_right = 504.5
 offset_bottom = 683.6
 scale = Vector2(1.415, 1.415)
-pivot_offset = Vector2(71.2, 29.0)
+pivot_offset = Vector2(71, 29)
+tooltip_text = "Тренування"
 words = "Тренування"
-

@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dcqykbcl38u3"]
 
-[ext_resource type="PackedScene" path="res://places/place_view.tscn" id="1"]
-[ext_resource type="Texture2D" path="res://art/wide/wide_capital.webp" id="2"]
+[ext_resource type="PackedScene" uid="uid://ld501r815obb" path="res://places/place_view.tscn" id="1"]
+[ext_resource type="Texture2D" uid="uid://cpbij78lxg4wn" path="res://art/wide/wide_capital.webp" id="2"]
 [ext_resource type="PackedScene" path="res://places/effects/smoke.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://places/effects/water.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://places/effects/glow.tscn" id="5"]
@@ -10,109 +10,111 @@
 [ext_resource type="PackedScene" path="res://places/effects/petals.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://places/effects/weather.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://places/place_sign.tscn" id="10"]
-[ext_resource type="Texture2D" path="res://art/gem/gem_eye.svg" id="11"]
 
-[node name="Palace" instance=ExtResource("1")]
+[node name="Palace" unique_id=528722581 instance=ExtResource("1")]
 
-[node name="Picture" parent="." index="0"]
+[node name="Picture" parent="." index="0" unique_id=131475159]
 texture = ExtResource("2")
 
-[node name="Smoke1" parent="Effects" index="0" instance=ExtResource("3")]
+[node name="Smoke1" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="0" unique_id=628607484 instance=ExtResource("3")]
 position = Vector2(113.54, 510.02)
 
-[node name="Smoke2" parent="Effects" index="1" instance=ExtResource("3")]
+[node name="Smoke2" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="1" unique_id=763312741 instance=ExtResource("3")]
 position = Vector2(145.47, 501.15)
 scale = Vector2(0.78, 0.78)
 
-[node name="Smoke3" parent="Effects" index="2" instance=ExtResource("3")]
+[node name="Smoke3" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="2" unique_id=412989091 instance=ExtResource("3")]
 position = Vector2(1605.47, 532.2)
 scale = Vector2(0.64, 0.64)
 
-[node name="Water1" parent="Effects" index="3" instance=ExtResource("4")]
+[node name="Water1" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="3" unique_id=1490393891 instance=ExtResource("4")]
 position = Vector2(542.84, 416.89)
 scale = Vector2(0.5, 0.5)
 
-[node name="Glow1" parent="Effects" index="4" instance=ExtResource("5")]
+[node name="Glow1" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="4" unique_id=2069962011 instance=ExtResource("5")]
 modulate = Color(1, 0.898, 0.5412, 1)
 position = Vector2(1529.19, 141.92)
 scale = Vector2(2.14, 2.14)
 
-[node name="Glow2" parent="Effects" index="5" instance=ExtResource("5")]
+[node name="Glow2" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="5" unique_id=283999166 instance=ExtResource("5")]
 modulate = Color(0.7804, 0.6078, 1, 1)
 position = Vector2(164.98, 314.88)
 scale = Vector2(1.42, 1.42)
 
-[node name="Glow3" parent="Effects" index="6" instance=ExtResource("5")]
+[node name="Glow3" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="6" unique_id=1785581432 instance=ExtResource("5")]
 position = Vector2(945.54, 443.5)
 scale = Vector2(0.71, 0.71)
 
-[node name="Glow4" parent="Effects" index="7" instance=ExtResource("5")]
+[node name="Glow4" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="7" unique_id=713149119 instance=ExtResource("5")]
 position = Vector2(1259.54, 443.5)
 scale = Vector2(0.71, 0.71)
 
-[node name="Glow5" parent="Effects" index="8" instance=ExtResource("5")]
+[node name="Glow5" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="8" unique_id=1124004077 instance=ExtResource("5")]
 modulate = Color(0.6902, 0.4196, 1, 1)
 position = Vector2(665.25, 620.9)
 scale = Vector2(1.57, 1.57)
 
-[node name="Motes1" parent="Effects" index="9" instance=ExtResource("6")]
+[node name="Motes1" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="9" unique_id=1270166190 instance=ExtResource("6")]
 position = Vector2(1064.4, 638.64)
 scale = Vector2(1.42, 1.42)
 when = 2
 
-[node name="Motes2" parent="Effects" index="10" instance=ExtResource("6")]
+[node name="Motes2" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="10" unique_id=6592192 instance=ExtResource("6")]
 position = Vector2(1649.82, 337.06)
 scale = Vector2(1.14, 1.14)
 when = 2
 
-[node name="Birds" parent="Effects" index="11" instance=ExtResource("7")]
+[node name="Birds" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="11" unique_id=1141199090 instance=ExtResource("7")]
 position = Vector2(745.08, 79.83)
 when = 1
 
-[node name="Petals1" parent="Effects" index="12" instance=ExtResource("8")]
+[node name="Petals1" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="12" unique_id=320517605 instance=ExtResource("8")]
 modulate = Color(0.8863, 0.651, 1, 0.7)
 position = Vector2(585.42, 310.45)
 scale = Vector2(1.14, 1.14)
 
-[node name="Petals2" parent="Effects" index="13" instance=ExtResource("8")]
+[node name="Petals2" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="13" unique_id=1594271681 instance=ExtResource("8")]
 modulate = Color(0.8863, 0.651, 1, 0.7)
 position = Vector2(1454.68, 665.25)
 scale = Vector2(1.14, 1.14)
 
-[node name="Water2" parent="Effects" index="14" instance=ExtResource("4")]
+[node name="Water2" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="14" unique_id=1499432771 instance=ExtResource("4")]
 position = Vector2(24.84, 212.88)
 scale = Vector2(0.28, 0.28)
 
-[node name="Weather" parent="Effects" index="15" instance=ExtResource("9")]
+[node name="Weather" parent="Effects" parent_id_path=PackedInt32Array(1339934495) index="15" unique_id=2007071426 instance=ExtResource("9")]
 position = Vector2(887, 443.5)
 scale = Vector2(1.42, 1.42)
 
-[node name="Dust" parent="." index="2"]
+[node name="Dust" parent="." index="2" unique_id=1122929685]
 position = Vector2(887, 470.11)
 scale = Vector2(1.41, 1.42)
 
-[node name="Signs" parent="." index="3"]
+[node name="Signs" parent="." index="3" unique_id=1328131023]
 offset_right = 1774.0
 offset_bottom = 887.0
 
-[node name="Story" parent="Signs" index="0" instance=ExtResource("10")]
+[node name="Story" parent="Signs" index="0" unique_id=1816725068 instance=ExtResource("10")]
+layout_mode = 0
 offset_left = 896.3
 offset_top = 161.9
 offset_right = 927.3
 offset_bottom = 192.9
 scale = Vector2(1.478, 1.478)
 pivot_offset = Vector2(15.5, 15.5)
+tooltip_text = "Королівська брама"
 look = 4
 title = "Королівська брама"
 story = "У високих вікнах над брамою горить світло. Вартові ще не відчиняють двері палацу."
 
-[node name="closed" parent="Signs" index="1" instance=ExtResource("10")]
-offset_left = 826.3
+[node name="closed" parent="Signs" index="1" unique_id=1918767013 instance=ExtResource("10")]
+layout_mode = 0
+offset_left = 826.5
 offset_top = 574.8
-offset_right = 947.7
+offset_right = 947.5
 offset_bottom = 632.8
 scale = Vector2(1.478, 1.478)
-pivot_offset = Vector2(60.7, 29.0)
+pivot_offset = Vector2(60.5, 29)
+tooltip_text = "Зачинено"
 words = "Зачинено"
 tone = Color(0.8706, 0.8118, 0.9176, 1)
-

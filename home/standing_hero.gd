@@ -150,3 +150,9 @@ func _star(at: Vector2, r: float, color: Color, power: float) -> void:
 		var side := d.orthogonal() * .07
 		_marks.draw_colored_polygon(PackedVector2Array([at - d, at + side, at + d, at - side]), Color(color, .9 * power))
 	_marks.draw_circle(at, r * .16, Color(1, 1, 1, power), true, -1, true)
+
+
+## Сітку, матеріал і малюнок герой збирає сам за полем key: у файл сцени вони не записуються.
+func _validate_property(property: Dictionary) -> void:
+	if property.name in ["mesh", "material", "texture"]:
+		property.usage &= ~PROPERTY_USAGE_STORAGE

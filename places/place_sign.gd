@@ -1,6 +1,6 @@
 @tool
 class_name PlaceSign
-extends BaseButton
+extends TextureButton
 ## Табличка на картині. Посунь її мишкою, напис зміни в полі Words, вигляд обери в Look. Рядки з «%s» гра доповнює сама.
 ## Якщо заповнити Story, табличка сама показує цю розповідь збільшеною картинкою.
 

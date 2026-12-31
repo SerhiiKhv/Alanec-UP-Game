@@ -13,7 +13,17 @@ extends TextureButton
 		texture_normal = t
 
 
+func _ready() -> void:
+	bill = bill
+
+
 func mark(words: String, color: Color, closed: bool) -> void:
 	modulate = Color(.62, .55, .66) if closed else Color.WHITE
 	$Mark.text = words
 	$Mark.add_theme_color_override(&"font_color", color)
+
+
+## Малюнок береться за полем bill і у файл сцени не записується.
+func _validate_property(property: Dictionary) -> void:
+	if property.name in ["texture_normal"]:
+		property.usage &= ~PROPERTY_USAGE_STORAGE

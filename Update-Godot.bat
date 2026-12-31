@@ -18,6 +18,16 @@ cd /d "%~dp0"
   git add -A
   git diff --cached --quiet FETCH_HEAD && (git reset -q FETCH_HEAD & echo. & echo DONE. You already have the latest version. & pause & exit /b 0)
   git -c merge.directoryRenames=true pull --rebase --autostash origin main || (echo. & echo Something went wrong. Send a screenshot of this window to Claude. & pause & exit /b 1)
+  rem Jakshcho zminy zitknulysja: beremo versiju z GitHub, vlasna kopija lyshajetsja v teci _my_versions.
+  for /f "delims=" %%f in ('git diff --name-only --diff-filter=U') do (
+    if not exist "_my_versions" mkdir "_my_versions"
+    type nul > "_my_versions\.gdignore"
+    git show ":3:%%f" > "_my_versions\%%~nxf"
+    git checkout -q HEAD -- "%%f"
+    echo.
+    echo CONFLICT: %%f
+    echo The GitHub version is used. Your copy is saved in _my_versions. Tell Claude about it.
+  )
   git reset -q
   git branch -M main
   git branch -q -u origin/main
