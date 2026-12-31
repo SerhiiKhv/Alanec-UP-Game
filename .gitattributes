@@ -7,3 +7,4 @@
 *.kts text eol=lf
 *.java text eol=lf
 *.py text eol=lf
+*.bat text eol=crlf
