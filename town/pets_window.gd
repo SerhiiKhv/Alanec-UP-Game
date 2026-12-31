@@ -4,7 +4,9 @@ extends LiveWindow
 
 
 func _init() -> void:
-	super("Супутники")
+	super("Фамільяри")
+	dress(Kind.ROOM)
+	room = War.row("homes", Game.world.w.estate.homeTier).art
 
 
 func build() -> Control:

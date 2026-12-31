@@ -3,6 +3,9 @@ extends CanvasLayer
 
 const PLACES := {"terrace": "res://home/terrace.tscn", "colosseum": "res://battle/colosseum.tscn"}
 
+## Перше вікно кожного розділу бічної панелі.
+const ROOTS := {1: "res://life/quests_window.gd", 2: "res://places/atlas.gd", 3: "res://town/capital.gd", 4: "res://home/feats_window.gd"}
+
 ## Відкриті вікна; «Назад» закриває останнє.
 var windows: Array[Control] = []
 
@@ -12,6 +15,9 @@ var _toast_tween: Tween
 var _veil := ColorRect.new()
 var _going := false
 var _host := Control.new()
+## Тло сторінок: затемнена тераса.
+var _page := TextureRect.new()
+var _rail := RealmRail.new()
 var _gain := {}
 ## Місця, з яких пішли в бій: після нього вони відкриються знову.
 var _trail := []
@@ -45,7 +51,26 @@ func _ready() -> void:
 	_host.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_host.theme = preload("res://ui/amethyst.tres")
+	_page.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_page.texture = preload("res://art/wide/wide_terrace1.webp")
+	_page.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_page.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_page.visible = false
+	var dusk := TextureRect.new()
+	var fade := Ui.fade3(Tone.NIGHT)
+	fade.gradient.colors = PackedColorArray([Color(Tone.NIGHT, .957), Color(Tone.TWILIGHT, .835), Color(Tone.NIGHT, .957)])
+	dusk.texture = fade
+	dusk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	dusk.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_page.add_child(dusk)
+	add_child(_page)
 	add_child(_host)
+	_rail.theme = _host.theme
+	_rail.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+	_rail.offset_left = -RealmRail.WIDE
+	_rail.visible = false
+	_rail.chosen.connect(visit)
+	add_child(_rail)
 	var low := CenterContainer.new()
 	low.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	low.offset_top = -86
@@ -81,9 +106,61 @@ func say(text: String) -> void:
 	_toast_tween.tween_property(_toast, "modulate:a", 0, .4)
 
 
+func host() -> Control:
+	return _host
+
+
 ## Вікно поверх будь-якого місця.
 func open(w: GameWindow) -> void:
 	_host.add_child(w)
+
+
+## Розділ бічної панелі: решта вікон закривається. entry: одразу зайти в місце столиці.
+func visit(tab: int, entry := "") -> void:
+	if _going or (tab == _rail.tab and _rail.visible and windows.size() == 1 and entry.is_empty()):
+		return
+	var fighting := get_tree().current_scene.scene_file_path == PLACES.colosseum
+	if fighting:
+		if Game.world.w.result:
+			Game.world.dismiss()
+		_trail = [] if tab == 0 else [[ROOTS[tab], []]]
+		go("terrace")
+		return
+	var f: Variant = Game.world.w.fight
+	if f and tab in [2, 3] and entry.is_empty() and War.in_city(f.rift) == (tab == 3):
+		go("colosseum")
+		return
+	for w in windows.duplicate():
+		w.queue_free()
+	windows.clear()
+	if tab > 0:
+		open(load(ROOTS[tab]).new())
+	if entry:
+		open(Capital.door(entry))
+
+
+## Що видно зараз: верхня сторінка ховає все під собою, вікна лежать поверх неї.
+func _process(_dt: float) -> void:
+	var from := -1
+	var tab := -1
+	for i in windows.size():
+		var w: GameWindow = windows[i]
+		if w.tab >= 0:
+			tab = w.tab
+		if w.kind == GameWindow.Kind.PAGE:
+			from = i
+	for i in windows.size():
+		windows[i].visible = i >= from
+	_page.visible = from >= 0
+	var rail: bool = from >= 0 and tab > 0 and not windows[from].full
+	if rail != _rail.visible:
+		_rail.visible = rail
+		_host.offset_left = Ui.dp(10) if rail else 0.0
+		_host.offset_right = -RealmRail.WIDE if rail else 0.0
+	_rail.tab = tab
+	var scene := get_tree().current_scene
+	if scene is Terrace:
+		(scene as Terrace).rest(from >= 0)
 
 
 ## Усе, що сталося за одну дію, показується разом.
@@ -138,7 +215,7 @@ func go(place: String) -> void:
 	await get_tree().process_frame
 	if place == "terrace":
 		for q: Array in _trail:
-			open(q[0].new.callv(q[1]))
+			open((load(q[0]) if q[0] is String else q[0]).new.callv(q[1]))
 		_trail = []
 	await create_tween().tween_property(_veil, "color:a", 0, .4).finished
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -152,7 +229,7 @@ func back() -> void:
 		windows[-1].close()
 	elif get_tree().current_scene.scene_file_path == PLACES.colosseum:
 		(get_tree().get_first_node_in_group("battle_hud") as BattleHud)._ask_retreat()
-	else:
+	elif not (get_tree().current_scene is Terrace and (get_tree().current_scene as Terrace).step_back()):
 		get_tree().quit()
 
 

@@ -10,6 +10,7 @@ var _filter := -1
 
 func _init(tab := 0) -> void:
 	super("Особистий шлях")
+	dress(Kind.PAGE)
 	_tab = tab
 
 

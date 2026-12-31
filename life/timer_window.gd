@@ -15,6 +15,7 @@ var _go: Button
 
 func _init(title: String, seconds: int) -> void:
 	super("Таймер", 720, 480)
+	dress(Kind.ALERT, Ui.dp(420))
 	_face.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var what := Ui.text(title, 21, Tone.LILAC)

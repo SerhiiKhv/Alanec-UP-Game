@@ -5,6 +5,7 @@ extends GameWindow
 
 func _init() -> void:
 	super("Тижневий звіт", 1040)
+	dress(Kind.DIALOG, Ui.dp(610))
 	var f := Game.fields
 	var d := Game.days
 	var now := [f.wkXp, f.wkGold, f.wkQuests, Game.gear.week_perfect, d.boss_done.size(), int(d.boss_done.size() >= 3), f.streak, Game.life.level]

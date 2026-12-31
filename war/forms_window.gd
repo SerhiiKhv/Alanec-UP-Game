@@ -7,6 +7,7 @@ var _at := 0
 
 func _init() -> void:
 	super("Пробудження")
+	dress(Kind.PAGE)
 	var all: Array = War.table().forms
 	for i in all.size():
 		if all[i].key == Game.world.w.path:

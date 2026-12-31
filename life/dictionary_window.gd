@@ -13,6 +13,7 @@ var _count := Ui.label("", 19, Tone.DIM)
 
 func _init() -> void:
 	super("Мій словник")
+	dress(Kind.PAGE)
 
 
 func build() -> Control:

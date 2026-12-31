@@ -11,6 +11,7 @@ var _by_weight := false
 
 func _init(key: String) -> void:
 	super(Tasks.ex(key).name)
+	dress(Kind.PAGE)
 	_key = key
 	var d := Game.days
 	var history: Array = d.life.sets.filter(func(s: Array) -> bool: return s[1] == key)

@@ -10,6 +10,7 @@ var _moves := []
 
 func _init(plan: Array) -> void:
 	super("Змінити програму" if plan else "Нова програма", 1140)
+	dress(Kind.PAGE)
 	if plan:
 		_id = plan[0]
 		_name = plan[1]

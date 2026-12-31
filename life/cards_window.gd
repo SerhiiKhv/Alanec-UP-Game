@@ -12,6 +12,7 @@ var _score := 0
 
 func _init(mode: String) -> void:
 	super({"L0": "Нові слова", "L4": "Повторення", "test": "Мінітест"}.get(mode, "Картки"), 900, 540)
+	dress(Kind.PAGE)
 	_mode = mode
 	_quiz = mode == "test"
 	_deal(false)

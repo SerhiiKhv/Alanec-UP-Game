@@ -8,6 +8,7 @@ var _at := 0
 
 func _init() -> void:
 	super("Переклад речень", 940, 440)
+	dress(Kind.PAGE)
 	for i in Tasks.table().phrases.size():
 		if not _solved().has(i):
 			_order.append(i)

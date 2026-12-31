@@ -9,6 +9,7 @@ func _init(moments: Array, notes: Array, gain: Dictionary) -> void:
 	var title: String = moments[0][0] if moments else titled[0][0] if titled else "Повідомлення"
 	var plain := moments.is_empty() and titled.is_empty() and gain.is_empty()
 	super(title, 860, 300 if plain else 420)
+	dress(Kind.ALERT, Ui.dp(460))
 	var items := notes.filter(func(n: Array) -> bool: return n[2] != null).map(func(n: Array) -> Item: return n[2])
 	var kids := []
 	if not plain:

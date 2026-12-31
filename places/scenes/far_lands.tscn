@@ -88,30 +88,42 @@ position = Vector2(877.8, 323.96)
 scale = Vector2(0.8, 0.8)
 
 [node name="TOWER" parent="Signs" index="0" instance=ExtResource("10")]
-offset_left = 542.89
-offset_top = 337.34
-offset_right = 733.69
-offset_bottom = 387.34
-words = "Вежа, поверх %s"
+offset_left = 584.9
+offset_top = 324.3
+offset_right = 691.7
+offset_bottom = 361.3
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(53.4, 37.0)
+look = 5
+words = "Вежа · %s"
 
 [node name="ICE" parent="Signs" index="1" instance=ExtResource("10")]
-offset_left = 112.85
-offset_top = 298.09
-offset_right = 326.05
-offset_bottom = 348.09
+offset_left = 120.9
+offset_top = 285.1
+offset_right = 318.0
+offset_bottom = 322.1
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(98.5, 37.0)
+look = 5
 words = "Крижаний перевал"
 
 [node name="FIRE" parent="Signs" index="2" instance=ExtResource("10")]
-offset_left = 963.65
-offset_top = 308.68
-offset_right = 1165.65
-offset_bottom = 358.68
+offset_left = 977.8
+offset_top = 295.7
+offset_right = 1151.5
+offset_bottom = 332.7
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(86.9, 37.0)
+look = 5
 words = "Попеляста кузня"
 
 [node name="back" parent="Signs" index="3" instance=ExtResource("10")]
-offset_left = 537
-offset_top = 567.85
-offset_right = 717
-offset_bottom = 617.85
-words = "До локацій"
-icon = ExtResource("11")
+offset_left = 576.2
+offset_top = 561.1
+offset_right = 677.8
+offset_bottom = 598.1
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(50.8, 37.0)
+look = 5
+words = "‹ Локації"
+

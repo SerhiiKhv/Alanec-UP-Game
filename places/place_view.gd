@@ -3,6 +3,9 @@ extends Node2D
 ## Сцена місця: картина (Picture), ефекти (Effects) і таблички (Signs). Відкривай у редакторі подвійним кліком.
 ## Гра знаходить табличку за назвою вузла, тож назви не змінюй. Рухати, перейменовувати напис і додавати ефекти можна вільно.
 
+## Показувати всю картину, а не обрізати її під екран.
+@export var whole := false
+
 @onready var picture: Sprite2D = $Picture
 @onready var effects: Node2D = $Effects
 @onready var _signs: Control = $Signs
@@ -12,12 +15,20 @@ func area() -> Vector2:
 	return picture.texture.get_size()
 
 
-## Картина закриває весь екран, зайве виходить за край.
+## Картина закриває весь екран, зайве виходить за край. Таблички на екрані завжди одного розміру.
 func fit(screen: Vector2) -> void:
 	var art := area()
-	var k := maxf(screen.x / art.x, screen.y / art.y)
+	var k := Vector2(screen.x / art.x, screen.y / art.y)
+	set_lens(minf(k.x, k.y) if whole else maxf(k.x, k.y), screen / 2)
+
+
+## Масштаб картини й точка екрана, де її середина.
+func set_lens(k: float, middle: Vector2) -> void:
 	scale = Vector2(k, k)
-	position = (screen - art * k) / 2
+	position = middle - area() * k / 2
+	for s in signs():
+		if s.look != 6:
+			s.scale = Vector2.ONE / k
 
 
 ## Точка картини у точку екрана.
@@ -46,4 +57,10 @@ func clear() -> void:
 ## Таблички не виходять за край екрана.
 func tuck(screen: Vector2) -> void:
 	for s in signs():
-		s.tuck(Rect2(-position / scale + Vector2(8, 60) / scale, (screen - Vector2(16, 68)) / scale))
+		s.tuck(Rect2((Vector2(14, 6) - position) / scale, (screen - Vector2(28, 14)) / scale))
+
+
+## Прозорість усіх табличок разом і чи можна їх натискати.
+func veil(alpha: float) -> void:
+	_signs.modulate.a = alpha
+	_signs.visible = alpha > .01

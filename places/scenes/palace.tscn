@@ -91,32 +91,28 @@ scale = Vector2(1.42, 1.42)
 position = Vector2(887, 470.11)
 scale = Vector2(1.41, 1.42)
 
-[node name="Shade" parent="." index="3"]
-offset_right = 1774.0
-offset_bottom = 887.0
-
-[node name="Signs" parent="." index="4"]
+[node name="Signs" parent="." index="3"]
 offset_right = 1774.0
 offset_bottom = 887.0
 
 [node name="Story" parent="Signs" index="0" instance=ExtResource("10")]
-offset_left = 887.84
-offset_top = 162.88
-offset_right = 935.84
-offset_bottom = 212.88
-scale = Vector2(1.36, 1.36)
-pivot_offset = Vector2(24, 50)
-icon = ExtResource("11")
-tone = Color(0.7176, 0.9059, 1, 1)
+offset_left = 896.3
+offset_top = 161.9
+offset_right = 927.3
+offset_bottom = 192.9
+scale = Vector2(1.478, 1.478)
+pivot_offset = Vector2(15.5, 15.5)
+look = 4
 title = "Королівська брама"
 story = "У високих вікнах над брамою горить світло. Вартові ще не відчиняють двері палацу."
 
 [node name="closed" parent="Signs" index="1" instance=ExtResource("10")]
-offset_left = 825.2
-offset_top = 606.38
-offset_right = 948.8
-offset_bottom = 656.38
-scale = Vector2(1.36, 1.36)
-pivot_offset = Vector2(61.8, 50)
+offset_left = 826.3
+offset_top = 574.8
+offset_right = 947.7
+offset_bottom = 632.8
+scale = Vector2(1.478, 1.478)
+pivot_offset = Vector2(60.7, 29.0)
 words = "Зачинено"
 tone = Color(0.8706, 0.8118, 0.9176, 1)
+

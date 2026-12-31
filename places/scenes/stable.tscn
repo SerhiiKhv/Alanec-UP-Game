@@ -49,32 +49,40 @@ position = Vector2(627, 249.2)
 scale = Vector2(0.3, 0.3)
 
 [node name="Story" parent="Signs" index="0" instance=ExtResource("8")]
-offset_left = 332.14
-offset_top = 187.82
-offset_right = 380.14
-offset_bottom = 237.82
-icon = ExtResource("9")
-tone = Color(0.7176, 0.9059, 1, 1)
+offset_left = 340.6
+offset_top = 196.3
+offset_right = 371.6
+offset_bottom = 227.3
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(15.5, 15.5)
+look = 4
 title = "Ліхтар стаєнь"
 story = "Мідна заслінка відводить світло від очей коней. Стайничий лишає тут вогник до світанку."
 
 [node name="steed_1" parent="Signs" index="1" instance=ExtResource("8")]
-offset_left = 74.13
-offset_top = 405.87
-offset_right = 164.13
-offset_bottom = 455.87
+offset_left = 130.2
+offset_top = 389.4
+offset_right = 211.3
+offset_bottom = 447.4
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(40.5, 29.0)
 words = "Зірка"
 
 [node name="steed_2" parent="Signs" index="2" instance=ExtResource("8")]
-offset_left = 368.82
-offset_top = 511.78
-offset_right = 458.82
-offset_bottom = 561.78
+offset_left = 390.8
+offset_top = 485.1
+offset_right = 484.6
+offset_bottom = 543.1
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(46.9, 29.0)
 words = "Морок"
 
 [node name="steed_0" parent="Signs" index="3" instance=ExtResource("8")]
-offset_left = 959.54
-offset_top = 430.79
-offset_right = 1071.94
-offset_bottom = 480.79
+offset_left = 916.9
+offset_top = 411.9
+offset_right = 1020.8
+offset_bottom = 469.9
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(52.0, 29.0)
 words = "Буревій"
+

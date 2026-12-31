@@ -2,7 +2,7 @@ class_name SkillTree
 extends Control
 ## Стежки навичок: самоцвіти з'єднані світлими лініями.
 
-const STEP := 122.0
+const STEP := 116.0
 const GEM := 74.0
 
 var _tone := Tone.GOLD

@@ -20,4 +20,4 @@ func _draw() -> void:
 	var w := (size.x - 5.0 * (_total - 1)) / _total
 	for i in _total:
 		var a := Vector2(i * (w + 5) + 4, size.y / 2)
-		draw_line(a, a + Vector2(w - 8, 0), _tone if i < _done else Tone.STONE, 6, true)
+		draw_line(a, a + Vector2(w - 8, 0), _tone if i < _done else Tone.STONE, 7, true)

@@ -5,6 +5,8 @@ extends LiveWindow
 
 func _init() -> void:
 	super("Зала трофеїв")
+	dress(Kind.ROOM)
+	room = War.row("homes", Game.world.w.estate.homeTier).art
 
 
 static func art(i: int) -> String:

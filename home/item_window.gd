@@ -3,13 +3,15 @@ extends GameWindow
 ## Одна річ: опис, порівняння з одягненою, дії.
 
 var _id := 0
-var _page := HBoxContainer.new()
+var _page := VBoxContainer.new()
+var _trying := false
 
 
 func _init(item: Item) -> void:
-	super("Предмет", 1020)
+	super("ПРЕДМЕТ")
+	dress(Kind.ALERT, Ui.dp(560))
 	_id = item.id
-	_page.add_theme_constant_override("separation", 18)
+	_page.add_theme_constant_override("separation", 12)
 	body.add_child(_page)
 	_fill()
 	Game.changed.connect(_fill)
@@ -21,24 +23,46 @@ func _fill() -> void:
 	if i == null:
 		close()
 		return
+	rename("ПРИМІРКА" if _trying else "ПРЕДМЕТ")
+	var turn := Ui.button("Опис" if _trying else "Огляд без речі" if i.worn else "Приміряти", func() -> void:
+		_trying = not _trying
+		_fill(), "", &"Quiet")
+	_page.add_child(FitScroll.new(_try(i) if _trying else _card_of(i), 390))
+	_page.add_child(Ui.answers([turn, Ui.button("Закрити", close, "", &"Quiet")]))
+
+
+func _card_of(i: Item) -> Control:
 	var tone: Color = Tone.TIERS[i.tier]
-	var tile := GearTile.new(i, 230)
+	var tile := GearTile.new(i, Ui.dp(64))
 	tile.level = Game.life.level
-	tile.size_flags_horizontal = SIZE_SHRINK_CENTER
 	tile.mouse_filter = MOUSE_FILTER_IGNORE
-	var name_ := Ui.text(i.title(), 25, tone)
-	name_.theme_type_variation = &""
-	name_.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var kind := Ui.text("%s · %s%s\nЯкість %d%%%s" % [Item.TIERS[i.tier], Item.SLOTS[i.slot], " · одягнено" if i.worn else "", i.quality,
-		" · покращення +%d" % i.upgrade if i.upgrade else ""], 19, Tone.DIM)
-	kind.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var left := Ui.column([tile, name_, kind], 6)
+	tile.size_flags_vertical = SIZE_SHRINK_CENTER
+	var words := Ui.column([Ui.say(i.title(), 16, tone, true), Ui.say("%s · %s%s" % [Item.TIERS[i.tier], Item.SLOTS[i.slot], " · одягнено" if i.worn else ""], 12, Tone.DIM),
+		Ui.say("Якість %d%%%s" % [i.quality, "  ·  покращення +%d" % i.upgrade if i.upgrade else ""], 12, Tone.DIM)], 1)
+	words.size_flags_vertical = SIZE_SHRINK_CENTER
+	var kids: Array = [Ui.row([tile, words], 15)]
+	kids.append_array(_facts(i))
 	if i.tier >= 1:
-		left.add_child(Ui.row([Ui.icon("ic_broken" if i.broken else "ic_repair", 28), Meter.new(i.wear / 100.0), _small("зламано" if i.broken else "%d%%" % i.wear)]))
-	var side := Ui.scroll(left)
-	side.size_flags_stretch_ratio = .5
-	_page.add_child(side)
-	_page.add_child(Ui.column([Ui.scroll(Ui.column(_facts(i), 8)), _actions(i)]))
+		kids.append(Ui.row([Ui.icon("ic_broken" if i.broken else "ic_repair", 28), Meter.new(i.wear / 100.0), _small("зламано" if i.broken else "%d%%" % i.wear)]))
+	kids.append(_actions(i))
+	return Ui.panel(Ui.column(kids, 9))
+
+
+## Як зміниться постать із цією річчю.
+func _try(i: Item) -> Control:
+	var worn: Array[Item] = []
+	for x in Game.gear.worn():
+		if x.id != i.id and x.slot != i.slot:
+			worn.append(x)
+	if not i.worn:
+		var c := i.copy()
+		c.worn = true
+		worn.append(c)
+	var now := Game.look
+	var next := Game.armory.skin if Game.armory.skin else Look.active(worn)
+	var stage := HeroStage.new(next, Ui.dp(170))
+	return Ui.column([Ui.say(i.title(), 14, Tone.GOLD, true), Ui.row([Ui.face(now.portrait, Ui.dp(36)), _small("→"), Ui.face(next.portrait, Ui.dp(36)),
+		Ui.say("Без зміни образу" if now == next else next.title, 14, Tone.LILAC)], 11), stage, _difference(i)], 10)
 
 
 func _small(words: String) -> Label:
@@ -48,7 +72,7 @@ func _small(words: String) -> Label:
 
 
 func _facts(i: Item) -> Array:
-	var out: Array = [Ui.text(i.stat_text(), 24, Color.WHITE), _difference(i), Ui.text(i.family_label(), 21, Tone.LILAC)]
+	var out: Array = [Ui.say(i.stat_text(), 14, Color.WHITE), _difference(i), Ui.text(i.family_label(), 21, Tone.LILAC)]
 	var look := Look.of(i)
 	var n: int = Look.count(Game.gear.items).get(look, 0)
 	out.append(Pips.new(n, 8, Tone.GOLD))
@@ -101,8 +125,8 @@ func _wide(words: String, action: Callable, off := false, style := &"") -> Butto
 	var b := Ui.button(words, action, "", style)
 	b.size_flags_horizontal = SIZE_EXPAND_FILL
 	b.disabled = off
-	b.custom_minimum_size.y = 54
-	b.add_theme_font_size_override("font_size", 19)
+	b.custom_minimum_size.y = Ui.dp(42)
+	b.add_theme_font_size_override("font_size", 18)
 	return b
 
 

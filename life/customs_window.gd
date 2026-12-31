@@ -9,6 +9,7 @@ var _diff := 1
 
 func _init() -> void:
 	super("Мої квести", 1140)
+	dress(Kind.DIALOG)
 
 
 func build() -> Control:

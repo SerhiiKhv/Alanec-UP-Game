@@ -3,7 +3,7 @@ extends SceneTree
 ## Сцени місць і арен: відкриваються, гра знаходить усі свої таблички, розповіді читаються, таблички в межах екрана.
 
 const WINDOWS := {"res://town/district.gd": ["tavern", "library", "temple", "bank", "garden", "stable", "coliseum", "dark", "palace"], "res://town/shop.gd": [0, 1, 2, 3, 4], "res://places/trail_place.gd": ["TOWER", "ICE", "FIRE"],
-	"res://places/region_place.gd": ["WOOD", "CAVE", "MIRE", "RUINS", "KEEP"], "res://town/capital.gd": [], "res://town/guild_place.gd": [], "res://town/market_place.gd": [], "res://town/house_place.gd": [], "res://places/atlas.gd": [], "res://places/far_lands.gd": []}
+	"res://places/region_place.gd": ["WOOD", "CAVE", "MIRE", "RUINS", "KEEP"], "res://town/capital.gd": [], "res://town/guild_place.gd": [], "res://town/house_place.gd": [], "res://places/atlas.gd": [], "res://places/far_lands.gd": []}
 ## Ці таблички з'являються не завжди.
 const RARE := ["omen"]
 
@@ -40,7 +40,7 @@ func _init() -> void:
 			await process_frame
 			for s: Variant in w.view.signs():
 				var name := "%s %s: %s" % [path.get_file(), args, s.name]
-				note(s.visible or String(s.name) in RARE, name + " ні до чого не під'єднано")
+				note(s.action.is_valid() or String(s.name) in RARE, name + " ні до чого не під'єднано")
 				check(s.action.is_valid() or not s.visible, name + " без справи")
 				if s.visible:
 					var at: Vector2 = w.view.on_screen(s.position + s.size / 2)

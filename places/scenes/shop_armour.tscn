@@ -7,10 +7,12 @@
 [ext_resource type="PackedScene" path="res://places/effects/petals.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://places/place_sign.tscn" id="6"]
 [ext_resource type="Texture2D" path="res://art/gem/gem_eye.svg" id="7"]
+[ext_resource type="Material" path="res://places/merchant.tres" id="8"]
 
 [node name="ShopArmour" instance=ExtResource("1")]
 
 [node name="Picture" parent="." index="0"]
+material = ExtResource("8")
 texture = ExtResource("2")
 
 [node name="Glow1" parent="Effects" index="0" instance=ExtResource("3")]
@@ -33,31 +35,35 @@ position = Vector2(689.7, 124.6)
 scale = Vector2(0.7, 0.7)
 
 [node name="Story1" parent="Signs" index="0" instance=ExtResource("6")]
-offset_left = 486.38
-offset_top = 256.35
-offset_right = 534.38
-offset_bottom = 306.35
-icon = ExtResource("7")
-tone = Color(0.7176, 0.9059, 1, 1)
+offset_left = 494.9
+offset_top = 264.9
+offset_right = 525.9
+offset_bottom = 295.9
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(15.5, 15.5)
+look = 4
 title = "Наплічник Міри"
 story = "Під верхньою пластиною ховаються рухомі з’єднання. Вони дають змогу підняти руку над головою."
 
 [node name="Story2" parent="Signs" index="1" instance=ExtResource("6")]
-offset_left = 80.08
-offset_top = 160.41
-offset_right = 128.08
-offset_bottom = 210.41
-icon = ExtResource("7")
-tone = Color(0.7176, 0.9059, 1, 1)
+offset_left = 88.6
+offset_top = 168.9
+offset_right = 119.6
+offset_bottom = 199.9
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(15.5, 15.5)
+look = 4
 title = "Чорні лати"
 story = "На темній сталі добре видно кожну заклепку. Краї пластин загорнуті всередину."
 
 [node name="Story3" parent="Signs" index="2" instance=ExtResource("6")]
-offset_left = 1123.41
-offset_top = 194.05
-offset_right = 1171.41
-offset_bottom = 244.05
-icon = ExtResource("7")
-tone = Color(0.7176, 0.9059, 1, 1)
+offset_left = 1131.9
+offset_top = 202.5
+offset_right = 1162.9
+offset_bottom = 233.5
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(15.5, 15.5)
+look = 4
 title = "Щит із золотим листям"
 story = "Узор повторює гілку над майстернею. Міра вирізає такий листок на кожному щиті своєї родини."
+

@@ -29,20 +29,27 @@ func place() -> void:
 		var boss: bool = step % 5 == 0
 		kids = [Ui.heading("gem_swords", ("Поверх %d" if _key == "TOWER" else "Етап %d") % step, "Бос" if boss else "Рівень %d" % War.trial_level(_key, step)), RegionPlace.faces(War.trial_lineup(_key, step)),
 			RegionPlace.ready_note(r), Ui.text("Нагорода: артефакт, матеріали й 3 уламки" if boss else "Нагорода: матеріали й 1 уламок", 20, Tone.GOLD),
-			Ui.off(Ui.button("Почати бій" if left else "Нові спроби опівночі", RegionPlace.fight.bind("trial:" + _key), "gem_swords"), left == 0),
-			Ui.text("Спільні спроби на сьогодні: %d із 3" % left, 18, Tone.DIM)]
+			Ui.off(Ui.fight("Почати бій" if left else "Нові спроби опівночі", RegionPlace.fight.bind("trial:" + _key)), left == 0),
+			Ui.text("Спільні спроби на сьогодні · %d/3" % left, 18, Tone.DIM)]
 	if _key == "TOWER":
 		kids.append(Ui.text("Кожен п'ятий поверх охороняє бос. Після поразки лишаєшся на тому ж поверсі.", 19))
 		if floor_ < 3:
 			kids.append(Ui.text("Перша перемога відкриє Крижаний перевал." if floor_ == 0 else "Третій поверх відкриє Попелясту кузню.", 19, Tone.GOLD))
-		var stairs := Ui.column([], 5)
-		for n in range(floor_ + 5, maxi(0, floor_ - 3), -1):
-			var state := "пройдено" if n <= floor_ else "ти тут" if n == floor_ + 1 else "закрито"
-			stairs.add_child(Ui.panel(Ui.row([Ui.icon("face_hero" if n == floor_ + 1 else "face_boss" if n % 5 == 0 else "gem_castle", 34), Ui.fact("", "Поверх %d%s" % [n, ", бос" if n % 5 == 0 else ""], state,
-				Tone.MINT if n <= floor_ else Tone.GOLD if n == floor_ + 1 else Tone.DIM)]), &"Raised" if n == floor_ + 1 else &""))
-		kids.append(Ui.heading("gem_castle", "Сходи вежі"))
-		kids.append(stairs)
+		_stairs(floor_ + 1)
 	else:
 		var p := War.row("pets", PETS[_key])
 		kids.append(Ui.row([Ui.icon("pet_%d" % War.order("pets", PETS[_key]), 84), Ui.text("%s: %s" % [p.title, "у маєтку" if Realm.owns_pet(w, p.key) else "приєднається після першої перемоги тут"], 20, Tone.GOLD)]))
-	sheet(kids.filter(func(k: Variant) -> bool: return k != null))
+	side(kids.filter(func(k: Variant) -> bool: return k != null))
+
+
+## Сходи вежі ліворуч: пройдені поверхи, теперішній і кілька наступних.
+func _stairs(now: int) -> void:
+	var steps := TowerSteps.new(now, func(n: int) -> void:
+		var list := [Ui.glow("Пройдено" if n < now else "Спершу здолай поверх %d" % (n - 1), 17), RegionPlace.faces(War.trial_lineup("TOWER", n)), Ui.say("Рівень %d" % War.trial_level("TOWER", n), 14, Tone.GOLD)]
+		var w := GameWindow.new("Поверх %d" % n)
+		w.dress(Kind.SHEET)
+		w.body.add_child(Ui.column(list, 14))
+		open(w))
+	steps.position = Vector2(Ui.dp(8), Ui.dp(51))
+	steps.size = Vector2(size.x * .52, size.y - Ui.dp(58))
+	_over.add_child(steps)

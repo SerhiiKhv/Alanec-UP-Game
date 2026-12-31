@@ -5,7 +5,8 @@ extends GameWindow
 
 func _init(f: Dictionary, id: String) -> void:
 	var u := Duel.unit(f, id)
-	super("%s, рівень %d" % [Duel.title(u), f.rift.lv], 1120)
+	super("%s · рівень %d" % [Duel.title(u), f.rift.lv])
+	dress(Kind.DIALOG)
 	var types: Dictionary = War.table().types
 	var pic := Ui.icon("face_" + u.role.to_lower(), 120)
 	var left: Array = [Ui.row([pic, Ui.column([Ui.fact("", "Здоров'я", "%d / %d" % [u.hp, u.maxHp]), Meter.new(float(u.hp) / u.maxHp, [Color("a51f3c"), Color("ff7a78")]), Ui.fact("", "Щит", str(u.shield), Tone.FROST), Ui.text("Наступна дія: " + Duel.intent(f, u).to_lower(), 19, Tone.GOLD)], 4)], 14)]

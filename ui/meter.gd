@@ -8,6 +8,9 @@ extends Control
 		set_process(true)
 @export var tones: Array[Color] = [Color("632795"), Color("b966ff"), Color("e6d2f5")]
 
+## Перелив згори донизу, а не вздовж смужки.
+@export var upright := false
+
 var _now := 0.0
 
 
@@ -47,8 +50,8 @@ func _draw() -> void:
 		var shape := _pill(inner)
 		var ink := PackedColorArray()
 		for p in shape:
-			var c := JewelBox._mix(PackedColorArray(tones), (p.x - inner.position.x) / all.size.x)
-			ink.append(c.lightened(.35) if p.y < inner.position.y + inner.size.y * .3 else c)
+			var c := JewelBox._mix(PackedColorArray(tones), (p.y - inner.position.y) / inner.size.y if upright else (p.x - inner.position.x) / inner.size.x)
+			ink.append(c)
 		draw_polygon(shape, ink)
 	var line := _pill(all)
 	line.append(line[0])

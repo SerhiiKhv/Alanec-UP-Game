@@ -26,13 +26,24 @@ var _tab := 0
 
 func _init(tab := 0) -> void:
 	super("Кодекс світу")
+	dress(Kind.READING, Ui.dp(770))
+	high = 580
 	_tab = tab
 
 
 func build() -> Control:
-	return Ui.column([Ui.tabs(TABS, _tab, func(i: int) -> void:
-		_tab = i
-		fresh()), [_events, _past, _spells, _beasts, _art, _pieces][_tab].call()])
+	var side := Ui.column([], 6)
+	side.size_flags_horizontal = SIZE_SHRINK_END
+	side.custom_minimum_size.x = Ui.dp(124)
+	for i in TABS.size():
+		var b := Ui.button(TABS[i], func() -> void:
+			_tab = i
+			fresh(), "", &"Tab")
+		b.toggle_mode = true
+		b.set_pressed_no_signal(i == _tab)
+		b.custom_minimum_size.y = Ui.dp(44)
+		side.add_child(b)
+	return Ui.row([[_events, _past, _spells, _beasts, _art, _pieces][_tab].call(), side], 18)
 
 
 static func _story(title: String, words: String) -> Control:
@@ -69,7 +80,7 @@ func _events() -> Control:
 	var hunt: Variant = w.invasion
 	list.append(_note("face_berserk", "Нашестя монстрів", "Раз на три доби сліди зграї з'являються в іншому краї. Монстри залишаються там до 48 годин.",
 		"%s, ще %s" % [War.region(hunt).title, Dates.left(hunt.ends - now)] if hunt and hunt.ends > now else "", "Наступне нашестя через " + Dates.left(w.nextInvasion - now)))
-	return Ui.scroll(Ui.grid(2, list))
+	return Ui.scroll(Ui.grid(1, list))
 
 
 func _past() -> Control:
@@ -120,13 +131,13 @@ func _beasts() -> Control:
 			words.append(Ui.text("Здобич: " + ("усі три матеріали" if k == "BOSS" else War.row("materials", Loot.from_role(k)).title.to_lower()), 18, Tone.GOLD))
 		words.append(Ui.text("+3% шкоди цьому виду" if n >= 25 else "Наступне відкриття: " + ("1, історія й опори" if n < 1 else "5, тактика" if n < 5 else "10, здобич" if n < 10 else "25, +3% шкоди цьому виду"), 17, Tone.MINT if n >= 25 else Tone.DIM))
 		cards.append(Ui.panel(Ui.row([Ui.icon("face_" + k.to_lower(), 104), Ui.column(words, 4)], 14)))
-	return Ui.scroll(Ui.column([Ui.heading("gem_eye", "Досліджено", "%d / %d" % [LORE.keys().filter(func(k: String) -> bool: return book.has(k)).size(), LORE.size()]), Ui.grid(2, cards)]))
+	return Ui.scroll(Ui.column([Ui.heading("gem_eye", "Досліджено", "%d / %d" % [LORE.keys().filter(func(k: String) -> bool: return book.has(k)).size(), LORE.size()]), Ui.grid(1, cards)]))
 
 
 func _art() -> Control:
 	var list := ART.map(func(q: Array) -> Control: return _story(q[0], q[1]))
 	list.append(WorkshopWindow.reactions())
-	return Ui.scroll(Ui.grid(2, list))
+	return Ui.scroll(Ui.grid(1, list))
 
 
 func _pieces() -> Control:

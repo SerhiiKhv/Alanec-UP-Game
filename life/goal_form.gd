@@ -9,6 +9,7 @@ var _raw := ""
 
 func _init() -> void:
 	super("Нова ціль", 1000)
+	dress(Kind.DIALOG)
 
 
 func build() -> Control:

@@ -119,7 +119,7 @@ func _ready() -> void:
 		await wait()
 	screens.back()
 	await tree.create_timer(.3).timeout
-	for w: GameWindow in [ProfileWindow.new(0), ProfileWindow.new(1), ProfileWindow.new(2), ProfileWindow.new(3), SettingsWindow.new(0), SettingsWindow.new(1), SettingsWindow.new(2), SettingsWindow.new(3), SettingsWindow.new(4)]:
+	for w: GameWindow in [ProfileWindow.new(), ProgressWindow.new(), StatsWindow.new(), FeatsWindow.new(), SettingsWindow.new(0), SettingsWindow.new(1), SettingsWindow.new(2), SettingsWindow.new(3), SettingsWindow.new(4)]:
 		t.open(w)
 		await wait()
 		w.close()

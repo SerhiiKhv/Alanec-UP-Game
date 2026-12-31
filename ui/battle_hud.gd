@@ -15,22 +15,23 @@ var _left := false
 var _shown := {}
 var _lag := {}
 var _numbers: Array[Dictionary] = []
-var _title := Ui.label("", 34, Tone.GOLD, false)
-var _title_tween: Tween
+## Назва дії, поки її показують.
+var _cue := ""
+var _cue_tone := Tone.GOLD
 
 var _plates := Control.new()
 var _taps := Control.new()
 var _place := PanelContainer.new()
 var _queue := HBoxContainer.new()
-var _hero_box := PanelContainer.new()
-var _note := Ui.text("", 20, Tone.IVORY)
+var _caption := Button.new()
+var _caption_words := Ui.glow("", 12, Tone.IVORY)
+var _turn := Ui.glow("", 15)
 var _orders := {}
 var _ult: Ultimate
-var _menu := MarginContainer.new()
-var _hp := HealthBar.new()
-var _mp := HealthBar.new()
-var _state := Ui.text("", 17, Tone.FROST)
-var _fast: Button
+var _menu := BattleMenu.new()
+var _hp := Vital.new(Tone.EMBER)
+var _mp := Vital.new(Color("4c8fd9"))
+var _state := Ui.glow("", 12, Tone.PEACH)
 
 
 func _ready() -> void:
@@ -41,26 +42,41 @@ func _ready() -> void:
 	Sound.around({"field": .5})
 	battle.act_started.connect(_say)
 	battle.hurt.connect(_hurt)
-	battle.idle.connect(_refresh)
-	for layer: Control in [_plates, _taps, _menu]:
+	battle.idle.connect(func() -> void:
+		_cue = ""
+		_refresh())
+	var dusk := TextureRect.new()
+	dusk.texture = _shade()
+	dusk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	for layer: Control in [dusk, _plates, _taps]:
 		layer.set_anchors_preset(PRESET_FULL_RECT)
 		layer.mouse_filter = MOUSE_FILTER_IGNORE
 		add_child(layer)
 	_plates.draw.connect(_draw_plates)
 	_build_top()
 	_build_bottom()
-	_title.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
-	_title.offset_top = 76
-	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title.add_theme_constant_override("outline_size", 10)
-	_title.modulate.a = 0
-	_title.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(_title)
+	_menu.set_anchors_preset(PRESET_FULL_RECT)
+	_menu.applied.connect(_do)
+	_menu.shut.connect(func() -> void:
+		_panel_of = ""
+		_show_menu())
+	add_child(_menu)
 	_refresh()
 
 
 func _exit_tree() -> void:
 	Screens.hush = false
+
+
+static func _shade() -> GradientTexture2D:
+	var g := GradientTexture2D.new()
+	g.gradient = Gradient.new()
+	g.gradient.offsets = PackedFloat32Array([0, .27, .68, 1])
+	g.gradient.colors = PackedColorArray([Color(Tone.NIGHT, .6), Color(Tone.NIGHT, 0), Color(Tone.NIGHT, 0), Color(Tone.NIGHT, .85)])
+	g.fill_to = Vector2(0, 1)
+	g.width = 4
+	g.height = 256
+	return g
 
 
 var _f: Dictionary:
@@ -70,89 +86,111 @@ var _f: Dictionary:
 # ---------------------------------------------------------------- будова
 
 func _build_top() -> void:
-	var top := Ui.row([], 10)
-	top.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
-	top.offset_left = 16
-	top.offset_right = -16
-	top.offset_top = 8
-	top.mouse_filter = MOUSE_FILTER_IGNORE
-	_place.size_flags_vertical = SIZE_SHRINK_BEGIN
-	_place.custom_minimum_size.x = 250
-	_queue.size_flags_horizontal = SIZE_EXPAND_FILL
-	_queue.size_flags_vertical = SIZE_SHRINK_BEGIN
-	_queue.alignment = BoxContainer.ALIGNMENT_CENTER
-	_queue.add_theme_constant_override("separation", 6)
-	_fast = Ui.button("×1", func() -> void:
-		battle.speed = 1.6 if battle.speed == 1.0 else 1.0
-		_fast.text = "×1" if battle.speed == 1.0 else "×1,6", "", &"Tab")
-	top.add_child(_place)
-	top.add_child(_queue)
-	for b: Button in [_fast, Ui.button("Журнал", _log, "gem_book", &"Tab"), Ui.button("Відступ", _ask_retreat, "gem_back", &"Tab")]:
-		b.size_flags_vertical = SIZE_SHRINK_BEGIN
-		b.custom_minimum_size.y = 50
-		top.add_child(b)
-	add_child(top)
+	var box := JewelBox.new()
+	box.fill = PackedColorArray([Color(Tone.NIGHT, .82), Color(Tone.TWILIGHT, .72)])
+	box.edge = PackedColorArray([Tone.GOLD, Tone.BRONZE, Tone.GOLD])
+	box.edge_width = 1.3
+	box.radius = Ui.dp(12)
+	box.right = Ui.dp(19)
+	box.content_margin_left = Ui.dp(10)
+	box.content_margin_right = Ui.dp(16)
+	box.content_margin_top = Ui.dp(3)
+	box.content_margin_bottom = Ui.dp(4)
+	_place.add_theme_stylebox_override("panel", box)
+	_place.position = Vector2(Ui.dp(18), Ui.dp(5))
+	_place.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_place)
+	_queue.set_anchors_preset(PRESET_CENTER_TOP)
+	_queue.offset_top = Ui.dp(3)
+	_queue.grow_horizontal = GROW_DIRECTION_BOTH
+	_queue.add_theme_constant_override("separation", 0)
+	_queue.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_queue)
+	var tools := Ui.row([_tool("", _log), _tool("Відступ  →", _ask_retreat)], 7)
+	(tools.get_child(0) as Button).icon = preload("res://ui/log.svg")
+	(tools.get_child(0) as Button).tooltip_text = "Журнал"
+	add_child(tools)
+	tools.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT, PRESET_MODE_MINSIZE)
+	tools.grow_horizontal = GROW_DIRECTION_BEGIN
+	tools.offset_right = -Ui.dp(14)
+	tools.offset_top = Ui.dp(5)
+
+
+static func _tool(words: String, action: Callable) -> Button:
+	var b := Ui.marker(words, action)
+	b.custom_minimum_size = Vector2(Ui.dp(42), Ui.dp(36))
+	b.add_theme_font_size_override("font_size", Ui.sp(12))
+	b.add_theme_constant_override("icon_max_width", 36)
+	for c: StringName in [&"font_color", &"font_hover_color"]:
+		b.add_theme_color_override(c, Tone.IVORY)
+	return b
 
 
 func _build_bottom() -> void:
-	var low := Ui.row([], 14)
+	var low := Ui.row([], int(Ui.dp(7)))
 	low.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
-	low.offset_left = 16
-	low.offset_right = -16
-	low.offset_top = -108
-	low.offset_bottom = -10
+	low.offset_left = Ui.dp(18)
+	low.offset_right = -Ui.dp(12)
+	low.offset_top = -Ui.dp(116)
+	low.offset_bottom = -Ui.dp(6)
 	low.grow_vertical = GROW_DIRECTION_BEGIN
 	low.mouse_filter = MOUSE_FILTER_IGNORE
-	_hp.custom_minimum_size = Vector2(210, 41)
-	_hp.title = "Здоров'я"
-	_hp.tone = Color("a51f3c")
-	_mp.custom_minimum_size = Vector2(210, 41)
-	_mp.title = "Мана"
-	_mp.tone = Color("2a5cb8")
-	_mp.tone_top = Color("7fb6ff")
 	_ult = Ultimate.new()
 	_ult.pressed.connect(_do.bind("ultimate"))
-	var face := Ui.face(Game.look.portrait, 74)
-	var me := Button.new()
-	me.theme_type_variation = &"Quiet"
-	me.custom_minimum_size = Vector2(78, 78)
-	me.size_flags_vertical = SIZE_SHRINK_CENTER
-	me.pressed.connect(_states)
-	face.position = Vector2(2, 2)
-	face.size = Vector2(74, 74)
-	me.add_child(face)
-	_state.add_theme_constant_override("outline_size", 6)
-	_state.add_theme_color_override("font_outline_color", Tone.NIGHT)
-	_hero_box.theme_type_variation = &"Board"
-	_hero_box.size_flags_vertical = SIZE_SHRINK_END
-	var slim := get_theme_stylebox(&"panel", &"Board").duplicate() as StyleBox
-	slim.set_content_margin_all(12)
-	slim.content_margin_left = 18
-	_hero_box.add_theme_stylebox_override(&"panel", slim)
-	var bars := Ui.column([_hp, _mp], 0)
-	bars.custom_minimum_size.x = 214
+	var me := Portrait.new(Ui.tex(Game.look.portrait), Ui.dp(60), true)
+	me.mouse_filter = MOUSE_FILTER_STOP
+	me.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			_states())
+	var bars := Ui.column([_hp, _mp], int(Ui.dp(3)))
 	bars.size_flags_vertical = SIZE_SHRINK_CENTER
-	_hero_box.add_child(Ui.row([me, bars, _ult], 10))
-	_hero_box.custom_minimum_size.x = 440
-	var mine := Ui.column([_state, _hero_box], 4)
-	mine.size_flags_horizontal = SIZE_FILL
+	for k: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(Tone.NIGHT, .863)
+		box.set_corner_radius_all(9)
+		_caption.add_theme_stylebox_override(k, box)
+	_caption.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	_caption.focus_mode = FOCUS_NONE
+	_caption.pressed.connect(func() -> void:
+		var foe := _pick()
+		if foe:
+			_inspect(foe.id))
+	var pad := MarginContainer.new()
+	pad.set_anchors_preset(PRESET_FULL_RECT)
+	pad.mouse_filter = MOUSE_FILTER_IGNORE
+	for m: Array in [["left", 8], ["right", 8], ["top", 3], ["bottom", 4]]:
+		pad.add_theme_constant_override("margin_" + m[0], m[1])
+	_caption_words.mouse_filter = MOUSE_FILTER_IGNORE
+	pad.add_child(_caption_words)
+	_caption.add_child(pad)
+	pad.minimum_size_changed.connect(func() -> void: _caption.custom_minimum_size = pad.get_combined_minimum_size())
+	var mine := Ui.column([_caption, _state, Ui.row([me, bars, _ult], 6)], 3)
+	mine.size_flags_stretch_ratio = .37
 	mine.alignment = BoxContainer.ALIGNMENT_END
 	mine.mouse_filter = MOUSE_FILTER_IGNORE
-	low.add_child(mine)
-	var line := Ui.row([], 9)
+	var gap := Control.new()
+	gap.size_flags_horizontal = SIZE_EXPAND_FILL
+	gap.size_flags_stretch_ratio = .09
+	gap.mouse_filter = MOUSE_FILTER_IGNORE
+	var line := Ui.row([], 3)
 	for q: Array in ORDERS:
-		var b := Order.new(q[1], q[2])
+		var b := Order.new(q[1], q[2], {"attack": Tone.WINE, "defend": Tone.SAPPHIRE, "skills": Tone.CORE, "items": Color("1f6a4d")}[q[0]], q[0] == "attack")
 		b.pressed.connect(_order.bind(q[0]))
 		_orders[q[0]] = b
 		line.add_child(b)
-	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_note.add_theme_constant_override("outline_size", 7)
-	_note.add_theme_color_override("font_outline_color", Tone.NIGHT)
-	_note.max_lines_visible = 2
-	var right := Ui.column([_note, line], 4)
+	_turn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var sign_ := Ui.row([Flourish.new(false), _turn, Flourish.new(true)], 11)
+	var inset := MarginContainer.new()
+	inset.add_theme_constant_override("margin_left", 42)
+	inset.add_theme_constant_override("margin_right", 42)
+	inset.mouse_filter = MOUSE_FILTER_IGNORE
+	inset.add_child(sign_)
+	var right := Ui.column([inset, line], 3)
+	right.size_flags_stretch_ratio = .54
 	right.alignment = BoxContainer.ALIGNMENT_END
 	right.mouse_filter = MOUSE_FILTER_IGNORE
-	low.add_child(right)
+	for k: Control in [mine, gap, right]:
+		low.add_child(k)
 	add_child(low)
 
 
@@ -203,7 +241,7 @@ func _process(dt: float) -> void:
 			_shown[id] = lerpf(_shown[id], now, minf(1, dt * 8))
 	if battle.vital.has("hero"):
 		var v: Dictionary = battle.vital.hero
-		_hp.show_value(v.hp, maxf(_shown.hero, v.hp), v.most)
+		_hp.show_value(v.hp, v.most)
 	if battle.busy() or _over or _f.is_empty():
 		return
 	_wait -= dt
@@ -236,6 +274,7 @@ func _process(dt: float) -> void:
 
 func _finish() -> void:
 	_over = true
+	_cue = ""
 	_refresh()
 	var won: bool = _f.status == "WON"
 	Sound.play("reward" if won else "armor")
@@ -275,7 +314,7 @@ func _ask_retreat() -> void:
 		words = "Тренування завершиться."
 	elif r.trail:
 		words = "Спробу вже витрачено. Цей етап залишиться доступним."
-	GameWindow.ask(self, "Відступити?", words, "Відступити", retreat)
+	GameWindow.ask(self, "Відступити?", words, "Відступ", retreat, true, "Продовжити")
 
 
 func retreat() -> void:
@@ -297,26 +336,30 @@ func _refresh() -> void:
 	var mine := Duel.hero_turn(f) and not battle.busy() and not _over
 	var foe := _pick()
 	Ui.clear(_place)
-	var note := "Хід %d" % f.ht
-	if f.rift.type == "DUNGEON":
-		note = "%s, хід %d" % ["Кімната %d із 4" % (1 if f.wave == 1 else 4) if f.depthsV1 else "Хвиля %d із 2" % f.wave, f.ht]
-	_place.add_child(Ui.column([Ui.text(BattleScenes.title(f), 21, Tone.GOLD), Ui.label(note, 17, Tone.DIM)], 0))
+	var note := "%s  ·  Хід %d" % ["Кімната %d/4" % (1 if f.wave == 1 else 4) if f.depthsV1 else "Хвиля %d/%d" % [f.wave, 2 if f.rift.type == "DUNGEON" else 1], f.ht]
+	_place.add_child(Ui.column([Ui.glow(BattleScenes.title(f), 16, Tone.IVORY), Ui.glow(note, 12, Tone.PEACH)], -4))
+	_place.reset_size()
 	Ui.clear(_queue)
 	var turns := Duel.queue(f)
-	for i in turns.size():
+	for i in mini(turns.size(), 3 if size.x < Ui.dp(890) else 5):
 		var id: String = turns[i]
-		var p := Ui.face(Game.look.portrait if id == "hero" else "face_" + String(Duel.unit(f, id).role).to_lower(), 54 if i == 0 else 44, true)
-		p.modulate = Color.WHITE if i == 0 else Color(.82, .78, .88)
-		_queue.add_child(p)
+		if i > 0:
+			var next := Ui.glow("›", 16, Tone.PEACH)
+			next.custom_minimum_size.x = Ui.dp(14)
+			next.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			next.size_flags_vertical = SIZE_SHRINK_CENTER
+			_queue.add_child(next)
+		_queue.add_child(Portrait.new(Ui.tex(Game.look.portrait if id == "hero" else "face_" + String(Duel.unit(f, id).role).to_lower()), Ui.dp(40), i == 0))
 	var h := Duel.hero(f)
-	_mp.show_value(h.mp, h.mp, h.maxMp)
+	_mp.show_value(h.mp, h.maxMp)
 	var words := []
 	if h.shield > 0:
 		words.append("Щит %d" % h.shield)
 	for e: Dictionary in h.effects:
 		words.append("%s %d" % [War.table().effects[e.type], e.turns])
-	_state.text = ", ".join(words)
-	_ult.show_state(f.energy, mine_ult(), Duel.ultimate(f))
+	_state.text = " · ".join(words)
+	_state.visible = words.size() > 0
+	_ult.show_state(f.energy, mine_ult())
 	var fin: bool = foe and Duel.finishable(foe)
 	var type := Duel.basic_type(f)
 	var threats := Duel.foes(f).filter(func(u: Dictionary) -> bool: return u.hp > 0 and Duel.charging(u))
@@ -324,17 +367,23 @@ func _refresh() -> void:
 	(_orders.defend as Order).set_words("Захист", "↓ " + _range(Duel.cast_range(f, threats[0], true)) if threats and threats[0].charge == 1 else "")
 	for k: String in _orders:
 		(_orders[k] as Button).disabled = not mine
-	_note.add_theme_color_override("font_color", Tone.IVORY)
-	if _over:
-		_note.text = ""
-	elif battle.busy():
-		_note.text = ""
-	elif threats:
+	_caption_words.add_theme_color_override("font_color", Tone.IVORY)
+	_caption.visible = not _over and not foe.is_empty()
+	if threats and not battle.busy():
 		var u: Dictionary = threats[0]
-		_note.add_theme_color_override("font_color", Tone.PEACH)
-		_note.text = "%s: %s, %s, шкода %s\nСлабке місце: %s, щит %d" % [Duel.title(u), u_low(Duel.cast_title(u)), {1: "відповісти можна 1 хід", 2: "відповісти можна 2 ходи"}.get(int(u.charge), "зараз"), _range(Duel.cast_range(f, u)), War.table().types[Duel.weak_point(u)].to_lower(), u.shield]
+		_caption_words.add_theme_color_override("font_color", Tone.PEACH)
+		_caption_words.text = "%s · %d х. · %s\nСлабкість · %s   Щит %d" % [Duel.cast_title(u), u.charge, _range(Duel.cast_range(f, u)), War.table().types[Duel.weak_point(u)], u.shield]
+	elif mine_ult():
+		var ult := Duel.ultimate(f)
+		_caption_words.add_theme_color_override("font_color", Tone.PEACH)
+		_caption_words.text = ult.name if ult else "Пробудження"
 	elif foe:
-		_note.text = "%s. Ціль: %s%s" % ["Твій хід" if mine else "Хід ворога", Duel.title(foe), ", фаза " + Duel.phase_name(foe).get_slice(" · ", 0) if Duel.phase(foe) > 0 else ", щит %d" % foe.shield if foe.shield > 0 else ", готує: " + u_low(Duel.intent(f, foe))]
+		_caption_words.text = " · ".join([Duel.phase_name(foe) if Duel.phase(foe) > 0 else Duel.title(foe), "Щит %d" % foe.shield if foe.shield > 0 else Duel.intent(f, foe)] + ([War.table().types[foe.mark]] if foe.mark else []))
+	_caption.reset_size()
+	if _cue == "":
+		_turn.text = "ВАШ ХІД" if Duel.hero_turn(f) else "ХІД ВОРОГА"
+		_cue_tone = Tone.GOLD if Duel.hero_turn(f) else Tone.PEACH
+		_turn.add_theme_color_override("font_color", _cue_tone)
 	if not mine and _panel_of:
 		_panel_of = ""
 	_show_menu()
@@ -352,18 +401,11 @@ static func _range(v: Vector2i) -> String:
 	return str(v.x) if v.x == v.y else "%d–%d" % [v.x, v.y]
 
 
-func _say(text: String, color: Color) -> void:
-	_title.text = text
-	_title.add_theme_color_override("font_color", color)
-	if _title_tween:
-		_title_tween.kill()
-	_title.pivot_offset = _title.size / 2
-	_title.scale = Vector2.ONE * 1.2
-	_title.modulate.a = 1
-	_title_tween = create_tween()
-	_title_tween.tween_property(_title, "scale", Vector2.ONE, .22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_title_tween.tween_interval(1.1)
-	_title_tween.tween_property(_title, "modulate:a", 0, .4)
+## Назва дії стає на місце напису «ВАШ ХІД».
+func _say(text: String, _color: Color) -> void:
+	_cue = text
+	_turn.text = text
+	_turn.add_theme_color_override("font_color", _cue_tone)
 
 
 # ---------------------------------------------------------------- вороги
@@ -409,31 +451,39 @@ func _inspect(id: String) -> void:
 func _draw_plates() -> void:
 	if _f.is_empty():
 		return
-	var font := get_theme_font(&"font", &"Label")
+	var font := get_theme_font(&"font", &"Strong")
 	var chosen: String = _pick().get("id", "")
+	if not battle.busy() and Duel.hero_turn(_f) and battle.hero:
+		_ring(battle.hero.home, 230, Tone.VIOLET)
 	for m in battle.foes:
 		var v: Dictionary = battle.vital.get(m.id, {})
 		if v.is_empty() or not m.alive():
 			continue
 		var u := Duel.unit(_f, m.id)
 		var at := _top(m)
-		var w: float = [190, 190, 190, 156, 124, 108][mini(battle.foes.size(), 5)]
+		var w: float = [156, 156, 156, 140, 118, 100][mini(battle.foes.size(), 5)]
 		at.x = clampf(at.x, w / 2 + 8, size.x - w / 2 - 8)
-		at.y = maxf(at.y, 96)
-		var n := 18 if w > 150 else 15
-		var box := Rect2(at.x - w / 2, at.y, w, 10)
+		at.y = maxf(at.y, 118)
+		var n := 18 if w > 130 else 15
+		var tall := 21.0 if w > 130 else 18.0
+		var box := Rect2(at.x - w / 2, at.y - tall, w, tall)
 		var on := m.id == chosen
-		_plates.draw_string_outline(font, box.position + Vector2(0, -7), Duel.title(u), HORIZONTAL_ALIGNMENT_LEFT, w * .72, n, 7, Tone.NIGHT)
-		_plates.draw_string(font, box.position + Vector2(0, -7), Duel.title(u), HORIZONTAL_ALIGNMENT_LEFT, w * .72, n, Tone.GOLD if on else Tone.IVORY)
-		_plates.draw_string_outline(font, box.position + Vector2(0, -7), str(roundi(v.hp)), HORIZONTAL_ALIGNMENT_RIGHT, w, n, 7, Tone.NIGHT)
-		_plates.draw_string(font, box.position + Vector2(0, -7), str(roundi(v.hp)), HORIZONTAL_ALIGNMENT_RIGHT, w, n, Tone.IVORY)
-		_plates.draw_rect(box.grow(2.5), Color(Tone.GOLD, .95) if on else Color(.07, .02, .094, .9))
+		var name_at := box.position + Vector2(-20, -6)
+		_plates.draw_string_outline(font, name_at, Duel.title(u), HORIZONTAL_ALIGNMENT_CENTER, w + 40, n, 6, Color(Tone.NIGHT, .85))
+		_plates.draw_string(font, name_at, Duel.title(u), HORIZONTAL_ALIGNMENT_CENTER, w + 40, n, Tone.GOLD if on else Tone.IVORY)
+		if on:
+			var c := Vector2(at.x, box.position.y - 34)
+			_plates.draw_polyline(PackedVector2Array([c + Vector2(-9, -5), c + Vector2(0, 4), c + Vector2(9, -5)]), Tone.GOLD, 2.6, true)
+		_plates.draw_rect(box.grow(1.5), Tone.GOLD if on else Color(Tone.BRONZE, .9))
 		_plates.draw_rect(box, Tone.NIGHT)
 		var most := maxf(1, v.most)
-		_plates.draw_rect(Rect2(box.position, Vector2(w * clampf(_shown.get(m.id, v.hp) / most, 0, 1), 10)), Color("ffe3a8"))
-		_plates.draw_rect(Rect2(box.position, Vector2(w * v.hp / most, 10)), Color("a51f3c"))
-		_plates.draw_rect(Rect2(box.position, Vector2(w * v.hp / most, 4)), Color("ff7a78"))
-		var y := box.end.y + 4
+		_plates.draw_rect(Rect2(box.position, Vector2(w * clampf(_shown.get(m.id, v.hp) / most, 0, 1), tall)), Color("ffe3a8"))
+		_plates.draw_rect(Rect2(box.position, Vector2(w * v.hp / most, tall)), Color("b3203f"))
+		_plates.draw_rect(Rect2(box.position, Vector2(w * v.hp / most, tall * .45)), Color("cf3a55"))
+		var count := "%d/%d" % [roundi(v.hp), roundi(most)]
+		_plates.draw_string_outline(font, Vector2(box.position.x, box.end.y - tall * .2), count, HORIZONTAL_ALIGNMENT_CENTER, w, n - 2, 5, Color(Tone.NIGHT, .8))
+		_plates.draw_string(font, Vector2(box.position.x, box.end.y - tall * .2), count, HORIZONTAL_ALIGNMENT_CENTER, w, n - 2, Color.WHITE)
+		var y := box.end.y + 3
 		if v.shield > 0:
 			_plates.draw_rect(Rect2(box.position.x, y, w * minf(1, v.shield / most * 2.5), 5), Tone.FROST)
 			y += 6
@@ -449,17 +499,24 @@ func _draw_plates() -> void:
 			_plates.draw_string(font, Vector2(box.position.x, y + 15), line, HORIZONTAL_ALIGNMENT_CENTER, w, 15, Tone.FROST)
 			y += 17
 		if Duel.charging(u) and not battle.busy():
-			var c := Vector2(box.position.x - 24, box.position.y + 3)
+			var c := Vector2(box.position.x - 22, box.get_center().y)
 			var pulse := .6 + .4 * sin(Time.get_ticks_msec() / 160.0)
-			_plates.draw_circle(c, 17, Color(Tone.DANGER, pulse), true, -1, true)
-			_plates.draw_string(font, c + Vector2(-20, 9), str(int(u.charge)) if u.charge > 0 else "!", HORIZONTAL_ALIGNMENT_CENTER, 40, 24, Color.WHITE)
-		if on and not battle.busy():
-			var g := battle.on_screen(m.home + Vector2(0, 4))
-			var r := (g.y - at.y) * .3
-			var ring := PackedVector2Array()
-			for i in 41:
-				ring.append(g + Vector2.from_angle(TAU * i / 40) * Vector2(r, r * .22))
-			_plates.draw_polyline(ring, Color(Tone.GOLD, .85), 2.5, true)
+			_plates.draw_circle(c, 16, Color(Tone.DANGER, pulse), true, -1, true)
+			_plates.draw_string(font, c + Vector2(-20, 8), str(int(u.charge)) if u.charge > 0 else "!", HORIZONTAL_ALIGNMENT_CENTER, 40, 22, Color.WHITE)
+		if on:
+			_ring(m.home, m.tall() * .62, Tone.GOLD if not battle.busy() else Tone.FROST)
+
+
+## Коло під ногами: ціль або той, чий хід. Далекий край тонший, бо його закривають ноги.
+func _ring(home: Vector2, wide: float, tone: Color) -> void:
+	var c := battle.on_screen(home + Vector2(0, 4))
+	var r := (battle.on_screen(home + Vector2(wide / 2, 4)).x - c.x)
+	for q: Array in [[1.0, 2.4, .9], [.84, 1.3, .55]]:
+		for half in 2:
+			var arc := PackedVector2Array()
+			for i in 25:
+				arc.append(c + Vector2.from_angle(PI * i / 24 + PI * half) * Vector2(r, r * .2) * q[0])
+			_plates.draw_polyline(arc, Color(tone, q[2] * (1.0 if half == 0 else .4)), q[1], true)
 
 
 # ---------------------------------------------------------------- числа шкоди
@@ -551,63 +608,27 @@ func _choices(items: bool) -> Array:
 
 
 func _show_menu() -> void:
-	Ui.clear(_menu)
-	_menu.mouse_filter = MOUSE_FILTER_IGNORE
 	if _panel_of == "":
+		_menu.hide_all()
 		return
-	for m: Array in [["left", 480], ["right", 16], ["bottom", 190], ["top", 150]]:
-		_menu.add_theme_constant_override("margin_" + m[0], m[1])
-	var all := _choices(_panel_of == "items")
-	var line := Ui.row([], 9)
-	var picked := []
-	for c: Array in all:
-		if c[0] == _chosen:
-			picked = c
-	if picked.is_empty() and all:
-		picked = all[0]
-		_chosen = picked[0]
-	for c: Array in all:
-		var b := Button.new()
-		b.theme_type_variation = &"Raised" if c[0] == _chosen else &"Tab"
-		b.size_flags_horizontal = SIZE_EXPAND_FILL
-		b.pressed.connect(func() -> void:
-			if _chosen == c[0] and c[5] == "":
-				_do(c[0])
-			else:
-				_chosen = c[0]
-				_show_menu())
-		var pic := Ui.icon(c[2], 58)
-		pic.modulate.a = 1.0 if c[5] == "" else .45
-		pic.size_flags_horizontal = SIZE_SHRINK_CENTER
-		line.add_child(Ui.fit(b, Ui.column([pic, _mid(c[1], 17, Tone.IVORY), _mid(c[3], 17, Tone.FROST if c[5] == "" else Tone.PEACH)], 1), Vector2(6, 6)))
-	var kids: Array = [line]
-	if picked:
-		kids.append(Ui.row([Ui.text(picked[4], 18), Ui.off(Ui.button(picked[5] if picked[5] else "Випити" if _panel_of == "items" else "Застосувати", _do.bind(picked[0]), "gem_check"), picked[5] != "")], 12))
-	else:
-		kids.append(Ui.text("Активні навички можна спорядити поза боєм.", 20))
-	var box := Ui.panel(Ui.column(kids, 8), &"Board")
-	box.size_flags_vertical = SIZE_SHRINK_END
-	box.mouse_filter = MOUSE_FILTER_STOP
-	_menu.add_child(box)
-
-
-static func _mid(words: String, n: int, tone: Color) -> Label:
-	var l := Ui.text(words, n, tone)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	return l
+	var h := Duel.hero(_f)
+	_menu.show_choices(_panel_of == "items", _choices(_panel_of == "items"), "%d / %d MP" % [h.mp, h.maxMp], "%d / %d HP" % [h.hp, h.maxHp])
 
 
 func _log() -> void:
-	var w := GameWindow.new("Журнал битви", 900)
+	var w := GameWindow.new("Журнал битви")
+	w.dress(GameWindow.Kind.DIALOG)
 	var lines: Array = _f.log.duplicate()
 	lines.reverse()
-	w.body.add_child(Ui.scroll(Ui.column(lines.map(func(s: String) -> Control: return Ui.text(s, 20)), 7)))
+	var pace := Ui.tabs(["Звичайна швидкість", "Швидше"], int(battle.speed > 1), func(i: int) -> void: battle.speed = 1.6 if i else 1.0)
+	w.body.add_child(Ui.column([pace, Ui.scroll(Ui.column(lines.map(func(s: String) -> Control: return Ui.panel(Ui.say(s, 13, Tone.LILAC))), 9))], 12))
 	add_child(w)
 
 
 ## Герой і всі вороги одним списком.
 func _states() -> void:
-	var w := GameWindow.new("Стан бою", 1000)
+	var w := GameWindow.new("Цілі та стан")
+	w.dress(GameWindow.Kind.DIALOG)
 	var list := []
 	for u: Dictionary in _f.units:
 		var words := []
@@ -624,75 +645,202 @@ func _states() -> void:
 	add_child(w)
 
 
-## Кнопка дії з малюнком і підказкою шкоди.
+## Портрет у ромбі.
+class Portrait:
+	extends Control
+	var _art: Texture2D
+	var _on := false
+
+
+	func _init(art: Texture2D, side: float, on: bool) -> void:
+		_art = art
+		_on = on
+		custom_minimum_size = Vector2(side, side)
+		size_flags_vertical = SIZE_SHRINK_CENTER
+		mouse_filter = MOUSE_FILTER_IGNORE
+
+
+	func _draw() -> void:
+		var h := size / 2
+		var points := PackedVector2Array([Vector2(h.x, 1), Vector2(size.x - 1, h.y), Vector2(h.x, size.y - 1), Vector2(1, h.y)])
+		draw_colored_polygon(points, Color(Tone.NIGHT, .9))
+		var uv := PackedVector2Array()
+		for p in points:
+			uv.append(p / size)
+		draw_colored_polygon(points, Color.WHITE, uv, _art)
+		points.append(points[0])
+		draw_polyline(points, Tone.GOLD if _on else Tone.BRONZE, 3 if _on else 1.6, true)
+
+
+## Смужка здоров'я чи мани з гострими кінцями й числом посередині.
+class Vital:
+	extends Control
+	var _tone := Color.WHITE
+	var _now := 0.0
+	var _most := 1.0
+
+
+	func _init(tone: Color) -> void:
+		_tone = tone
+		custom_minimum_size = Vector2(120, Ui.dp(19))
+		mouse_filter = MOUSE_FILTER_IGNORE
+
+
+	func show_value(now: float, most: float) -> void:
+		if now != _now or most != _most:
+			_now = now
+			_most = maxf(1, most)
+			queue_redraw()
+
+
+	func _shape(w: float) -> PackedVector2Array:
+		var e := size.y * .47
+		return PackedVector2Array([Vector2(0, e), Vector2(e, 0), Vector2(size.x - e, 0), Vector2(size.x, e), Vector2(size.x - e, size.y), Vector2(e, size.y)]) if w >= size.x else \
+			PackedVector2Array([Vector2(0, e), Vector2(minf(e, w), e - minf(e, w)), Vector2(w, 0), Vector2(w, size.y), Vector2(minf(e, w), e + minf(e, w) * (size.y - e) / e)])
+
+
+	func _draw() -> void:
+		draw_colored_polygon(_shape(size.x), Color(Tone.NIGHT, .863))
+		var w := size.x * clampf(_now / _most, 0, 1)
+		if w > 1:
+			var part := _shape(minf(w, size.x - size.y * .47) if w < size.x else w)
+			var ink := PackedColorArray()
+			for p in part:
+				ink.append(_tone.lerp(Color(_tone, .48), p.y / size.y))
+			draw_polygon(part, ink)
+		var line := _shape(size.x)
+		line.append(line[0])
+		draw_polyline(line, Tone.OLD_GOLD, 1.5, true)
+		var font := get_theme_font(&"font", &"Label")
+		var words := "%d / %d" % [roundi(_now), roundi(_most)]
+		draw_string_outline(font, Vector2(0, size.y * .72), words, HORIZONTAL_ALIGNMENT_CENTER, size.x, 18, 5, Color(Tone.NIGHT, .7))
+		draw_string(font, Vector2(0, size.y * .72), words, HORIZONTAL_ALIGNMENT_CENTER, size.x, 18, Color.WHITE)
+
+
+## Золота лінія з ромбом обабіч напису.
+class Flourish:
+	extends Control
+	var _back := false
+
+
+	func _init(back: bool) -> void:
+		_back = back
+		size_flags_horizontal = SIZE_EXPAND_FILL
+		size_flags_vertical = SIZE_SHRINK_CENTER
+		custom_minimum_size.y = 15
+		mouse_filter = MOUSE_FILTER_IGNORE
+
+
+	func _draw() -> void:
+		if _back:
+			draw_set_transform(Vector2(size.x, 0), 0, Vector2(-1, 1))
+		var y := size.y / 2
+		var x := size.x * .84
+		var r := y * .74
+		draw_polyline_colors(PackedVector2Array([Vector2(0, y), Vector2(x - r, y)]), PackedColorArray([Color(Tone.PEACH, 0), Tone.PEACH]), 1.5, true)
+		draw_polyline(PackedVector2Array([Vector2(x - r, y), Vector2(x, y - r), Vector2(x + r, y), Vector2(x, y + r), Vector2(x - r, y)]), Tone.PEACH, 1.5, true)
+		draw_line(Vector2(x + r, y), Vector2(size.x, y), Tone.PEACH, 1.5, true)
+
+
+## Скошена кнопка дії: малюнок, назва, підказка шкоди.
 class Order:
 	extends Button
-	static var _lit := ShaderMaterial.new()
 	var _words := ""
 	var _hint := ""
-	var _art: Texture2D
+	var _tone := Tone.CORE
+	var _main := false
 	var _pic := TextureRect.new()
+	static var _soft: ShaderMaterial
 
 
-	func _init(words: String, art: String) -> void:
+	func _init(words: String, art: String, tone: Color, main: bool) -> void:
 		_words = words
-		_art = Ui.tex(art)
-		_lit.shader = preload("res://shaders/lit_icon.gdshader")
-		_pic.texture = _art
+		_tone = tone
+		_main = main
+		if _soft == null:
+			_soft = ShaderMaterial.new()
+			_soft.shader = preload("res://shaders/order.gdshader")
+		_pic.texture = Ui.tex(art)
 		_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
-		_pic.position = Vector2(10, 4)
-		_pic.size = Vector2(68, 70)
+		_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		_pic.mouse_filter = MOUSE_FILTER_IGNORE
-		_pic.material = _lit
+		_pic.material = _soft
 		add_child(_pic)
 		size_flags_horizontal = SIZE_EXPAND_FILL
-		custom_minimum_size = Vector2(120, 78)
+		custom_minimum_size = Vector2(120, Ui.dp(88))
 		focus_mode = FOCUS_NONE
+		for s: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled", &"focus"]:
+			add_theme_stylebox_override(s, StyleBoxEmpty.new())
+		resized.connect(_lay)
+
+
+	func _lay() -> void:
+		_pic.position = Vector2(3, 0)
+		_pic.size = Vector2(size.x, size.y * (.64 if _hint else .73))
 
 
 	func set_words(words: String, hint: String) -> void:
 		if words != _words or hint != _hint:
 			_words = words
 			_hint = hint
+			_lay()
 			queue_redraw()
 
 
 	func _draw() -> void:
-		var a := .45 if disabled else 1.0
-		var k := 70.0 / _art.get_height()
+		var a := .64 if disabled else 1.0
+		self_modulate.a = a
 		_pic.modulate.a = a
-		var font := get_theme_font(&"font", &"Button")
-		var x := 16 + _art.get_width() * k
-		var w := size.x - x - 6
-		draw_string(font, Vector2(x, size.y / 2 + (0 if _hint else 7)), _words, HORIZONTAL_ALIGNMENT_LEFT, w, 21, Color(Tone.IVORY, a))
+		var w := size.x
+		var h := size.y
+		var d := w * .135
+		var r := h * .075
+		var lit := _main and not disabled
+		if lit:
+			draw_texture_rect(Ui.halo(), Rect2(-w * .23, h / 2 - w * .73, w * 1.46, w * 1.46), false, Color(1, .75, .35, .6))
+		var points := PackedVector2Array([Vector2(d + r, 0), Vector2(w - r, 0), Vector2(w, r), Vector2(w - d, h - r), Vector2(w - d - r, h), Vector2(r, h), Vector2(0, h - r), Vector2(d, r)])
+		draw_colored_polygon(points, Tone.TWILIGHT)
+		var ink := PackedColorArray()
+		for p in points:
+			ink.append(Color(_tone, .34).lerp(Color(Tone.NIGHT, .863), p.y / h))
+		draw_polygon(points, ink)
+		if is_pressed():
+			draw_colored_polygon(points, Color(Tone.GOLD, .14))
+		points.append(points[0])
+		draw_polyline(points, Tone.GOLD if lit else Tone.OLD_GOLD, 3 if lit else 1.6, true)
+		var x := w * .075
+		var k := Ui.dp(3)
+		var y := h - k * 1.6
+		draw_polyline(PackedVector2Array([Vector2(x - k, y - k * 2.8), Vector2(x - k * .6, y - k * .9), Vector2(x + k * .4, y - k * .8), Vector2(x + k, y), Vector2(x + k * 1.6, y + k * .5), Vector2(x + k * 4, y)]), Tone.PEACH, 1.2, true)
+		draw_circle(Vector2(x, y), k * .45, Tone.PEACH, true, -1, true)
+		var font := get_theme_font(&"font", &"Label")
+		draw_string(font, Vector2(-4, h - (30 if _hint else 11)), _words, HORIZONTAL_ALIGNMENT_CENTER, w, 20, Tone.IVORY)
 		if _hint:
-			draw_string(font, Vector2(x, size.y / 2 + 24), _hint, HORIZONTAL_ALIGNMENT_LEFT, w, 18, Color(Tone.GOLD, a))
+			draw_string(font, Vector2(-4, h - 9), _hint, HORIZONTAL_ALIGNMENT_CENTER, w, 18, Tone.GOLD)
 
 
-## Кільце енергії: повне вмикає ультимативну навичку.
+## Коло енергії: повне вмикає ультимативну навичку.
 class Ultimate:
 	extends Button
 	var _energy := 0
 	var _open := false
-	var _icon: Texture2D
 	var _t := 0.0
 
 
 	func _init() -> void:
 		flat = true
 		focus_mode = FOCUS_NONE
-		custom_minimum_size = Vector2(92, 84)
+		custom_minimum_size = Vector2(Ui.dp(54), Ui.dp(54))
 		size_flags_vertical = SIZE_SHRINK_CENTER
+		tooltip_text = "Ультимативна навичка"
 		for s: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled", &"focus"]:
 			add_theme_stylebox_override(s, StyleBoxEmpty.new())
 
 
-	func show_state(energy: int, open: bool, s: Dictionary) -> void:
+	func show_state(energy: int, open: bool) -> void:
 		_energy = energy
 		_open = open
 		disabled = not open
-		_icon = Ui.tex(Realm.skill_icon(s.id) if s else "skill_awakening")
 		queue_redraw()
 
 
@@ -704,15 +852,13 @@ class Ultimate:
 
 	func _draw() -> void:
 		var c := size / 2
-		if _open:
-			var r := 57 + 6 * sin(_t * 5)
-			draw_texture_rect(Ui.halo(), Rect2(c - Vector2.ONE * r, Vector2.ONE * r * 2), false, Color(1, .8, .4, .9))
-		draw_circle(c, 40, Tone.NIGHT, true, -1, true)
-		if _icon:
-			draw_texture_rect(_icon, Rect2(c - Vector2.ONE * 28, Vector2.ONE * 56), false, Color(1, 1, 1, 1.0 if _open else .5))
-		draw_arc(c, 39, 0, TAU, 60, Tone.STONE, 7, true)
-		draw_arc(c, 39, -PI / 2, -PI / 2 + TAU * _energy / 100, 60, Tone.GOLD if _open else Tone.VIOLET, 7, true)
-		if not _open:
-			var font := get_theme_font(&"font", &"Label")
-			draw_string_outline(font, c + Vector2(-40, 9), "%d%%" % _energy, HORIZONTAL_ALIGNMENT_CENTER, 80, 24, 8, Tone.NIGHT)
-			draw_string(font, c + Vector2(-40, 9), "%d%%" % _energy, HORIZONTAL_ALIGNMENT_CENTER, 80, 24, Tone.IVORY)
+		var r := size.x / 2 - 3
+		var g := size.x * (.75 + (.05 * sin(_t * 5) if _open else 0.0))
+		draw_texture_rect(Ui.halo(), Rect2(c - Vector2.ONE * g, Vector2.ONE * g * 2), false, Color(1, .8, .4, .9) if _open else Color(Tone.VIOLET, .7))
+		draw_circle(c, r, Tone.NIGHT, true, -1, true)
+		draw_texture_rect(Ui.halo(), Rect2(c - Vector2.ONE * r, Vector2.ONE * r * 2), false, Color(Tone.CORE, .9))
+		draw_arc(c, r, 0, TAU, 60, Tone.OLD_GOLD, 2.3, true)
+		if _energy > 0:
+			draw_arc(c, r - 6, -PI / 2, -PI / 2 + TAU * _energy / 100, 60, Tone.GOLD if _open else Tone.VIOLET, 4.5, true)
+		var font := get_theme_font(&"font", &"Label")
+		draw_string(font, Vector2(0, c.y + 6), "Ульта" if _open else "%d%%" % _energy, HORIZONTAL_ALIGNMENT_CENTER, size.x, 18, Tone.GOLD if _open else Tone.IVORY)

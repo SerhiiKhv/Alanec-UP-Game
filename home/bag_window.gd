@@ -17,21 +17,27 @@ var _scrolled := 0
 
 
 func _init() -> void:
-	super("Інвентар", 1276, 592)
-	var bar := Ui.row([], 7)
+	super("")
+	ProgressWindow.hero_page(self, 0)
+	_page.size_flags_vertical = SIZE_EXPAND_FILL
+	body.add_child(_page)
+	Game.changed.connect(_refresh)
+	show_tab(0)
+
+
+func head() -> Array:
+	var bar := Ui.row([], 8)
 	for i in TABS.size():
 		var b := Ui.button(TABS[i], show_tab.bind(i), "", &"Tab")
 		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(170, 50)
+		b.set_pressed_no_signal(i == _tab)
+		b.custom_minimum_size = Vector2(Ui.dp(76), Ui.dp(37))
 		_buttons.append(b)
 		bar.add_child(b)
-	_purse.alignment = BoxContainer.ALIGNMENT_END
-	_purse.size_flags_horizontal = SIZE_EXPAND_FILL
-	bar.add_child(_purse)
-	_page.size_flags_vertical = SIZE_EXPAND_FILL
-	body.add_child(Ui.column([bar, _page], 8))
-	Game.changed.connect(_refresh)
-	show_tab(0)
+	bar.add_child(Ui.button("Матеріали", func() -> void: Screens.open(WorkshopWindow.new()), "", &"Tab"))
+	bar.get_child(-1).custom_minimum_size = Vector2(Ui.dp(76), Ui.dp(37))
+	_purse.size_flags_horizontal = SIZE_SHRINK_END
+	return [bar, _purse]
 
 
 func show_tab(i: int) -> void:
@@ -44,11 +50,7 @@ func show_tab(i: int) -> void:
 
 func _refresh() -> void:
 	Ui.clear(_purse)
-	for q: Array in [["gem_coin", Game.gear.gold, Tone.GOLD], ["gem_shards", Game.gear.shards, Tone.LILAC]]:
-		_purse.add_child(Ui.icon(q[0], 32))
-		var l := Ui.label(str(q[1]), 22, q[2], false)
-		l.size_flags_horizontal = SIZE_SHRINK_END
-		_purse.add_child(l)
+	_purse.add_child(Ui.wallet())
 	var old := _page.find_child("BagScroll", true, false) as ScrollContainer
 	if old:
 		_scrolled = old.scroll_vertical
@@ -69,21 +71,22 @@ func _equipment() -> Control:
 	grid.add_theme_constant_override("h_separation", 12)
 	for s: int in [0, 1, 2, 3, 7, 4, 5, 6]:
 		var i: Item = by_slot.get(s)
-		var t := GearTile.new(i, 104, s)
+		var t := GearTile.new(i, 75, s)
 		t.detailed = false
 		if i:
 			t.pressed.connect(_open.bind(i))
-		var n := Ui.label(Item.SLOTS[s], 17, Tone.DIM)
+		var n := Ui.say(Item.SLOTS[s], 10, Tone.DIM, false, false)
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		grid.add_child(Ui.column([t, n], 1))
-	var state := "Закріплений образ" if Game.armory.skin == look else "Одягнено %d з 8" % worn.size()
-	var left := Ui.column([Ui.panel(Ui.row([Ui.face(look.portrait, 62), Ui.column([Ui.label(look.title, 23, Tone.GOLD, false), Ui.label(state, 19)], 0)], 12)), Ui.panel(grid)], 8)
+		t.size_flags_horizontal = SIZE_SHRINK_CENTER
+		grid.add_child(Ui.column([t, n], 3))
+	var state := "%s · %d/8" % ["Закріплено" if Game.armory.skin == look else "Споряджено", worn.size()]
+	var left := Ui.column([Ui.panel(Ui.row([Ui.face(look.portrait, Ui.dp(44)), Ui.column([Ui.say(look.title, 14, Tone.GOLD, true), Ui.say(state, 12), Pips.new(worn.size(), 8)], 5)], 12)), Ui.panel(grid)], 9)
 	var broken := worn.filter(func(i: Item) -> bool: return i.broken).size()
 	if broken:
-		left.add_child(Ui.label("Потребують ремонту: %d" % broken, 20, Tone.DANGER))
+		left.add_child(Ui.say("Потребують ремонту · %d" % broken, 13, Tone.DANGER))
 	var side := Ui.scroll(left)
-	side.size_flags_stretch_ratio = .64
-	return Ui.row([side, _bag()], 14)
+	side.size_flags_stretch_ratio = .715
+	return Ui.row([side, _bag()], 12)
 
 
 func _shown() -> Array[Item]:
@@ -112,22 +115,24 @@ func _bag() -> Control:
 	var list := _shown()
 	var busy := _slot >= 0 or _tier >= 0 or _state > 0
 	var tools := Ui.row([], 8)
-	for q: Array in [["Набори", _kits, false], [("• " if busy else "") + "Фільтри · %d" % list.size(), _filters, false], ["Розібрати", _bulk, list.is_empty()]]:
+	for q: Array in [["Набори", _kits, false], [("• " if busy else "") + "Фільтри %d" % list.size(), _filters, false], ["Розібрати", _bulk, list.is_empty()]]:
 		var b := Ui.button(q[0], q[1])
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		b.disabled = q[2]
-		b.custom_minimum_size.y = 52
+		b.add_theme_font_size_override("font_size", Ui.sp(11))
+		b.custom_minimum_size.y = Ui.dp(40)
 		tools.add_child(b)
 	if list.is_empty():
-		var pic := Ui.icon("gem_bag", 90)
-		pic.modulate.a = .5
-		var words := Ui.label("Немає речей за цими фільтрами" if busy else "Сумка порожня", 22, Tone.DIM)
+		var pic := Ui.icon("gem_bag", Ui.dp(34))
+		var words := Ui.label("Немає предметів за цими фільтрами" if busy else "Інвентар порожній", 20, Tone.DIM)
 		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var empty := Ui.column([pic, words])
 		empty.alignment = BoxContainer.ALIGNMENT_CENTER
 		empty.size_flags_vertical = SIZE_EXPAND_FILL
 		return Ui.column([tools, empty])
 	var grid := HFlowContainer.new()
+	grid.add_theme_constant_override("h_separation", 11)
+	grid.add_theme_constant_override("v_separation", 11)
 	var s := Ui.scroll(grid)
 	s.name = "BagScroll"
 	_pour(grid, list, s)
@@ -144,7 +149,7 @@ func _pour(grid: Control, list: Array[Item], s: ScrollContainer) -> void:
 			if mine != _build or not is_instance_valid(grid):
 				return
 		var i := list[k]
-		var t := GearTile.new(i, 104)
+		var t := GearTile.new(i, 111)
 		t.level = Game.life.level
 		t.is_new = Game.armory.fresh.has(i.id)
 		t.locked = Game.armory.protected(i.id)
@@ -176,8 +181,9 @@ func _choice(title: String, names: Array, now: int, pick: Callable) -> Control:
 
 
 func _filters() -> void:
-	var w := GameWindow.new("Фільтри", 1000)
-	w.body.add_child(Ui.scroll(Ui.column([
+	var w := GameWindow.new("Фільтри")
+	w.dress(Kind.ALERT, Ui.dp(560))
+	w.body.add_child(Ui.column([FitScroll.new(Ui.column([
 		_choice("Сортування", Armory.ORDER_NAMES, Game.armory.order, func(k: int) -> void: Game.sort_by(k as Armory.Order)),
 		_choice("Тип", ["Усі"] + Item.SLOTS, _slot + 1, func(k: int) -> void:
 			_slot = k - 1
@@ -187,12 +193,12 @@ func _filters() -> void:
 			_refresh()),
 		_choice("Стан", STATES, _state, func(k: int) -> void:
 			_state = k
-			_refresh())], 14)))
+			_refresh())], 14), 380), Ui.answers([Ui.fight("Показати", w.close)])], 14))
 	get_parent().add_child(w)
 
 
 func _bulk() -> void:
-	var w := GameWindow.new("Розібрати речі", 1100)
+	var w := GameWindow.new("Розібрати речі")
 	var chosen := {}
 	var total := Ui.label("Обери речі. Захищених тут немає.", 21, Tone.GOLD)
 	var grid := HFlowContainer.new()
@@ -232,7 +238,7 @@ func _bulk() -> void:
 
 
 func _kits() -> void:
-	var w := GameWindow.new("Набори спорядження", 1000)
+	var w := GameWindow.new("Набори спорядження")
 	var list := Ui.column([])
 	var fill := func(me: Callable) -> void:
 		Ui.clear(list)

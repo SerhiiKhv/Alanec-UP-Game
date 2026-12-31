@@ -5,6 +5,8 @@ extends SceneTree
 
 func _init() -> void:
 	await process_frame
+	# Між кадрами малювання вимкнено: без відеокарти воно дуже повільне. Потрібен --fixed-fps 60.
+	RenderingServer.render_loop_enabled = false
 	var a := OS.get_cmdline_user_args()
 	var game: Node = root.get_node("Game")
 	var screens: Node = root.get_node("Screens")
@@ -37,13 +39,20 @@ func _init() -> void:
 			for k in 6:
 				await process_frame
 		await create_timer(.6).timeout
-		await RenderingServer.frame_post_draw
+		await _drawn()
 		root.get_texture().get_image().save_png("%s/w%d.png" % [a[0], i - 3])
 		while screens.windows.size():
 			screens.windows[-1].queue_free()
 			screens.windows.pop_back()
 			await process_frame
 	quit()
+
+
+func _drawn() -> void:
+	RenderingServer.render_loop_enabled = true
+	for k in 3:
+		await RenderingServer.frame_post_draw
+	RenderingServer.render_loop_enabled = false
 
 
 static func _args(text: String) -> Array:

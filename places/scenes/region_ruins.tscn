@@ -49,10 +49,6 @@ when = 1
 position = Vector2(382, 269.24)
 scale = Vector2(0.61, 0.82)
 
-[node name="Shade" parent="." index="3"]
-offset_right = 764.0
-offset_bottom = 508.0
-
-[node name="Signs" parent="." index="4"]
+[node name="Signs" parent="." index="3"]
 offset_right = 764.0
 offset_bottom = 508.0

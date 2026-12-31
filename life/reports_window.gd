@@ -7,6 +7,7 @@ var _one := []
 
 func _init(report: Array = []) -> void:
 	super("Підсумок тренування" if report else "Звіти", 1000)
+	dress(Kind.PAGE)
 	_one = report
 
 

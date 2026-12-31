@@ -15,6 +15,7 @@ var _infuse := false
 
 func _init(tab := 0) -> void:
 	super("Майстерня")
+	dress(Kind.PAGE)
 	_tab = tab
 
 

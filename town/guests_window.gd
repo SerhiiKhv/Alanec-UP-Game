@@ -7,6 +7,8 @@ var _guest := ""
 
 func _init() -> void:
 	super("Зустрічі на площі", 1160)
+	dress(Kind.DIALOG, Ui.dp(704))
+	high = Ui.dp(382)
 
 
 func _go(key: String) -> void:

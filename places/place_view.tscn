@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://places/place_view.gd" id="1"]
-[ext_resource type="Material" path="res://places/shade.tres" id="2"]
 [ext_resource type="Texture2D" path="res://places/effects/tex/mote.png" id="3"]
 [ext_resource type="Texture2D" path="res://art/plaza/plaza_district_0.webp" id="4"]
 
@@ -41,12 +40,6 @@ initial_velocity_max = 7.0
 scale_amount_min = 0.12
 scale_amount_max = 0.3
 color_ramp = SubResource("fade")
-
-[node name="Shade" type="ColorRect" parent="."]
-material = ExtResource("2")
-offset_right = 1254.0
-offset_bottom = 623.0
-mouse_filter = 2
 
 [node name="Signs" type="Control" parent="."]
 layout_mode = 3

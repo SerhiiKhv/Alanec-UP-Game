@@ -13,6 +13,8 @@ var item: Item
 var slot := 0
 var level := 100
 var detailed := true
+## Лежить на прилавку: без рамки, з тінню під річчю.
+var bare := false
 var is_new := false
 var locked := false
 var chosen := false:
@@ -78,6 +80,10 @@ static func _prepare() -> void:
 
 
 func _draw() -> void:
+	if bare:
+		draw_set_transform(Vector2(size.x / 2, size.y * .985), 0, Vector2(1, .143))
+		draw_circle(Vector2.ZERO, size.x * .42, Color(Tone.NIGHT, .6), true, -1, true)
+		return
 	if _slot == null:
 		_prepare()
 	var tone: Color = Tone.TIERS[item.tier] if item else Tone.BRONZE
@@ -99,7 +105,7 @@ func _draw() -> void:
 
 
 func _note(at: Vector2, words: String, ink: Color, back: Color, side: int) -> void:
-	var font := get_theme_font(&"font", &"Label")
+	var font := get_theme_font(&"font", &"Calm")
 	var fs := 16
 	var w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 8
 	var box := Rect2(at - Vector2(w if side > 0 else 0.0, 0), Vector2(w, 20))
@@ -108,7 +114,7 @@ func _note(at: Vector2, words: String, ink: Color, back: Color, side: int) -> vo
 
 
 func _draw_notes() -> void:
-	if item == null:
+	if item == null or bare:
 		return
 	var s := size
 	var dark := Color(.086, .063, .133, .9)

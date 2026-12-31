@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://places/guild_bill.tscn" id="10"]
 
 [node name="Guild" instance=ExtResource("1")]
+whole = true
 
 [node name="Picture" parent="." index="0"]
 texture = ExtResource("2")
@@ -53,37 +54,30 @@ scale = Vector2(1.63, 1.63)
 position = Vector2(929, 448.38)
 scale = Vector2(1.48, 1.36)
 
-[node name="Shade" parent="." index="3"]
-offset_right = 1858.0
-offset_bottom = 846.0
-
-[node name="Signs" parent="." index="4"]
+[node name="Signs" parent="." index="3"]
 offset_right = 1858.0
 offset_bottom = 846.0
 
 [node name="Story" parent="Signs" index="0" instance=ExtResource("7")]
-offset_left = 1219
-offset_top = 528.1
-offset_right = 1267
-offset_bottom = 578.1
-scale = Vector2(1.41, 1.41)
-pivot_offset = Vector2(24, 50)
-icon = ExtResource("8")
-tone = Color(0.7176, 0.9059, 1, 1)
+offset_left = 1227.5
+offset_top = 525.9
+offset_right = 1258.5
+offset_bottom = 556.9
+scale = Vector2(1.593, 1.593)
+pivot_offset = Vector2(15.5, 15.5)
+look = 4
 title = "Перо літописця"
 story = "На кінчику пера ще блищить чорнило. У розгорнутому реєстрі записують звіти патрулів."
 
 [node name="LIA" parent="Signs" index="1" instance=ExtResource("7")]
-offset_left = 1435.6
-offset_top = 578.86
-offset_right = 1537.2
-offset_bottom = 628.86
-scale = Vector2(1.41, 1.41)
-pivot_offset = Vector2(50.8, 50)
-words = "Лія"
-icon = ExtResource("9")
+offset_left = 1356.3
+offset_top = 152.3
+offset_right = 1616.5
+offset_bottom = 380.7
+look = 6
+title = "Лія"
 
-[node name="Bills" type="Control" parent="." index="5"]
+[node name="Bills" type="Control" parent="." index="4"]
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2

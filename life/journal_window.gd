@@ -10,6 +10,7 @@ var _now := ["", "", "", "", ""]
 
 func _init() -> void:
 	super("Журнал тіла")
+	dress(Kind.PAGE)
 	for j: Array in Game.days.journal:
 		if j[0] == Game.fields.day:
 			_now = j.slice(1, 6)

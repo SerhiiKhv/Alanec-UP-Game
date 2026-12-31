@@ -3,6 +3,8 @@ extends Scenery
 ## Гільдія: замовлення на дошці, Лія, зведення про небезпеку.
 
 var _sheet_of := ""
+## Куди веде «Закрити» з окремого замовлення.
+var _back := ""
 
 
 func _init() -> void:
@@ -38,11 +40,17 @@ static func state(c: Dictionary) -> Array:
 
 
 func extras() -> Array:
-	return [Ui.label("Репутація %d" % Game.world.w.guild.rep, 21, Tone.GOLD, false), Ui.button("Усі замовлення", _pick.bind("list"), "gem_scroll", &"Tab"), Ui.button("Зведення", _pick.bind("report"), "gem_report", &"Tab")]
+	var g: Dictionary = Game.world.w.guild
+	var due: int = g.mail.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
+	var kids: Array = [Ui.icon("rank_" + Game.life.rank.to_lower(), Ui.dp(25)), Ui.say("Репутація · %d" % g.rep, 14, Tone.GOLD, false, false)]
+	if due:
+		kids.append(Ui.say("Нагороди · %d" % due, 13, Tone.MINT, false, false))
+	return [Ui.badge(Ui.row(kids, 12))]
 
 
 func _pick(what: String) -> void:
-	_sheet_of = "" if _sheet_of == what else what
+	_back = "list" if _sheet_of == "list" and what else ""
+	_sheet_of = what
 	redraw()
 
 
@@ -54,12 +62,18 @@ func place() -> void:
 			continue
 		var c := War.row("contracts", b.name)
 		var st := state(c)
-		b.mark(["Нагорода", "✓", c.rank if c.need <= Game.world.w.guild.rep else "◆", "%d/%d" % [Realm.contract_count(Game.world.w, c.key), c.goal]][st[0]], [Tone.MINT, Tone.MINT, Tone.LILAC, Tone.GOLD][st[0]], st[0] == 2)
+		b.mark(["✦", "✓", c.rank if c.need <= Game.world.w.guild.rep else "◆", "%d/%d" % [Realm.contract_count(Game.world.w, c.key), c.goal]][st[0]], [Tone.MINT, Tone.MINT, Tone.LILAC, Tone.GOLD][st[0]], st[0] == 2)
 		if not b.pressed.is_connected(_pick):
 			b.pressed.connect(_pick.bind(String(b.name)))
-	plate("LIA", func() -> void: open(ResidentWindow.new("LIA")), Color.TRANSPARENT, [["gem_book", Tone.MINT]] if Story.can_talk(Game.world.people(), "LIA") else [])
+	plate("LIA", func() -> void: open(ResidentWindow.new("LIA")))
+	var left := Ui.marker("Замовлення · " + _reset(), _pick.bind("list"))
+	var right := Ui.column([talk_button("LIA"), Ui.marker("Лія · Зведення", _pick.bind("report"))], 6)
+	right.get_child(0).size_flags_horizontal = SIZE_SHRINK_END
+	right.get_child(1).size_flags_horizontal = SIZE_SHRINK_END
+	pin(left, PRESET_BOTTOM_LEFT, 12)
+	pin(right, PRESET_BOTTOM_RIGHT, 12)
 	if _sheet_of == "list":
-		var list: Array = [Ui.heading("gem_scroll", "Замовлення", "оновлення через " + _reset())]
+		var list: Array = []
 		for n: Dictionary in _notices():
 			var c := War.row("contracts", n.key)
 			var pic := TextureRect.new()
@@ -68,11 +82,12 @@ func place() -> void:
 			pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			var st := state(c)
 			list.append(Ui.entry(pic, c.title, st[1], _pick.bind(n.key), Tone.MINT if st[0] < 2 else Tone.GOLD))
-		sheet(list)
+		sheet("Замовлення · " + _reset(), list, _pick.bind(""), Kind.READING)
 	elif _sheet_of == "report":
-		sheet(_report())
+		sheet("Зведення гільдії", _report(), _pick.bind(""), Kind.READING)
 	elif _sheet_of:
-		sheet(_contract(War.row("contracts", _sheet_of)), .5)
+		var c := War.row("contracts", _sheet_of)
+		sheet(c.title, _contract(c), _pick.bind(_back), Kind.READING)
 
 
 static func _reset() -> String:
@@ -89,7 +104,7 @@ func _contract(c: Dictionary) -> Array:
 	pic.texture = bill(c.key)
 	pic.custom_minimum_size = Vector2(130, 130)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	var kids: Array = [Ui.row([pic, Ui.column([Ui.text(c.title, 26, Tone.GOLD), Ui.text("Минулий тиждень" if not live else "Особливе замовлення" if c.need else "Ранг " + c.rank, 18, Tone.DIM), Ui.text(c.text, 21)], 4)], 14)]
+	var kids: Array = [Ui.row([pic, Ui.column([Ui.text("Минулий тиждень" if not live else "Особливе замовлення" if c.need else "Ранг " + c.rank, 21, Tone.LILAC), Ui.say(c.text, 17, Tone.IVORY, true)], 9)], 14)]
 	if live and st[0] != 2:
 		kids.append(Pips.new(mini(n, c.goal), c.goal))
 		if c.key == "CREST" and n < c.goal:
@@ -105,7 +120,6 @@ func _contract(c: Dictionary) -> Array:
 		kids.append(Ui.text(st[1], 20, Tone.MINT if st[0] == 1 else Tone.IVORY))
 	if live:
 		kids.append(Ui.text("Оновлення через %s. Перемоги на карті зараховуються самі. Тренування й Далекі землі не враховуються." % _reset(), 18, Tone.DIM))
-	kids.append(Ui.button("Згорнути", _pick.bind(""), "", &"Quiet"))
 	return kids
 
 
@@ -132,5 +146,4 @@ func _report() -> Array:
 			var n: int = world.w.alchemy.get(f.key, 0)
 			kids.append(Ui.off(Ui.button("%s, є %d із 20" % [f.title, n], world.exchange_dust.bind(f.key), "", &"Tab"), world.w.fight != null or g.dust <= 0 or n >= 20))
 	kids.append(Ui.text("Ранг визначає розвиток героя в реальному житті. Після 20 репутації відкриється особливе замовлення. Дошка оновлюється щопонеділка.", 18, Tone.DIM))
-	kids.append(Ui.button("Згорнути", _pick.bind(""), "", &"Quiet"))
 	return kids

@@ -49,32 +49,40 @@ position = Vector2(627, 498.4)
 scale = Vector2(1.6, 1.6)
 
 [node name="Story" parent="Signs" index="0" instance=ExtResource("8")]
-offset_left = 328.37
-offset_top = 318.65
-offset_right = 376.37
-offset_bottom = 368.65
-icon = ExtResource("9")
-tone = Color(0.7176, 0.9059, 1, 1)
+offset_left = 336.9
+offset_top = 327.2
+offset_right = 367.9
+offset_bottom = 358.2
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(15.5, 15.5)
+look = 4
 title = "Алхімічна колба"
 story = "У склі відбивається бузковий цвіт. На шийці колби лишилася смужка пилку."
 
 [node name="bed_0" parent="Signs" index="1" instance=ExtResource("8")]
-offset_left = 51.06
-offset_top = 511.78
-offset_right = 174.66
-offset_bottom = 561.78
+offset_left = 122.7
+offset_top = 485.1
+offset_right = 229.7
+offset_bottom = 543.1
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(53.5, 29.0)
 words = "Грядка 1"
 
 [node name="bed_1" parent="Signs" index="2" instance=ExtResource("8")]
-offset_left = 565.2
-offset_top = 399.64
-offset_right = 688.8
-offset_bottom = 449.64
+offset_left = 572.1
+offset_top = 383.8
+offset_right = 681.9
+offset_bottom = 441.8
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(54.9, 29.0)
 words = "Грядка 2"
 
 [node name="bed_2" parent="Signs" index="3" instance=ExtResource("8")]
-offset_left = 1079.34
-offset_top = 511.78
-offset_right = 1202.94
-offset_bottom = 561.78
+offset_left = 1022.9
+offset_top = 485.1
+offset_right = 1131.5
+offset_bottom = 543.1
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(54.3, 29.0)
 words = "Грядка 3"
+

@@ -17,6 +17,9 @@ var _page := 0
 
 func _init() -> void:
 	super("Два береги")
+	dress(Kind.PAGE)
+	bare = true
+	full = true
 	again = []
 
 
@@ -36,9 +39,9 @@ func build() -> Control:
 	var world := Game.world
 	var c := world.story()
 	if _review >= 0:
-		return _reading(c)
+		return _paper(_reading(c), "‹ Назад", "ПЕРЕГЛЯД", "%d / %d" % [_page + 1, _read_lines(c, _review)])
 	if _journal or Story.finished(c):
-		return _book(c)
+		return _paper(_book(c), "‹ Бібліотека" if Story.finished(c) else "‹ Назад", "Хроніки героя", "Глава I")
 	var b := Story.beat(c)
 	var acts := []
 	match b.ask:
@@ -59,10 +62,37 @@ func build() -> Control:
 				var k: Dictionary = Story.table().knots[i]
 				acts.append(Ui.entry(Ui.face(["shore_marko", "shore_severyn"][i], 62), k.choice, "", _confirm.bind(k), Tone.GOLD, &"Raised"))
 			acts.append(Ui.button("Перечитати розмову", _show.bind(c.scene), "", &"Quiet"))
-	acts.append(Ui.button("Журнал", func() -> void:
-		_journal = true
-		fresh(), "", &"Quiet"))
-	return _view(c, c.scene, c.line, b, acts)
+	return _paper(_view(c, c.scene, c.line, b, acts), "‹ Пауза", "ТЕСТ" if world.w.twoShoresTestV1 else "ДВА БЕРЕГИ")
+
+
+## Смужка вгорі: вихід, назва, журнал або номер сторінки.
+func _paper(inside: Control, back: String, title: String, count := "") -> Control:
+	var name_ := Ui.say(title, 15, Tone.IVORY, true, false)
+	name_.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var left := Ui.button(back, close, "", &"Quiet")
+	var right: Control = Ui.say(count, 13, Tone.DIM, false, false)
+	if count:
+		(right as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	else:
+		right = Ui.button("Журнал", func() -> void:
+			_journal = true
+			fresh(), "", &"Quiet")
+	for c: Control in [left, right]:
+		c.size_flags_horizontal = SIZE_SHRINK_BEGIN
+		c.custom_minimum_size.x = Ui.dp(100)
+	inside.size_flags_vertical = SIZE_EXPAND_FILL
+	return Ui.column([Ui.row([left, name_, right]), inside], 2)
+
+
+func close() -> void:
+	if _review >= 0:
+		_review = -1
+		fresh()
+	elif _journal and not Story.finished(Game.world.story()):
+		_journal = false
+		fresh()
+	else:
+		super()
 
 
 func _confirm(k: Dictionary) -> void:
@@ -78,13 +108,18 @@ func _show(scene: int) -> void:
 func _view(c: Dictionary, scene: int, line: int, b: Dictionary, acts: Array) -> Control:
 	var e: Dictionary = Story.episodes(c)[scene]
 	var pic := StoryPicture.new(shot(c, scene, line))
-	pic.size_flags_stretch_ratio = .82
-	var rail := Pips.new(scene + 1, 5, Tone.PEACH)
-	var words := [Ui.text("%s. %s" % ["Фінал" if scene == 4 else "Сцена %d" % (scene + 1), e.place], 18, Tone.PEACH), Ui.text(e.title, 29, Tone.GOLD), rail]
+	pic.size_flags_stretch_ratio = .887
+	var under := Ui.panel(Ui.column([Ui.say(e.place, 14, Tone.PEACH), Ui.glow(e.title, 20, Tone.IVORY), Pips.new(scene + 1, 5, Tone.PEACH)], 5), &"Purse")
+	under.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
+	under.grow_vertical = GROW_DIRECTION_BEGIN
+	under.mouse_filter = MOUSE_FILTER_IGNORE
+	pic.add_child(under)
+	var words := []
 	if b.who:
-		words.append(Ui.text(b.who, 21, {"Напис на склі": Tone.FROST, "Ярина з мосту": Tone.FROST}.get(b.who, Tone.PEACH)))
-	words.append(Ui.text(b.text, 25))
-	return Ui.row([pic, Ui.column([Ui.scroll(Ui.column(words, 10)), Ui.column(acts, 8)], 10)], 20)
+		words.append(Ui.say(b.who, 16, {"Напис на склі": Tone.FROST, "Ярина з мосту": Tone.FROST}.get(b.who, Tone.PEACH), true))
+	words.append(Ui.say(b.text, 18))
+	words.append_array(acts)
+	return Ui.row([pic, Ui.panel(Ui.scroll(Ui.column(words, 15)), &"Page")], 0)
 
 
 func _reading(c: Dictionary) -> Control:
@@ -98,7 +133,7 @@ func _reading(c: Dictionary) -> Control:
 		else:
 			_review = -1
 		fresh(), "gem_book"))])
-	return _view(c, _review, _page, Story.episodes(c)[_review].beats[_page], [Ui.label("Перегляд, %d із %d" % [_page + 1, n], 18, Tone.DIM), line])
+	return _view(c, _review, _page, Story.episodes(c)[_review].beats[_page], [line])
 
 
 func _book(c: Dictionary) -> Control:

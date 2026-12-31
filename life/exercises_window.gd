@@ -7,6 +7,7 @@ var _group := 0
 
 func _init() -> void:
 	super("Обрати вправи")
+	dress(Kind.PAGE)
 
 
 func build() -> Control:

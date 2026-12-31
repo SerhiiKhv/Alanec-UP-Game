@@ -7,6 +7,7 @@ var _id := -1
 
 func _init() -> void:
 	super("Майстерне гартування")
+	dress(Kind.SHEET)
 
 
 func build() -> Control:

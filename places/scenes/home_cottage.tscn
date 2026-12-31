@@ -12,6 +12,8 @@
 [ext_resource type="Texture2D" path="res://art/gem/gem_trophy.svg" id="10"]
 [ext_resource type="Texture2D" path="res://art/gem/gem_compass.svg" id="11"]
 [ext_resource type="PackedScene" path="res://places/pet.tscn" id="12"]
+[ext_resource type="Texture2D" path="res://art/nav/nav_achievements.png" id="13"]
+[ext_resource type="Texture2D" path="res://art/ic/ic_atlas.svg" id="14"]
 
 [node name="HomeCottage" instance=ExtResource("1")]
 
@@ -37,47 +39,56 @@ position = Vector2(627, 467.25)
 scale = Vector2(1.4, 1.4)
 
 [node name="Story" parent="Signs" index="0" instance=ExtResource("7")]
-offset_left = 603
-offset_top = 362.26
-offset_right = 651
-offset_bottom = 412.26
-icon = ExtResource("8")
-tone = Color(0.7176, 0.9059, 1, 1)
+offset_left = 611.5
+offset_top = 371.8
+offset_right = 642.5
+offset_bottom = 402.8
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(15.5, 15.5)
+look = 4
 title = "Домашнє вогнище"
 story = "На камені біля вогню лишилися сліди кіптяви. Навіть після довгого походу тут пахне сухими дровами й домом."
 
 [node name="armory" parent="Signs" index="1" instance=ExtResource("7")]
-offset_left = -12.08
-offset_top = 299.96
-offset_right = 212.72
-offset_bottom = 349.96
+offset_left = 104.4
+offset_top = 293.8
+offset_right = 324.6
+offset_bottom = 351.8
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(110.1, 29.0)
 words = "Збройна палата"
 icon = ExtResource("9")
 
 [node name="trophies" parent="Signs" index="2" instance=ExtResource("7")]
-offset_left = 1086.08
-offset_top = 299.96
-offset_right = 1221.28
-offset_bottom = 349.96
+offset_left = 1008.0
+offset_top = 293.8
+offset_right = 1144.2
+offset_bottom = 351.8
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(68.1, 29.0)
 words = "Трофеї"
-icon = ExtResource("10")
+icon = ExtResource("13")
 
 [node name="pets" parent="Signs" index="3" instance=ExtResource("7")]
-offset_left = 83.08
-offset_top = 561.62
-offset_right = 217.88
-offset_bottom = 611.62
-words = "Супутники"
+offset_left = 153.1
+offset_top = 530.1
+offset_right = 284.6
+offset_bottom = 588.1
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(65.7, 29.0)
+words = "Фамільяри"
 
 [node name="trips" parent="Signs" index="4" instance=ExtResource("7")]
-offset_left = 1038.6
-offset_top = 561.62
-offset_right = 1218.6
-offset_bottom = 611.62
+offset_left = 970.7
+offset_top = 530.1
+offset_right = 1146.7
+offset_bottom = 588.1
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(88.0, 29.0)
 words = "Експедиції"
-icon = ExtResource("11")
+icon = ExtResource("14")
 
-[node name="Trophy" type="TextureRect" parent="." index="5"]
+[node name="Trophy" type="TextureRect" parent="." index="4"]
 offset_left = 572.03
 offset_top = 111.37
 offset_right = 681.97
@@ -87,5 +98,5 @@ texture = ExtResource("10")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Pet" parent="." index="6" instance=ExtResource("12")]
+[node name="Pet" parent="." index="5" instance=ExtResource("12")]
 position = Vector2(627, 566.08)

@@ -4,7 +4,7 @@ extends Node2D
 
 @onready var valley: Valley = %Valley
 @onready var _hud: Control = %Hud
-@onready var _windows: Control = %Windows
+@onready var _layer: CanvasLayer = $HudLayer
 @onready var _view: Node2D = %Camera
 
 var _hints := false
@@ -21,14 +21,13 @@ func _ready() -> void:
 	Game.weather_changed.connect(_weather)
 	%Plate.gui_input.connect(_plate_tap)
 	%Settings.pressed.connect(func() -> void: open(SettingsWindow.new()))
+	%Quests.pressed.connect(Screens.visit.bind(1))
 	%Bag.pressed.connect(func() -> void: open(BagWindow.new()))
-	%Progress.pressed.connect(_profile.bind(2))
-	%Skills.pressed.connect(func() -> void: Screens.open(SkillsWindow.new()))
-	for q: Array in [["Квести", "gem_scroll", QuestsWindow], ["Столиця", "gem_castle", Capital], ["Локації", "gem_compass", Atlas]]:
-		var b := Ui.button(q[0], func() -> void: Screens.open(q[2].new()), q[1])
-		b.custom_minimum_size = Vector2(168, 62)
-		b.name = q[0]
-		%Ways.add_child(b)
+	%Skills.pressed.connect(func() -> void: open(SkillsWindow.new()))
+	%Progress.pressed.connect(func() -> void: open(ProgressWindow.new()))
+	%City.pressed.connect(Screens.visit.bind(3))
+	%Map.pressed.connect(Screens.visit.bind(2))
+	%Manor.pressed.connect(Screens.visit.bind(3, "home"))
 	%Look.pressed.connect(_set_looking.bind(true))
 	%Hints.pressed.connect(_toggle_hints)
 	for s: Button in %Spots.get_children():
@@ -37,13 +36,12 @@ func _ready() -> void:
 	Sound.score("home")
 	_weather()
 	_refresh()
-	_return_to_fight()
 	if Game.warning:
 		Screens.say(Game.warning)
 		Game.warning = ""
 	if Game.newborn:
 		Game.newborn = false
-		GameWindow.ask(_windows, "Вітаю на терасі!", "Маєш прогрес у старій версії? Збережи його там у файл (Налаштування, Копії даних) і завантаж сюди. Стара гра лишиться незмінною.",
+		GameWindow.ask(Screens.host(), "Вітаю на терасі!", "Маєш прогрес у старій версії? Збережи його там у файл (Налаштування, Копії даних) і завантаж сюди. Стара гра лишиться незмінною.",
 			"Вибрати файл", func() -> void: open(SettingsWindow.new(4)))
 	elif Game.fields.reportPending and Game.fields.lastReport:
 		Game.fields.reportPending = false
@@ -51,25 +49,34 @@ func _ready() -> void:
 		Screens.open(WeekWindow.new())
 
 
-## Незакінчений бій чекає: одна кнопка повертає на арену.
-func _return_to_fight() -> void:
-	if not Game.world.w.fight:
-		return
-	var b := Ui.button("Повернутися до бою", func() -> void: Screens.go("colosseum"), "gem_swords")
-	b.custom_minimum_size = Vector2(330, 62)
-	b.name = "Fight"
-	%Ways.add_child(b)
-	%Ways.move_child(b, 0)
-
-
 func open(w: GameWindow) -> void:
-	if w is ProfileWindow:
-		w.wants_bag.connect(func() -> void: open(BagWindow.new()))
-	_windows.add_child(w)
+	Screens.open(w)
 
 
-func _profile(tab := 0) -> void:
-	open(ProfileWindow.new(tab))
+## Поки терасу закриває сторінка, вона не малюється.
+func rest(on: bool) -> void:
+	if visible == on:
+		visible = not on
+		_layer.visible = not on
+		valley.set_process(not on)
+
+
+## «Назад» спершу завершує огляд або гасить підказки.
+func step_back() -> bool:
+	var preview := get_tree().get_first_node_in_group("terrace_preview")
+	if preview:
+		preview.queue_free()
+	elif _looking:
+		_set_looking(false)
+	elif _hints:
+		_toggle_hints()
+	else:
+		return false
+	return true
+
+
+func _profile() -> void:
+	open(ProfileWindow.new())
 
 
 func _plate_tap(e: InputEvent) -> void:
@@ -84,13 +91,50 @@ func _touch(what: String) -> void:
 		"Rack":
 			open(BagWindow.new())
 		"Crest":
-			_profile(3)
+			Screens.visit(4)
 		"Map":
-			Screens.open(Atlas.new())
+			Screens.visit(2)
 		"Book":
-			Screens.open(QuestsWindow.new())
+			Screens.visit(1)
 		"Castle":
-			Screens.open(Capital.new())
+			Screens.visit(3)
+		"Telescope":
+			_set_looking(true, Vector3(-.44, .28, 2.45))
+		"Lantern":
+			_preview()
+		"Flags":
+			_pennants()
+		"Trophy":
+			open(TrophiesWindow.new())
+
+
+## Вимпели на поручні й за що їх дають.
+func _pennants() -> void:
+	var w := GameWindow.new("Прапори тераси", Ui.dp(440), Ui.dp(230))
+	var own := Heraldry.earned()
+	var list := Ui.column([], 18)
+	for q: Array in [[0, "Доблесть", "Здобути першу перемогу", Tone.RAISED], [1, "Мандри", "Завершити експедицію", Color("1f6a4d")], [2, "Гармонія", "Завершити ідеальний день", Tone.WINE]]:
+		var dot := Control.new()
+		dot.custom_minimum_size = Vector2(26, 26)
+		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		dot.draw.connect(func() -> void:
+			dot.draw_circle(Vector2(13, 13), 12, q[3], true, -1, true)
+			dot.draw_arc(Vector2(13, 13), 12, 0, TAU, 32, Tone.GOLD, 1.5, true))
+		list.add_child(Ui.row([dot, Ui.column([Ui.say(q[1] + ("  ·  Здобуто" if own.has(q[0]) else ""), 16, Tone.GOLD), Ui.say(q[2], 13)], 0)], 15))
+	w.body.add_child(list)
+	open(w)
+
+
+## Ліхтар: приміряти образ, час доби, погоду й явище. Спорядження не змінюється.
+func _preview() -> void:
+	var p := TerracePreview.new(self)
+	_set_looking(true)
+	_layer.add_child(p)
+	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
+	p.tree_exiting.connect(func() -> void:
+		_weather()
+		_refresh()
+		_set_looking(false))
 
 
 func _refresh() -> void:
@@ -103,10 +147,19 @@ func _refresh() -> void:
 	valley.hero.sparkle = Game.armory.effects
 	if valley.hero.key != Game.look.key:
 		valley.hero.key = Game.look.key
-	var fresh := Game.armory.fresh.size()
-	(%Bag as Orb).badge = str(fresh) if fresh else ""
+	var show_: Variant = Game.world.w.estate.display
+	var spots: Control = %Spots
+	(spots.get_node("Flags") as Button).visible = not Heraldry.earned().is_empty()
+	(spots.get_node("Trophy") as Button).visible = show_ != null
+	var keep: Sprite2D = %Keepsake
+	keep.visible = show_ != null
+	if show_ != null:
+		keep.texture = Ui.tex(TrophiesWindow.art(show_))
+		keep.scale = Vector2.ONE * 82 / keep.texture.get_height()
 	var left := Game.days.left()
-	(%Ways.get_node("Квести") as Button).text = "Квести, %d" % left if left else "Квести"
+	(%Quests as Orb).badge = str(left)
+	(%Map as Orb).badge = "!" if Game.world.w.fight and not War.in_city(Game.world.w.fight.rift) else ""
+	(%City as Orb).badge = "!" if Game.world.w.fight and War.in_city(Game.world.w.fight.rift) else ""
 
 
 func _weather() -> void:
@@ -136,13 +189,13 @@ func _draw_hint(s: Button) -> void:
 
 # ---------------------------------------------------------------- огляд без кнопок
 
-func _set_looking(on: bool) -> void:
+func _set_looking(on: bool, lens := Vector3(0, 0, 1.12)) -> void:
 	_looking = on
 	_fingers.clear()
 	_moved = false
 	var t := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	t.tween_property(_hud, "modulate:a", 0.0 if on else 1.0, .25)
-	t.tween_method(_lens, Vector3(_shift.x, _shift.y, _zoom), Vector3(0, 0, 1.12 if on else 1.0), .4)
+	t.tween_method(_lens, Vector3(_shift.x, _shift.y, _zoom), lens if on else Vector3(0, 0, 1), .4)
 	_hud.visible = true
 	if on:
 		await t.finished
@@ -176,7 +229,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			_moved = _moved and _fingers.size() > 1
 		else:
 			_fingers.erase(e.index)
-			if _fingers.is_empty() and not _moved:
+			if _fingers.is_empty() and not _moved and not get_tree().get_first_node_in_group("terrace_preview"):
 				_set_looking(false)
 	elif e is InputEventScreenDrag:
 		_moved = _moved or e.relative.length() > 3

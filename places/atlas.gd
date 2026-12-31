@@ -5,6 +5,7 @@ extends Scenery
 
 func _init() -> void:
 	super("Локації", "atlas", true)
+	tab = 2
 	again = []
 
 
@@ -14,9 +15,12 @@ static func events() -> Array:
 	return Realm.events(Game.world.w).filter(func(r: Dictionary) -> bool: return r.born <= now and r.ends > now and r.tries > 0)
 
 
+func lead() -> Array:
+	return [Ui.map_title("Локації", "Бойовий рівень %d" % Game.fight.level)]
+
+
 func extras() -> Array:
-	return [Ui.button("Воля · %d" % Realm.will_balance(Game.world.w), func() -> void: open(WillWindow.new()), "gem_spark", &"Tab"),
-		Ui.button("Кодекс", func() -> void: open(CodexWindow.new()), "gem_book", &"Tab")]
+	return [Ui.will()]
 
 
 func place() -> void:
@@ -26,15 +30,16 @@ func place() -> void:
 		var here := all.filter(func(e: Dictionary) -> bool: return War.region(e).key == r.key)
 		var marks := []
 		if War.table().lands.any(func(l: Dictionary) -> bool: return l.region == r.key and lands.has(l.key) and lands[l.key] < Game.days.epoch):
-			marks.append(["gem_spark", Tone.MINT])
+			marks.append(["will_flame", Tone.MINT])
 		if here.any(func(e: Dictionary) -> bool: return e.type != "INVASION" and e.danger < 0):
-			marks.append(["exam_gate_c", Tone.LILAC])
+			marks.append(["exam_gate_c", Tone.DIM])
 		if here.any(func(e: Dictionary) -> bool: return e.type == "INVASION"):
 			marks.append(["face_berserk", Tone.PEACH])
 		if here.any(func(e: Dictionary) -> bool: return e.danger >= 0):
 			marks.append(["guild_crest", Tone.GOLD])
-		plate(r.key, func() -> void: open(RegionPlace.new(r.key)), Tone.GOLD if here else Tone.LILAC, marks)
+		plate(r.key, func() -> void: open(RegionPlace.new(r.key)), marks[-1][1] if marks else Color.TRANSPARENT, marks)
+		view.sign_of(r.key).count = here.size()
 	if Game.air.omen != Climate.Omen.NONE:
 		var o: Dictionary = War.row("omens", Climate.Omen.keys()[Game.air.omen])
-		plate("omen", func() -> void: GameWindow.tell(get_parent(), o.title, o.story + "\n\n" + o.effect), Tone.FROST, [], o.title)
+		plate("omen", func() -> void: GameWindow.tell(get_parent(), o.title, o.effect), Color.TRANSPARENT, [], o.title)
 	plate("far", func() -> void: open(FarLands.new()))

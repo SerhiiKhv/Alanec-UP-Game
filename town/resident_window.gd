@@ -10,6 +10,8 @@ var _old := false
 
 func _init(who: String) -> void:
 	super(Story.row("residents", who).title, 1160)
+	dress(Kind.DIALOG, Ui.dp(704))
+	high = Ui.dp(382)
 	_who = who
 
 

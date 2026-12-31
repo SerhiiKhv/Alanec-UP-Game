@@ -10,16 +10,17 @@ var _hint := false
 func _init() -> void:
 	var d: Dictionary = Game.world.w.fight.depthsV1
 	super(War.row("descents", d.path).title, "depths_" + String(d.path).to_lower())
+	full = true
 
 
 ## «Назад» тут означає відступ, а не вихід.
 func close() -> void:
 	GameWindow.ask(get_parent(), "Відступити?", "Ти втратиш одну спробу й здобич цього походу.", "Відступити", func() -> void:
-		_leave()
+		_done()
 		(get_tree().get_first_node_in_group("battle_hud") as BattleHud).retreat())
 
 
-func _leave() -> void:
+func _done() -> void:
 	super.close()
 
 
@@ -27,7 +28,7 @@ func _do(step: Dictionary) -> void:
 	Game.world.explore(step)
 	Sound.play("magic")
 	if not Game.world.w.fight or not Duel.in_chamber(Game.world.w.fight):
-		_leave()
+		_done()
 
 
 func place() -> void:
@@ -59,7 +60,7 @@ func place() -> void:
 			_hint = true
 			redraw(), "gem_eye", &"Tab"), _hint)), Ui.wide(Ui.button("Обійти без щита", func() -> void:
 			GameWindow.ask(get_parent(), "Обійти печатку?", "Повернутися до загадки й отримати щит уже не вдасться.", "Обійти", _do.bind({"pass": true})), "", &"Tab"))]))
-		sheet(kids, .56)
+		_board(kids)
 		return
 	var kids: Array = [DepthsGate.steps(3), Ui.text("Роздоріжжя", 27, tone), Ui.text("Печатку знято, щит +%d" % shield if d.seal == "SOLVED" else "Обхідний хід, без додаткового щита", 20, Tone.GOLD),
 		Ui.text("Здоров'я %d / %d, мана %d / %d, енергія %d / 100" % [h.hp, h.maxHp, h.mp, h.maxMp, f.energy], 19), Ui.text("Відвідай одну кімнату перед фіналом. Далі чекають: %s." % RegionPlace.roles(place_.keepers).to_lower(), 19, Tone.LILAC)]
@@ -72,4 +73,20 @@ func place() -> void:
 		b.mouse_filter = MOUSE_FILTER_PASS
 		b.pressed.connect(_do.bind({"enter": k}))
 		kids.append(Ui.fit(b, Ui.row([pic, Ui.column([Ui.text(War.table().chambers[k], 23, ROOMS[k][1]), Ui.text(gift[k], 19)], 0)], 14)))
-	sheet(kids, .56)
+	_board(kids)
+
+
+func _board(kids: Array) -> void:
+	for m: Array in [["left", Ui.dp(14)], ["right", Ui.dp(14)], ["top", Ui.dp(51)], ["bottom", Ui.dp(8)]]:
+		_sheet.add_theme_constant_override("margin_" + m[0], int(m[1]))
+	var p := Ui.panel(FitScroll.new(Ui.column(kids, 14), size.y - Ui.dp(82)))
+	p.size_flags_vertical = SIZE_SHRINK_CENTER
+	_sheet.add_child(p)
+
+
+func lead() -> Array:
+	return [Ui.map_title(_name)]
+
+
+func extras() -> Array:
+	return [Ui.button("Відступ", close, "", &"Quiet")]

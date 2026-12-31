@@ -29,9 +29,13 @@ func tap(c: Control) -> void:
 
 func snap(name_: String) -> void:
 	if shots:
-		await RenderingServer.frame_post_draw
+		# Без відеокарти малюємо лише самі кадри. Потрібен --fixed-fps 60.
+		RenderingServer.render_loop_enabled = true
+		for i in 3:
+			await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%d_%s.png" % [shots, shot, name_])
 		shot += 1
+		RenderingServer.render_loop_enabled = false
 
 
 ## Видима кнопка за написом.
@@ -42,8 +46,8 @@ func button(words: String, from: Node = get_tree().root) -> Button:
 	return null
 
 
-func press(words: String) -> bool:
-	var b := button(words)
+func press(words: String, from: Node = get_tree().root) -> bool:
+	var b := button(words, from)
 	check(b != null, "немає кнопки «%s»" % words)
 	if b == null:
 		return false
@@ -83,7 +87,8 @@ func play() -> void:
 				if use and not use.disabled:
 					await tap(use)
 				else:
-					await tap(h._orders.skills)
+					h._menu.shut.emit()
+					await wait(.1)
 					await tap(h._orders.attack)
 			elif n == 5:
 				await tap(h._orders.defend)
@@ -125,6 +130,7 @@ func _ready() -> void:
 	tree.current_scene = null
 	var a := OS.get_cmdline_user_args()
 	shots = a[0] if a else ""
+	RenderingServer.render_loop_enabled = shots == ""
 	Game.folder = "user://check/"
 	DirAccess.make_dir_recursive_absolute("user://check/history")
 	await wait(.1)
@@ -138,11 +144,12 @@ func _ready() -> void:
 	await close_all()
 
 	# Кнопки тераси.
-	for q: Array in [["Квести", QuestsWindow], ["Столиця", Capital], ["Локації", Atlas]]:
-		if await press(q[0]):
-			await wait(.4)
-			check(Screens.windows.size() == 1 and is_instance_of(Screens.windows[0], q[1]), "«%s» відкривається" % q[0])
-			await close_all()
+	for q: Array in [["%Quests", QuestsWindow], ["%City", Capital], ["%Map", Atlas]]:
+		await tap(tree.current_scene.get_node(q[0]))
+		await wait(.4)
+		check(Screens.windows.size() == 1 and is_instance_of(Screens.windows[0], q[1]) and Screens._rail.visible, "«%s» відкривається" % q[0])
+		await close_all()
+	await city()
 
 	# Тренування з атласу: вікно відкривається знову після бою.
 	Screens.open(Atlas.new())
@@ -176,11 +183,11 @@ func _ready() -> void:
 	Screens.go("terrace")
 	await arrive(Terrace)
 	await wait(.3)
-	await press("Повернутися до бою")
+	await tap(tree.current_scene.get_node("%City"))
 	await arrive(Battle)
 	Screens.back()
 	await wait(.4)
-	await press("Відступити")
+	await press("Відступ", Screens.windows[-1])
 	await wait(1)
 	await press("Повернутися")
 	await arrive(Terrace)
@@ -208,7 +215,7 @@ func _ready() -> void:
 		await wait(.4)
 		await snap("кімнати")
 		Game.world.explore({"enter": "FIRE"})
-		Screens.windows[-1]._leave()
+		Screens.windows[-1]._done()
 		strong()
 		await wait(1)
 		await play()
@@ -223,6 +230,37 @@ func _ready() -> void:
 		await snap("після")
 	print("Похід: ", "пройдено" if failed == 0 else "помилок %d" % failed)
 	tree.quit(1 if failed else 0)
+
+
+## Столиця: наближення відкриває ринок, крамниця й бічна панель працюють дотиком.
+func city() -> void:
+	Screens.visit(3)
+	await wait(.4)
+	var c: Capital = Screens.windows[0]
+	for i in 4:
+		c._drag(c.size * Vector2(.307, .47), Vector2.ZERO, 1.2)
+	await wait(.8)
+	await snap("ринок")
+	check(c._market and c.view.sign_of("stall1").visible, "наближення відкриває ринкову площу")
+	await tap(c.view.sign_of("stall1"))
+	await wait(1)
+	check(Screens.windows.size() == 2 and Screens.windows[1] is Shop, "крамниця відкривається з ринку")
+	await snap("крамниця")
+	Screens.back()
+	await wait(.6)
+	check(Screens.windows.size() == 1 and c._going == "", "повернення на площу")
+	await press("‹ Столиця")
+	await wait(.7)
+	await tap(c.view.sign_of("coliseum"))
+	await wait(1)
+	await snap("колізей")
+	check(Screens.windows[-1] is District, "дотик до назви відкриває місце")
+	await tap(Screens._rail._cells[4])
+	await wait(.4)
+	check(Screens.windows.size() == 1 and Screens.windows[0] is FeatsWindow, "бічна панель перемикає розділи")
+	await tap(Screens._rail._cells[0])
+	await wait(.4)
+	check(Screens.windows.is_empty(), "«Герой» повертає на терасу")
 
 
 func close_all() -> void:

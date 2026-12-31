@@ -32,40 +32,36 @@ when = 1
 position = Vector2(926, 449.97)
 scale = Vector2(1.48, 1.36)
 
-[node name="Shade" parent="." index="3"]
-offset_right = 1852.0
-offset_bottom = 849.0
-
-[node name="Signs" parent="." index="4"]
+[node name="Signs" parent="." index="3"]
 offset_right = 1852.0
 offset_bottom = 849.0
 
 [node name="Story" parent="Signs" index="0" instance=ExtResource("6")]
-offset_left = 374.18
-offset_top = 334.88
-offset_right = 422.18
-offset_bottom = 384.88
-scale = Vector2(1.42, 1.42)
-pivot_offset = Vector2(24, 50)
-icon = ExtResource("7")
-tone = Color(0.7176, 0.9059, 1, 1)
+offset_left = 382.7
+offset_top = 332.6
+offset_right = 413.7
+offset_bottom = 363.6
+scale = Vector2(1.415, 1.415)
+pivot_offset = Vector2(15.5, 15.5)
+look = 4
 title = "Смолоскип арени"
 story = "Перед початком кубка чаші запалюють по черзі від західної брами до східної."
 
 [node name="cup" parent="Signs" index="1" instance=ExtResource("6")]
-offset_left = 772.88
-offset_top = 368.84
-offset_right = 1042.08
-offset_bottom = 418.84
-scale = Vector2(1.42, 1.42)
-pivot_offset = Vector2(134.6, 50)
-words = "Кубок столиці, %s із 3"
+offset_left = 798.6
+offset_top = 357.2
+offset_right = 1026.9
+offset_bottom = 415.2
+scale = Vector2(1.415, 1.415)
+pivot_offset = Vector2(114.1, 29.0)
+words = "Кубок столиці · %s/3"
 
 [node name="training" parent="Signs" index="2" instance=ExtResource("6")]
-offset_left = 223.32
-offset_top = 665.99
-offset_right = 369.32
-offset_bottom = 715.99
-scale = Vector2(1.42, 1.42)
-pivot_offset = Vector2(73, 50)
+offset_left = 362.3
+offset_top = 625.6
+offset_right = 504.7
+offset_bottom = 683.6
+scale = Vector2(1.415, 1.415)
+pivot_offset = Vector2(71.2, 29.0)
 words = "Тренування"
+

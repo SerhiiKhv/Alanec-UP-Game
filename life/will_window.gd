@@ -8,6 +8,7 @@ var _route := 0
 
 func _init(tab := 0) -> void:
 	super("Сила волі")
+	dress(Kind.PAGE)
 	_tab = tab
 
 

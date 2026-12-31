@@ -46,25 +46,31 @@ position = Vector2(777.48, 274.12)
 scale = Vector2(1.4, 1.4)
 
 [node name="Story" parent="Signs" index="0" instance=ExtResource("6")]
-offset_left = 747.21
-offset_top = 55.74
-offset_right = 795.21
-offset_bottom = 105.74
-icon = ExtResource("7")
-tone = Color(0.7176, 0.9059, 1, 1)
+offset_left = 755.7
+offset_top = 64.2
+offset_right = 786.7
+offset_bottom = 95.2
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(15.5, 15.5)
+look = 4
 title = "Сонячна розета"
 story = "Золоті промені розходяться від центру вітража й тягнуться до сходів вівтаря."
 
 [node name="prayer" parent="Signs" index="1" instance=ExtResource("6")]
-offset_left = 545.72
-offset_top = 337.34
-offset_right = 658.12
-offset_bottom = 387.34
+offset_left = 548.4
+offset_top = 327.5
+offset_right = 661.9
+offset_bottom = 385.5
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(56.8, 29.0)
 words = "Молитва"
 
 [node name="cleanse" parent="Signs" index="2" instance=ExtResource("6")]
-offset_left = 1041.72
-offset_top = 486.86
-offset_right = 1165.32
-offset_bottom = 536.86
+offset_left = 968.7
+offset_top = 462.6
+offset_right = 1101.0
+offset_bottom = 520.6
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(66.1, 29.0)
 words = "Очищення"
+

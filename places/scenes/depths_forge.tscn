@@ -49,10 +49,6 @@ scale = Vector2(1.31, 1.31)
 position = Vector2(512, 271.36)
 scale = Vector2(0.82, 0.82)
 
-[node name="Shade" parent="." index="3"]
-offset_right = 1024.0
-offset_bottom = 512.0
-
-[node name="Signs" parent="." index="4"]
+[node name="Signs" parent="." index="3"]
 offset_right = 1024.0
 offset_bottom = 512.0

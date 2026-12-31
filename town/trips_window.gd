@@ -7,6 +7,8 @@ var _pet := ""
 
 func _init() -> void:
 	super("Експедиції")
+	dress(Kind.ROOM)
+	room = War.row("homes", Game.world.w.estate.homeTier).art
 	_pet = Game.world.w.estate.chosen
 
 

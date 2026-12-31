@@ -14,6 +14,7 @@ var _status := Ui.text("", 21, Tone.GOLD)
 
 func _init(tab := 0) -> void:
 	super("Налаштування")
+	dress(Kind.DIALOG)
 	var side := Ui.column([], 8)
 	side.size_flags_stretch_ratio = .36
 	for i in TABS.size():

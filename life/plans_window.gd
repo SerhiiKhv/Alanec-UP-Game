@@ -5,6 +5,7 @@ extends LiveWindow
 
 func _init() -> void:
 	super("Мої програми", 1100)
+	dress(Kind.PAGE)
 
 
 static func schedule(days: Array) -> String:

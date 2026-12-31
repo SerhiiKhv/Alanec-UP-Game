@@ -8,6 +8,8 @@ extends StyleBox
 @export var edge := PackedColorArray([Color("987156"), Color("6d338e"), Color("987156")])
 @export var edge_width := 1.5
 @export var radius := 16.0
+## Радіус правих кутів; -1 — такий самий, як ліворуч.
+@export var right := -1.0
 @export var corners := false
 ## Світла смуга під верхнім краєм.
 @export var gloss := 0.0
@@ -22,28 +24,32 @@ static func _mix(stops: PackedColorArray, u: float) -> Color:
 
 
 func _draw(item: RID, rect: Rect2) -> void:
-	var r := minf(radius, minf(rect.size.x, rect.size.y) / 2)
-	var rows := PackedVector2Array()
-	for i in ARC + 1:
-		var a := PI / 2 * i / ARC
-		rows.append(Vector2(r - r * sin(a), r - r * cos(a)))
-	var levels := rows.duplicate()
+	var top := minf(rect.size.x, rect.size.y) / 2
+	var r := minf(radius, top)
+	var r2 := minf(right, top) if right >= 0 else r
+	var rows := PackedFloat32Array()
+	for q: float in [r, r2]:
+		for i in ARC + 1:
+			rows.append(q - q * cos(PI / 2 * i / ARC))
+			rows.append(rect.size.y - (q - q * cos(PI / 2 * i / ARC)))
 	for i in range(1, fill.size() - 1):
-		var y := rect.size.y * i / (fill.size() - 1)
-		if y > r and y < rect.size.y - r:
-			levels.append(Vector2(0, y))
-	for i in ARC + 1:
-		levels.append(Vector2(rows[ARC - i].x, rect.size.y - rows[ARC - i].y))
+		rows.append(rect.size.y * i / (fill.size() - 1))
+	rows.sort()
+	var levels := PackedVector3Array()
+	for y in rows:
+		if levels and y - levels[-1].z < .01:
+			continue
+		levels.append(Vector3(_inset(y, rect.size.y, r), _inset(y, rect.size.y, r2), y))
 	var points := PackedVector2Array()
 	var colors := PackedColorArray()
 	var index := PackedInt32Array()
 	for i in levels.size():
 		var q := levels[i]
-		var c := _mix(fill, q.y / maxf(rect.size.y, 1))
+		var c := _mix(fill, q.z / maxf(rect.size.y, 1))
 		if gloss > 0:
-			c = c.lerp(Color(1, 1, 1, c.a), gloss * maxf(0, 1 - q.y / maxf(rect.size.y * .45, 1)))
-		points.append(rect.position + q)
-		points.append(rect.position + Vector2(rect.size.x - q.x, q.y))
+			c = c.lerp(Color(1, 1, 1, c.a), gloss * maxf(0, 1 - q.z / maxf(rect.size.y * .45, 1)))
+		points.append(rect.position + Vector2(q.x, q.z))
+		points.append(rect.position + Vector2(rect.size.x - q.y, q.z))
 		colors.append(c)
 		colors.append(c)
 		if i > 0:
@@ -56,8 +62,8 @@ func _draw(item: RID, rect: Rect2) -> void:
 	var ink := PackedColorArray()
 	var half := edge_width / 2
 	var box := rect.grow(-half)
-	var rr := maxf(0, r - half)
 	for k in 4:
+		var rr := maxf(0, (r2 if k in [1, 2] else r) - half)
 		var c: Vector2 = [box.position + Vector2(rr, rr), Vector2(box.end.x - rr, box.position.y + rr), box.end - Vector2(rr, rr), Vector2(box.position.x + rr, box.end.y - rr)][k]
 		for i in ARC + 1:
 			line.append(c + Vector2.from_angle(PI + PI / 2 * (k + float(i) / ARC)) * rr)
@@ -68,6 +74,12 @@ func _draw(item: RID, rect: Rect2) -> void:
 	RenderingServer.canvas_item_add_polyline(item, line, ink, edge_width, true)
 	if corners and rect.size.x > 90 and rect.size.y > 66:
 		_ornaments(item, rect)
+
+
+## Наскільки заокруглення відступає від краю на висоті y.
+static func _inset(y: float, tall: float, r: float) -> float:
+	var d := maxf(r - y, y - (tall - r))
+	return 0.0 if d <= 0 else r - sqrt(maxf(0, r * r - d * d))
 
 
 func _ornaments(item: RID, rect: Rect2) -> void:

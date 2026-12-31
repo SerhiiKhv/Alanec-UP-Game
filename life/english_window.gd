@@ -5,6 +5,7 @@ extends LiveWindow
 
 func _init() -> void:
 	super("Англійська")
+	dress(Kind.PAGE)
 
 
 func build() -> Control:

@@ -10,6 +10,7 @@ var _filter := -1
 
 func _init() -> void:
 	super("Тренування")
+	dress(Kind.PAGE)
 	if Game.days.life.training.get("run", []).size() > 3:
 		_filter = -2
 

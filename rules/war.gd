@@ -133,6 +133,11 @@ static func on_bridge(r: Dictionary) -> bool:
 	return r.type == "TRAINING" and r.id == "chronicle:bridge"
 
 
+## Бої столиці: Колізей і сюжетні сутички.
+static func in_city(r: Dictionary) -> bool:
+	return r.type == "TRAINING"
+
+
 ## Коло Колізею 1..3 або 0.
 static func cup(r: Dictionary) -> int:
 	return r.id.get_slice(":", 2).to_int() if r.type == "TRAINING" and r.id.begins_with("col:") else 0

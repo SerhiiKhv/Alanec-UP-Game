@@ -5,6 +5,125 @@ class_name Ui
 const DP := 1.528
 
 
+static func dp(x: float) -> float:
+	return x * DP
+
+
+static func sp(x: float) -> int:
+	return roundi(x * DP)
+
+
+## Заголовок старої версії: Alegreya, золото, тінь. size у точках макета.
+static func glow(words: String, size := 18, color := Tone.GOLD) -> Label:
+	var l := Label.new()
+	l.text = words
+	l.add_theme_font_size_override("font_size", sp(size))
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_shadow_color", Color(Tone.NIGHT, .9))
+	l.add_theme_constant_override("shadow_offset_x", 0)
+	l.add_theme_constant_override("shadow_offset_y", 3)
+	l.add_theme_constant_override("shadow_outline_size", 6)
+	return l
+
+
+## Текст Roboto; розмір у точках макета. strong: напівжирний.
+static func say(words: String, size := 13.0, color := Tone.IVORY, strong := false, wrap := true) -> Label:
+	var l := label(words, sp(size), color)
+	if strong:
+		l.theme_type_variation = &"Strong"
+	if wrap:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 60
+	return l
+
+
+## Кнопка дії з рівною заливкою, як «Відступ» чи «Увійти в розлом».
+static func fight(words: String, action: Callable, tone := Tone.CORE, picture := "", on := true) -> Button:
+	var b := button(words, action, picture)
+	b.custom_minimum_size.y = dp(44)
+	b.disabled = not on
+	b.add_theme_font_size_override("font_size", sp(13))
+	for q: Array in [[&"normal", tone], [&"hover", tone], [&"pressed", tone.lightened(.14)], [&"hover_pressed", tone.lightened(.14)], [&"disabled", Tone.SLATE]]:
+		var box := JewelBox.new()
+		box.fill = PackedColorArray([q[1]])
+		box.edge = PackedColorArray([Tone.BRONZE, Tone.RAISED, Tone.BRONZE]) if q[0] == &"disabled" else PackedColorArray([Tone.GOLD, Tone.OLD_GOLD, Tone.BRONZE, Tone.GOLD])
+		box.radius = dp(10)
+		box.content_margin_left = dp(12)
+		box.content_margin_right = dp(12)
+		box.content_margin_top = dp(8)
+		box.content_margin_bottom = dp(8)
+		b.add_theme_stylebox_override(q[0], box)
+	b.add_theme_color_override("font_color", Color.WHITE)
+	b.add_theme_color_override("font_disabled_color", Tone.ORCHID)
+	return b
+
+
+## Кнопки відповіді внизу праворуч.
+static func answers(kids: Array) -> HBoxContainer:
+	var line := row(kids, 18)
+	line.alignment = BoxContainer.ALIGNMENT_END
+	return line
+
+
+## Табличка «‹ Назва» на картині: темна, із золотим краєм.
+static func marker(words: String, action: Callable, picture := "") -> Button:
+	var b := button(words, action, picture, &"Chip")
+	b.custom_minimum_size.y = dp(38)
+	b.add_theme_font_size_override("font_size", sp(14))
+	b.add_theme_constant_override("icon_max_width", int(dp(22)))
+	return b
+
+
+## Назва мапи з підписом на темній тіні.
+static func map_title(words: String, note := "") -> Control:
+	var kids: Array = [glow(words, 19)]
+	if note:
+		kids.append(say(note, 12, Color.WHITE, true, false))
+	var p := PanelContainer.new()
+	var box := StyleBoxTexture.new()
+	box.texture = fade(Color(Tone.TWILIGHT, .678), Color(Tone.TWILIGHT, 0))
+	for m: Array in [["left", 12], ["right", 31], ["top", 4], ["bottom", 5]]:
+		box.set("content_margin_" + m[0], float(m[1]))
+	p.add_theme_stylebox_override("panel", box)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(column(kids, -4))
+	return p
+
+
+## Золото й уламки.
+static func wallet() -> HBoxContainer:
+	var kids: Array = []
+	for q: Array in [["gem_coin", Game.gear.gold, Tone.GOLD], ["gem_shards", Game.gear.shards, Tone.LILAC]]:
+		var n := say(str(q[1]), 13, q[2], true, false)
+		n.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		kids.append(row([icon(q[0], dp(20)), n], 6))
+	var line := row(kids, 14)
+	line.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	return line
+
+
+## Есенція волі: веде до сторінки «Сила волі».
+static func will() -> Button:
+	var b := button("%d ›" % Realm.will_balance(Game.world.w), func() -> void: Screens.open(WillWindow.new()), "will_flame")
+	b.theme_type_variation = &"Will"
+	b.custom_minimum_size.y = dp(44)
+	b.add_theme_constant_override("icon_max_width", int(dp(30)))
+	b.add_theme_font_size_override("font_size", sp(15))
+	return b
+
+
+## Тонка лінія, що гасне з обох боків.
+static func fade3(color: Color) -> GradientTexture2D:
+	var g := GradientTexture2D.new()
+	g.gradient = Gradient.new()
+	g.gradient.offsets = PackedFloat32Array([0, .5, 1])
+	g.gradient.colors = PackedColorArray([Color(color, 0), color, Color(color, 0)])
+	g.width = 128
+	g.height = 2
+	return g
+
+
 ## Дрібні малюнки лишаються в пам'яті: їх малюють у _draw, де ніхто більше їх не тримає.
 static var _small := {}
 
@@ -23,6 +142,7 @@ static func tex(name: String) -> Texture2D:
 	return null
 
 
+## calm: звичайний текст Roboto; без calm — Alegreya.
 static func label(text: String, size := 20, color := Tone.IVORY, calm := true) -> Label:
 	var l := Label.new()
 	l.text = text
@@ -57,7 +177,7 @@ static func button(words: String, action: Callable, picture := "", style := &"")
 	var b := Button.new()
 	b.text = words
 	b.theme_type_variation = style
-	b.custom_minimum_size.y = 58
+	b.custom_minimum_size.y = dp(46) if style == &"" else 58.0
 	# Палець, що починає гортати з кнопки чи панелі, має доходити до списку.
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
 	if picture:
@@ -91,6 +211,14 @@ static func panel(inside: Control, style := &"") -> PanelContainer:
 	return p
 
 
+## Мала смужка з написом чи числом, не ширша за свій вміст.
+static func badge(inside: Control, style := &"Badge") -> PanelContainer:
+	var p := panel(inside, style)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_END
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return p
+
+
 static func scroll(inside: Control) -> ScrollContainer:
 	var s := ScrollContainer.new()
 	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -103,20 +231,21 @@ static func scroll(inside: Control) -> ScrollContainer:
 
 ## Заголовок розділу: іконка, назва, золота лінія, підпис.
 static func heading(picture: String, words: String, note := "") -> HBoxContainer:
-	var title := label(words, 26, Tone.GOLD, false)
+	var title := glow(words, 17)
+	title.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var line := TextureRect.new()
-	line.texture = fade(Tone.OLD_GOLD, Color(Tone.OLD_GOLD, .05))
-	line.custom_minimum_size.y = 2
+	line.texture = fade(Tone.OLD_GOLD, Color(Tone.OLD_GOLD, .08))
+	line.custom_minimum_size.y = 1.5
 	line.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var kids := [icon(picture, 36), title, line]
+	var kids := [icon(picture, dp(23)), title, line]
 	if note:
-		var n := label(note, 19)
+		var n := say(note, 12, Tone.IVORY, true, false)
 		n.size_flags_horizontal = Control.SIZE_SHRINK_END
 		kids.append(n)
-	return row(kids)
+	return row(kids, 11)
 
 
 static func fade(from: Color, to: Color) -> GradientTexture2D:
@@ -169,7 +298,7 @@ static func tabs(names: Array, now: int, pick: Callable, wide := true) -> HBoxCo
 		b.toggle_mode = true
 		b.set_pressed_no_signal(i == now)
 		b.pressed.connect(func() -> void: b.set_pressed_no_signal(i == now))
-		b.custom_minimum_size.y = 50
+		b.custom_minimum_size.y = dp(44)
 		if wide:
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(b)

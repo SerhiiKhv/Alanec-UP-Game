@@ -25,12 +25,12 @@ script = ExtResource("12")
 fill = PackedColorArray(0.427, 0.2, 0.557, 1, 0.322, 0.145, 0.396, 1, 0.141, 0.063, 0.212, 1, 0.388, 0.153, 0.584, 1)
 edge = PackedColorArray(1, 0.878, 0.627, 1, 0.839, 0.663, 0.341, 1, 0.596, 0.443, 0.337, 1, 1, 0.878, 0.627, 1)
 edge_width = 2.0
-radius = 48.0
-gloss = 0.08
-content_margin_left = 2.0
-content_margin_top = 2.0
-content_margin_right = 20.0
-content_margin_bottom = 2.0
+radius = 37.0
+right = 17.0
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 9.0
+content_margin_bottom = 0.0
 
 [node name="Terrace" type="Node2D"]
 texture_filter = 4
@@ -67,6 +67,12 @@ unique_name_in_owner = true
 position = Vector2(656, 99)
 scale = Vector2(708, 708)
 script = ExtResource("3")
+
+[node name="Keepsake" type="Sprite2D" parent="Camera/Valley"]
+unique_name_in_owner = true
+visible = false
+texture_filter = 4
+position = Vector2(1276, 652)
 
 [node name="Spots" type="Control" parent="Camera/Valley"]
 unique_name_in_owner = true
@@ -130,6 +136,42 @@ offset_bottom = 408.0
 tooltip_text = "Столиця"
 theme_type_variation = &"Quiet"
 
+[node name="Telescope" type="Button" parent="Camera/Valley/Spots"]
+layout_mode = 0
+offset_left = 942.0
+offset_top = 327.3
+offset_right = 1101.7
+offset_bottom = 502.9
+tooltip_text = "Підзорна труба"
+theme_type_variation = &"Quiet"
+
+[node name="Lantern" type="Button" parent="Camera/Valley/Spots"]
+layout_mode = 0
+offset_left = 1454.7
+offset_top = 505.6
+offset_right = 1575.3
+offset_bottom = 647.5
+tooltip_text = "Ліхтар: образи, погода та явища"
+theme_type_variation = &"Quiet"
+
+[node name="Flags" type="Button" parent="Camera/Valley/Spots"]
+layout_mode = 0
+offset_left = 858.6
+offset_top = 503.8
+offset_right = 1078.6
+offset_bottom = 636.9
+tooltip_text = "Здобуті прапори"
+theme_type_variation = &"Quiet"
+
+[node name="Trophy" type="Button" parent="Camera/Valley/Spots"]
+layout_mode = 0
+offset_left = 1211.6
+offset_top = 573.9
+offset_right = 1342.9
+offset_bottom = 698.1
+tooltip_text = "Зала трофеїв"
+theme_type_variation = &"Quiet"
+
 [node name="HudLayer" type="CanvasLayer" parent="."]
 
 [node name="Hud" type="Control" parent="HudLayer"]
@@ -146,18 +188,18 @@ unique_name_in_owner = true
 layout_mode = 0
 offset_left = 9.0
 offset_top = 9.0
-offset_right = 389.0
-offset_bottom = 105.0
+offset_right = 373.0
+offset_bottom = 102.0
 theme_override_styles/panel = SubResource("plate")
 
 [node name="Row" type="HBoxContainer" parent="HudLayer/Hud/Plate"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 9
 
 [node name="Face" type="Control" parent="HudLayer/Hud/Plate/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(92, 92)
+custom_minimum_size = Vector2(93, 93)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("11")
@@ -174,72 +216,78 @@ alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.878, 0.627, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 21
 text = "Мисливець · 1"
 text_overrun_behavior = 3
 
 [node name="FightRow" type="HBoxContainer" parent="HudLayer/Hud/Plate/Row/Lines"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 0
 
 [node name="Label" type="Label" parent="HudLayer/Hud/Plate/Row/Lines/FightRow"]
-custom_minimum_size = Vector2(80, 0)
+custom_minimum_size = Vector2(105, 0)
 layout_mode = 2
 theme_type_variation = &"Calm"
-theme_override_font_sizes/font_size = 18
-text = "Бойовий"
+theme_override_colors/font_color = Color(1, 0.878, 0.627, 1)
+theme_override_font_sizes/font_size = 15
+text = "Бойовий XP"
 
 [node name="Fight" type="Control" parent="HudLayer/Hud/Plate/Row/Lines/FightRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 14)
+custom_minimum_size = Vector2(0, 11)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("10")
-tones = Array[Color]([Color(0.573, 0.173, 0.275, 1), Color(0.945, 0.31, 0.224, 1), Color(1, 0.675, 0.545, 1)])
+tones = Array[Color]([Color(1, 1, 1, 1), Color(0.945, 0.31, 0.224, 1), Color(0.945, 0.31, 0.224, 1)])
+upright = true
 
 [node name="LifeRow" type="HBoxContainer" parent="HudLayer/Hud/Plate/Row/Lines"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 0
 
 [node name="Label" type="Label" parent="HudLayer/Hud/Plate/Row/Lines/LifeRow"]
-custom_minimum_size = Vector2(80, 0)
+custom_minimum_size = Vector2(105, 0)
 layout_mode = 2
 theme_type_variation = &"Calm"
-theme_override_font_sizes/font_size = 18
-text = "Розвиток"
+theme_override_colors/font_color = Color(1, 0.878, 0.627, 1)
+theme_override_font_sizes/font_size = 15
+text = "Основний XP"
 
 [node name="Life" type="Control" parent="HudLayer/Hud/Plate/Row/Lines/LifeRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 14)
+custom_minimum_size = Vector2(0, 11)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("10")
-tones = Array[Color]([Color(0.388, 0.153, 0.584, 1), Color(0.725, 0.4, 1, 1), Color(0.902, 0.824, 0.961, 1)])
+tones = Array[Color]([Color(1, 1, 1, 1), Color(0.725, 0.4, 1, 1), Color(0.725, 0.4, 1, 1)])
+upright = true
 
 [node name="Wallet" type="PanelContainer" parent="HudLayer/Hud"]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -380.0
-offset_top = 20.0
-offset_right = -98.0
-offset_bottom = 68.0
+offset_left = -270.0
+offset_top = 21.0
+offset_right = -92.0
+offset_bottom = 65.0
 grow_horizontal = 0
 mouse_filter = 2
 theme_type_variation = &"Jewel"
 
 [node name="Row" type="HBoxContainer" parent="HudLayer/Hud/Wallet"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 alignment = 1
 
 [node name="GoldIcon" type="TextureRect" parent="HudLayer/Hud/Wallet/Row"]
-custom_minimum_size = Vector2(32, 32)
+custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
 texture = ExtResource("13")
 expand_mode = 1
@@ -248,12 +296,13 @@ stretch_mode = 5
 [node name="Gold" type="Label" parent="HudLayer/Hud/Wallet/Row"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"Strong"
 theme_override_colors/font_color = Color(1, 0.878, 0.627, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 text = "0"
 
 [node name="ShardsIcon" type="TextureRect" parent="HudLayer/Hud/Wallet/Row"]
-custom_minimum_size = Vector2(32, 32)
+custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
 texture = ExtResource("14")
 expand_mode = 1
@@ -262,8 +311,9 @@ stretch_mode = 5
 [node name="Shards" type="Label" parent="HudLayer/Hud/Wallet/Row"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"Strong"
 theme_override_colors/font_color = Color(0.902, 0.824, 0.961, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 text = "0"
 
 [node name="Settings" type="Button" parent="HudLayer/Hud"]
@@ -274,115 +324,139 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -92.0
-offset_top = 2.0
+offset_top = 0.0
 offset_right = -6.0
-offset_bottom = 88.0
+offset_bottom = 86.0
 grow_horizontal = 0
 script = ExtResource("9")
 picture = "gem_gear"
 hint = "Налаштування"
+pad = 4.6
+share = 0.68
 
-[node name="Bag" type="Button" parent="HudLayer/Hud"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(86, 86)
+[node name="Side" type="VBoxContainer" parent="HudLayer/Hud"]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -92.0
-offset_top = 90.0
+offset_top = 86.0
 offset_right = -6.0
-offset_bottom = 176.0
+offset_bottom = 602.0
 grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Quests" type="Button" parent="HudLayer/Hud/Side"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(86, 86)
+layout_mode = 2
+script = ExtResource("9")
+picture = "gem_scroll"
+hint = "Квести"
+pad = 4.6
+share = 0.68
+
+[node name="Bag" type="Button" parent="HudLayer/Hud/Side"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(86, 86)
+layout_mode = 2
 script = ExtResource("9")
 picture = "gem_bag"
 hint = "Інвентар"
+pad = 4.6
+share = 0.68
 
-[node name="Progress" type="Button" parent="HudLayer/Hud"]
+[node name="Skills" type="Button" parent="HudLayer/Hud/Side"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(86, 86)
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -92.0
-offset_top = 178.0
-offset_right = -6.0
-offset_bottom = 264.0
-grow_horizontal = 0
-script = ExtResource("9")
-picture = "gem_streak"
-hint = "Активність"
-
-[node name="Skills" type="Button" parent="HudLayer/Hud"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(86, 86)
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -92.0
-offset_top = 266.0
-offset_right = -6.0
-offset_bottom = 352.0
-grow_horizontal = 0
+layout_mode = 2
 script = ExtResource("9")
 picture = "gem_swords"
 hint = "Навички"
+pad = 4.6
+share = 0.68
+
+[node name="Progress" type="Button" parent="HudLayer/Hud/Side"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(86, 86)
+layout_mode = 2
+script = ExtResource("9")
+picture = "gem_book"
+hint = "Прогрес"
+pad = 4.6
+share = 0.68
+
+[node name="City" type="Button" parent="HudLayer/Hud/Side"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(86, 86)
+layout_mode = 2
+script = ExtResource("9")
+picture = "gem_castle"
+hint = "Місто"
+pad = 4.6
+share = 0.68
+
+[node name="Map" type="Button" parent="HudLayer/Hud/Side"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(86, 86)
+layout_mode = 2
+script = ExtResource("9")
+picture = "gem_compass"
+hint = "Локації"
+pad = 4.6
+share = 0.68
 
 [node name="Look" type="Button" parent="HudLayer/Hud"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 72)
+custom_minimum_size = Vector2(73, 73)
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 6.0
-offset_top = -78.0
-offset_right = 78.0
-offset_bottom = -6.0
+offset_left = 0.0
+offset_top = -73.3
+offset_right = 73.3
+offset_bottom = 0.0
 grow_vertical = 0
 script = ExtResource("9")
 picture = "gem_eye"
-hint = "Сховати кнопки"
+hint = "Приховати інтерфейс"
+pad = 9.2
+share = 0.69
 
 [node name="Hints" type="Button" parent="HudLayer/Hud"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 72)
+custom_minimum_size = Vector2(73, 73)
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 82.0
-offset_top = -78.0
-offset_right = 154.0
-offset_bottom = -6.0
+offset_left = 73.3
+offset_top = -73.3
+offset_right = 146.6
+offset_bottom = 0.0
 grow_vertical = 0
 script = ExtResource("9")
 picture = "gem_spark"
-hint = "Показати, що натискається"
+hint = "Підсвітити інтерактивні об’єкти"
+pad = 9.2
+share = 0.64
 
-[node name="Ways" type="HBoxContainer" parent="HudLayer/Hud"]
+[node name="Manor" type="Button" parent="HudLayer/Hud"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(73, 73)
 layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
+anchors_preset = 2
 anchor_top = 1.0
-anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -560.0
-offset_top = -72.0
-offset_right = -12.0
-offset_bottom = -10.0
-grow_horizontal = 0
+offset_left = 146.6
+offset_top = -73.3
+offset_right = 219.9
+offset_bottom = 0.0
 grow_vertical = 0
-theme_override_constants/separation = 9
-alignment = 2
-
-[node name="Windows" type="Control" parent="HudLayer"]
-unique_name_in_owner = true
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
+script = ExtResource("9")
+picture = "gem_manor"
+hint = "Маєток"
+pad = 9.2
+share = 0.72

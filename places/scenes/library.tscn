@@ -46,25 +46,31 @@ position = Vector2(125.4, 249.2)
 scale = Vector2(0.6, 0.6)
 
 [node name="Story" parent="Signs" index="0" instance=ExtResource("8")]
-offset_left = 590.46
-offset_top = 245.76
-offset_right = 638.46
-offset_bottom = 295.76
-icon = ExtResource("9")
-tone = Color(0.7176, 0.9059, 1, 1)
+offset_left = 599.0
+offset_top = 254.3
+offset_right = 630.0
+offset_bottom = 285.3
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(15.5, 15.5)
+look = 4
 title = "Книга під склепінням"
 story = "Над розгорнутими сторінками проступають небесні кола. Їхні лінії повторюють візерунок вітража."
 
 [node name="chronicle" parent="Signs" index="1" instance=ExtResource("8")]
-offset_left = 524.66
-offset_top = 424.56
-offset_right = 704.26
-offset_bottom = 474.56
+offset_left = 533.6
+offset_top = 406.3
+offset_right = 699.6
+offset_bottom = 464.3
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(83.0, 29.0)
 words = "Хроніки героя"
 
 [node name="codex" parent="Signs" index="2" instance=ExtResource("8")]
-offset_left = 994.24
-offset_top = 331.11
-offset_right = 1162.64
-offset_bottom = 381.11
+offset_left = 935.1
+offset_top = 321.9
+offset_right = 1081.3
+offset_bottom = 379.9
+scale = Vector2(1.038, 1.038)
+pivot_offset = Vector2(73.1, 29.0)
 words = "Кодекс світу"
+
