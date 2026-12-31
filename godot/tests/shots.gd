@@ -1,5 +1,6 @@
 extends SceneTree
 ## Кадри бою: xvfb-run godot --path godot --script res://tests/shots.gd -- збереження бій ролі тека дія=0.3,0.62 ...
+## Змінна HP змінює здоров'я ворогів у стільки разів.
 ## бій: training, coliseum, trial:TOWER або номер розлому@шлях. ролі: BOSS,MAGE або "-". дія: attack, h3, ultimate, enemy:1, idle.
 
 const TICK := 1.0 / 60
@@ -97,6 +98,6 @@ static func cast(f: Dictionary, roles: String) -> void:
 		var u: Dictionary = like.duplicate(true)
 		u.role = role
 		u.id = "e%d" % f.units.size()
-		u.maxHp *= 4
+		u.maxHp = maxi(1, int(u.maxHp * OS.get_environment("HP").to_float())) if OS.get_environment("HP") else u.maxHp * 4
 		u.hp = u.maxHp
 		f.units.append(u)

@@ -21,6 +21,12 @@ var _t := 40.0
 
 func _ready() -> void:
 	_birds.draw.connect(_draw_birds)
+	var sky := Wonders.new()
+	sky.valley = self
+	_birds.add_sibling(sky)
+	var flags := Heraldry.new()
+	flags.valley = self
+	_far.add_sibling(flags)
 	relight(air)
 
 

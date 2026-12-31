@@ -401,7 +401,7 @@ func _steel(m: Foe) -> void:
 	_strike = {"age": 0.0, "at": at, "c": Color(1, .80, .48, 0)}
 	for other in marks:
 		if other != m:
-			magic_hit(other, other.center(), tint, cue.ramp, .8)
+			magic_hit(other, other.center(), tint, cue.ramp, .45)
 			strike(other, 1, tint)
 
 

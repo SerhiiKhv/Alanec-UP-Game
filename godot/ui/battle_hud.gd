@@ -449,7 +449,7 @@ func _draw_plates() -> void:
 			_plates.draw_string(font, Vector2(box.position.x, y + 15), line, HORIZONTAL_ALIGNMENT_CENTER, w, 15, Tone.FROST)
 			y += 17
 		if Duel.charging(u) and not battle.busy():
-			var c := Vector2(at.x, box.position.y - 44)
+			var c := Vector2(box.position.x - 24, box.position.y + 3)
 			var pulse := .6 + .4 * sin(Time.get_ticks_msec() / 160.0)
 			_plates.draw_circle(c, 17, Color(Tone.DANGER, pulse), true, -1, true)
 			_plates.draw_string(font, c + Vector2(-20, 9), str(int(u.charge)) if u.charge > 0 else "!", HORIZONTAL_ALIGNMENT_CENTER, 40, 24, Color.WHITE)
