@@ -77,6 +77,11 @@ func use(name: String, to_enemy := NAN) -> void:
 	tracks = _cache[name]
 
 
+## Після правки кліпу криві рахуються наново.
+static func forget() -> void:
+	_cache.clear()
+
+
 static func _bake(c: Dictionary) -> Dictionary:
 	var out := {}
 	for g: String in GROUPS:

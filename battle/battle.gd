@@ -228,6 +228,8 @@ func present(c: Dictionary, after: Dictionary) -> void:
 		spell = spells[act].new()
 		spell.b = self
 		spell.tint = c.tint
+		if act == "ward":
+			spell.clip = "guard"
 		if spell.clip:
 			hero.play(spell.clip, 0.0)
 		if act == "bolt":
@@ -261,6 +263,8 @@ func strike(f: Figure, share: float, color: Color) -> void:
 			hurt.emit(f, 0, at, Color(.82, .9, 1), "Ухилення")
 			if f is Foe:
 				(f as Foe).act("dodge")
+			else:
+				hero.play("dodge")
 		return
 	var now := minf(1, was + share)
 	_given[id] = now
