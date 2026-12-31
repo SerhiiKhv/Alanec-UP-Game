@@ -240,7 +240,7 @@ func _finish() -> void:
 	var won: bool = _f.status == "WON"
 	Sound.play("reward" if won else "armor")
 	if won:
-		battle.hero.play("cheer", 0.0)
+		battle.hero.play("cheer")
 		_say("Перемога", Tone.GOLD)
 		await get_tree().create_timer(1.5).timeout
 	else:

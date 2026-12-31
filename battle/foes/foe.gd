@@ -1,21 +1,31 @@
 class_name Foe
 extends Figure
-## Спільне для ворогів: кліпи, стани (іній, вогонь, струм), спалах від удару, загибель.
+## Спільне для ворогів: рух за змістом, стани (іній, вогонь, струм), спалах від удару, загибель.
+## Кожен ворог — окрема сцена з анімаціями idle, strike, cast, mend, brace, hurt, dodge.
 
 ## Мить, коли переможений уже зник зі сцени.
 const GONE := 1.7
-const CLIPS := {"strike": "strike", "cast": "cast", "mend": "mend", "brace": "brace", "hurt": "hurt", "dodge": "dodge"}
+const SCENES := {"TANK": "golem", "GRUNT": "shade", "ASSASSIN": "assassin", "BERSERK": "berserk", "BOSS": "boss", "EMBER": "ember", "FROST": "frost", "HEALER": "healer", "MAGE": "mage"}
+
+## Колір сяйва й іскор.
+@export var tone := Color(1, .93, .8)
+@export var tint := Color.WHITE
+## Де ворог зупиняється перед героєм під час удару, пікселі сцени.
+@export var stop := Vector2(170, 0)
+## Зріст на малюнку: над цією точкою висить табличка.
+@export var height := 585.0
+## Немає власної анімації: котру показати замість неї.
+@export var stand_ins: Dictionary[StringName, StringName] = {}
+## Сяйво очей і рун. Його веде анімація.
+@export var glow := 0.0
+## Розсипання на іскри від 0 до 1. Його веде анімація die.
+@export var dissolve := 0.0
+## Тіні під опорами: x, y, радіус; пікселі малюнка.
+@export var prints: PackedVector3Array = [Vector3(0, 2, 220)]
 
 var id := ""
 var role := ""
-var tone := Color(1, .93, .8)
-## Відстань, на якій випад дістає героя.
-var reach := 120.0
 var home: Vector2
-var size: float
-var clip := ""
-var t := 0.0
-var attacking := false
 var time := randf() * 6.0
 var dead := -1.0
 var frost := 0.0
@@ -28,121 +38,110 @@ var charging := false
 var zap := 0.0
 var flash := 0.0
 var spark := Color(1, .93, .8)
-var at := Vector2.ZERO
-var glow := 0.0
-var tint := Color.WHITE
 
-var _tick := 0.0
+var _raw := 0.0
+
+
+static func make(role_: String) -> Foe:
+	var m: Foe = load("res://battle/foes/%s.tscn" % SCENES[role_]).instantiate()
+	m.role = role_
+	return m
+
+
+func _ready() -> void:
+	super()
+	player.advance(randf() * 3)
+	_raw = body.position.x
+
+
+## Місце на сцені та розмір від намальованого.
+func settle_at(where: Vector2, size: float) -> void:
+	home = where
+	position = where
+	scale *= size
 
 
 ## Рух за змістом: strike, cast, mend, brace, hurt, dodge.
-func act(what: String) -> void:
-	play(clips()[what], what == "strike")
-
-
-func clips() -> Dictionary:
-	return CLIPS
+func act(what: StringName) -> void:
+	play(stand_ins.get(what, what))
 
 
 func beat() -> float:
-	return FoeClips.DATA[clip].hit if playing() else 0.0
+	return maxf(0, mark(&"hit"))
 
 
-func play(name: String, attack := false) -> void:
-	clip = name
-	t = 0.0
-	attacking = attack
-
-
-func playing() -> bool:
-	return not clip.is_empty()
+func attacking() -> bool:
+	return clip() == &"strike"
 
 
 func alive() -> bool:
-	return dead < 0.0
-
-
-## Значення каналу кліпу. Немає каналу: значення спокою.
-func ch(name: String, rest := 0.0) -> float:
-	if clip.is_empty() or not FoeClips.DATA[clip].has(name):
-		return rest
-	var k: Array = FoeClips.DATA[clip][name]
-	if t <= k[0][0]:
-		return k[0][1]
-	for i in range(1, k.size()):
-		if t < k[i][0]:
-			var a: Array = k[i - 1]
-			var b: Array = k[i]
-			var u: float = (t - a[0]) / (b[0] - a[0])
-			match b[2] if b.size() > 2 else "":
-				"s": u = u * u * (3.0 - 2.0 * u)
-				"i": u = Calc.ease_in(u)
-				"o": u = Calc.ease_out(u)
-			return lerpf(a[1], b[1], u)
-	return k[-1][1]
-
-
-## Лід сповільнює власний час ворога.
-func tick(dt: float) -> float:
-	frost = maxf(0, frost - dt * (0.0 if hold > 0 else 1.1))
-	hold = maxf(0, hold - dt)
-	if frozen:
-		frost = maxf(frost, .82)
-	burn = maxf(0, burn - dt * 0.75)
-	zap = maxf(0, zap - dt)
-	flash = maxf(0, flash - dt * 7)
-	var h := dt * (0.04 if (hold > 0 or frozen) and (clip.is_empty() or t > 0.36) else .45 if stunned and clip.is_empty() else 1.0)
-	time += h
-	if playing():
-		t += h
-		if t >= FoeClips.DATA[clip].len:
-			clip = ""
-			attacking = false
-	return h
-
-
-func place(reach: float, hero: Vector2) -> Vector2:
-	var v := ch("adv")
-	var shake := randf_range(-4.5, 4.5) if zap > 0 else 0.0
-	return Vector2(lerpf(home.x, hero.x + reach if v > 0 else home.x + 250, absf(v)) + shake, lerpf(home.y, hero.y if v > 0 else home.y, maxf(0, v)))
-
-
-func step(_dt: float, _hero: Vector2) -> void:
-	pass
+	return dead < 0
 
 
 func die() -> void:
-	dead = 0.0
+	dead = 0
+	if player.has_animation(&"die"):
+		player.clear_queue()
+		player.play(&"die", .05)
 
 
 func gone() -> bool:
 	return dead > GONE
 
 
-## Місце на сцені та розмір від одиниці.
-func settle_at(where: Vector2, scale_: float) -> void:
-	home = where
-	at = where
-	size *= scale_
+## Лід сповільнює власний час ворога.
+func step(dt: float, hero: Vector2) -> void:
+	frost = maxf(0, frost - dt * (0.0 if hold > 0 else 1.1))
+	hold = maxf(0, hold - dt)
+	if frozen:
+		frost = maxf(frost, .82)
+	burn = maxf(0, burn - dt * .75)
+	zap = maxf(0, zap - dt)
+	flash = maxf(0, flash - dt * 7)
+	var h := dt
+	if (hold > 0 or frozen) and (not playing() or t > .36):
+		h *= .04
+	elif stunned and not playing():
+		h *= .45
+	if not alive():
+		h = dt
+		dead += dt
+	time += h
+	body.position.x = _raw
+	player.advance(h)
+	_raw = body.position.x
+	body.position.x = 0
+	_place(hero)
+	swing(h)
+	_live(h)
 
 
-func center() -> Vector2:
-	return at
+## Шлях із анімації стає шляхом до справжнього героя. Відхід назад лишається як намальовано.
+func _place(hero: Vector2) -> void:
+	position = home.lerp(hero + stop, -_raw / STRIDE) if _raw < 0 else home + Vector2(_raw * scale.x, 0)
+	if zap > 0:
+		position.x += randf_range(-4.5, 4.5)
+
+
+## Власні подробиці ворога.
+func _live(_h: float) -> void:
+	pass
+
+
+func shine() -> float:
+	return glow + burn
 
 
 ## Передати стан у шейдер.
 func apply_look() -> void:
 	look(&"flash", flash)
 	look(&"flash_color", spark)
-	look(&"frost", minf(0.9, frost))
-	look(&"glow", glow_now())
+	look(&"frost", minf(.9, frost))
+	look(&"glow", shine())
 	look(&"tint", tint)
+	look(&"dissolve", dissolve)
+	look(&"clock", time)
 
 
-func glow_now() -> float:
-	return glow
-
-
-## Зріст на сцені: над цією точкою висить табличка.
 func tall() -> float:
-	return 585 * size
+	return height * scale.y

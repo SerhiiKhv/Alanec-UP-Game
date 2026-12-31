@@ -32,7 +32,7 @@ func step(t: float, dt: float) -> void:
 		if t > 0.12 and randf() < dt * (30 + 80 * k):
 			m.gather(h + Vector2(26, 0), randf_range(60, 130), randf_range(1.5, 3.6), tint)
 		if randf() < dt * 40 * k:
-			m.ember(Magic.around(b.hero.rig.home, 120, 14), Vector2(0, -randf_range(60, 200)), randf_range(1.2, 2.8), randf_range(0.5, 1))
+			m.ember(Magic.around(b.hero.home, 120, 14), Vector2(0, -randf_range(60, 200)), randf_range(1.2, 2.8), randf_range(0.5, 1))
 		b.light(h + Vector2(44, -6), 70, 150 + 110 * k, tint, (1.25 + 0.35 * sin(t * 47) * sin(t * 31)) * k * 1.5)
 	if once("go", t >= RELEASE):
 		_from = h + Vector2(100, 0)

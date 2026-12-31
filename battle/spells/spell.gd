@@ -32,4 +32,4 @@ func over(_t: float, _g: FxGroup) -> void:
 
 ## Коло рун під героєм.
 func hero_rune(g: FxGroup, t: float, radius: float, turn: float, k: float) -> void:
-	b.magic.rune_floor(g, b.hero.rig.home + Vector2(8, 2), radius, turn, tint, k)
+	b.magic.rune_floor(g, b.hero.home + Vector2(8, 2), radius, turn, tint, k)

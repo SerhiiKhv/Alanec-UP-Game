@@ -48,7 +48,7 @@ func step(t: float, dt: float) -> void:
 		b.dim = 0.22 * k
 		b.light(Vector2(330, 170), 90, 230, tint, 1.25 * smoothstep(0.25, 0.7, t))
 		if t > 0.15 and randf() < dt * 40:
-			m.ember(b.hero.rig.home + Vector2(randf_range(-130, 130), -randf() * 160), Vector2(randf_range(-30, 30), -randf_range(20, 90)), randf_range(1, 2.3), randf_range(0.4, 0.9), tint)
+			m.ember(b.hero.home + Vector2(randf_range(-130, 130), -randf() * 160), Vector2(randf_range(-30, 30), -randf_range(20, 90)), randf_range(1, 2.3), randf_range(0.4, 0.9), tint)
 	elif _finished == 0:
 		b.focus(Vector2(740, 330), 1.04)
 	for i in _list.size():

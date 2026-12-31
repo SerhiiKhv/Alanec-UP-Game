@@ -15,10 +15,10 @@ func step(t: float, dt: float) -> void:
 	b.dim = .16 * smoothstep(0, .3, t) * (1 - smoothstep(.8, 1.1, t))
 	b.light(c, 80, 260, tint, 1.4 * sin(PI * minf(1, t / length)))
 	if t < .85 and randf() < dt * 90:
-		m.ember(b.hero.rig.home + Vector2(randf_range(-105, 105), randf_range(-16, 8)), Vector2(0, -randf_range(90, 320)), randf_range(1.4, 3.6), randf_range(.5, 1.1), tint)
+		m.ember(b.hero.home + Vector2(randf_range(-105, 105), randf_range(-16, 8)), Vector2(0, -randf_range(90, 320)), randf_range(1.4, 3.6), randf_range(.5, 1.1), tint)
 	if once("go", t >= .28):
 		m.ring(c, 190, tint, .45)
-		m.ring(b.hero.rig.home, 260, tint, .6, .22)
+		m.ring(b.hero.home, 260, tint, .6, .22)
 		m.pulse(c, 340, tint, 1.7, .6)
 		b.sound("armor" if b.act == "ward" else "magic")
 		var gain: int = -b.cue.loss.hero.hp

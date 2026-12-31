@@ -21,9 +21,9 @@ func _init() -> void:
 
 func step(t: float, dt: float) -> void:
 	var m := b.magic
-	var tip := b.hero.to_stage(b.hero.pose.tip)
+	var tip := b.hero.tip()
 	if once("aim", true):
-		_spot = b.marks.reduce(func(a: Vector2, q: Foe) -> Vector2: return a + q.at, Vector2.ZERO) / b.marks.size() + Vector2(0, 6)
+		_spot = b.marks.reduce(func(a: Vector2, q: Foe) -> Vector2: return a + q.position, Vector2.ZERO) / b.marks.size() + Vector2(0, 6)
 	if t < IMPACT:
 		var k := smoothstep(0.1, 1.2, t)
 		b.dim = 0.52 * k
@@ -102,10 +102,10 @@ func under(t: float, g: FxGroup) -> void:
 
 
 func over(t: float, g: FxGroup) -> void:
-	var tip := b.hero.to_stage(b.hero.pose.tip)
+	var tip := b.hero.tip()
 	var k := smoothstep(0.4, 0.9, t) * (1 - smoothstep(1.55, 1.8, t))
 	if k > 0:
-		g.ribbon("bolt").line(PackedVector2Array([b.hero.to_stage(b.hero.pose.mid), tip]), 20, Color(k, .45 * k, .1 * k, 0), 0.8, 1)
+		g.ribbon("bolt").line(PackedVector2Array([b.hero.mid(), tip]), 20, Color(k, .45 * k, .1 * k, 0), 0.8, 1)
 		g.light("star").quad(tip, Vector2(80 + 16 * sin(t * 50), 80), t * 2, Color(k, .62 * k, .25 * k, 0))
 		g.flame("fire", 2, tip - Vector2(0, 26 * k), Vector2(30 * k + 6, 56 * k + 8), 0, 0, 1.7, k)
 	var s := smoothstep(0.7, 1.4, t) * (1 - smoothstep(1.95, 2.3, t))

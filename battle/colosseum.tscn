@@ -1,43 +1,25 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://battle/battle.gd" id="1"]
-[ext_resource type="Script" path="res://battle/hero/hero.gd" id="2"]
 [ext_resource type="Script" path="res://battle/fx/fx_group.gd" id="5"]
-[ext_resource type="Script" path="res://battle/shadow_caster.gd" id="6"]
+[ext_resource type="PackedScene" path="res://battle/hero/hero.tscn" id="6"]
 [ext_resource type="Script" path="res://ui/battle_hud.gd" id="7"]
 [ext_resource type="Texture2D" path="res://art/cinema/cinema_coliseum.webp" id="9"]
-[ext_resource type="Texture2D" path="res://battle/art/hero.webp" id="10"]
-[ext_resource type="Texture2D" path="res://battle/art/hero_n.webp" id="11"]
-[ext_resource type="Shader" path="res://shaders/figure.gdshader" id="14"]
 [ext_resource type="Shader" path="res://shaders/backdrop.gdshader" id="15"]
-[ext_resource type="Shader" path="res://shaders/shadow.gdshader" id="16"]
-[ext_resource type="Shader" path="res://shaders/silhouette.gdshader" id="17"]
 [ext_resource type="Shader" path="res://shaders/finish.gdshader" id="18"]
 [ext_resource type="AudioStream" path="res://audio/fx_blade.ogg" id="19"]
 [ext_resource type="AudioStream" path="res://audio/fx_impact.ogg" id="20"]
 [ext_resource type="AudioStream" path="res://audio/fx_magic.ogg" id="21"]
 [ext_resource type="AudioStream" path="res://audio/fx_armor.ogg" id="22"]
 
-[sub_resource type="ShaderMaterial" id="hero"]
-shader = ExtResource("14")
-shader_parameter/surface = ExtResource("11")
-
 [sub_resource type="ShaderMaterial" id="back"]
 shader = ExtResource("15")
-
-[sub_resource type="ShaderMaterial" id="shadow"]
-shader = ExtResource("16")
-
-[sub_resource type="ShaderMaterial" id="sil"]
-shader = ExtResource("17")
 
 [sub_resource type="ShaderMaterial" id="finish"]
 shader = ExtResource("18")
 
-[sub_resource type="ViewportTexture" id="lay"]
-viewport_path = NodePath("ShadowView")
-
 [node name="Colosseum" type="Node2D"]
+visibility_layer = 1048575
 script = ExtResource("1")
 
 [node name="Backdrop" type="Sprite2D" parent="."]
@@ -55,6 +37,7 @@ script = ExtResource("5")
 
 [node name="Stage" type="Node2D" parent="."]
 unique_name_in_owner = true
+visibility_layer = 1048575
 position = Vector2(104, 4)
 scale = Vector2(0.84, 0.84)
 
@@ -62,11 +45,8 @@ scale = Vector2(0.84, 0.84)
 unique_name_in_owner = true
 script = ExtResource("5")
 
-[node name="Shadows" type="Sprite2D" parent="Stage"]
-material = SubResource("shadow")
-scale = Vector2(4, 4)
-texture = SubResource("lay")
-centered = false
+[node name="Shadows" type="Node2D" parent="Stage"]
+unique_name_in_owner = true
 
 [node name="Contact" type="Node2D" parent="Stage"]
 unique_name_in_owner = true
@@ -78,37 +58,24 @@ script = ExtResource("5")
 
 [node name="Fighters" type="Node2D" parent="Stage"]
 unique_name_in_owner = true
-texture_filter = 4
+visibility_layer = 1048575
 
-[node name="Hero" type="Node2D" parent="Stage/Fighters"]
+[node name="Hero" parent="Stage/Fighters" instance=ExtResource("6")]
 unique_name_in_owner = true
-material = SubResource("hero")
-script = ExtResource("2")
-paint = ExtResource("10")
 
 [node name="SpikesFront" type="Node2D" parent="Stage"]
 unique_name_in_owner = true
+z_index = 200
 script = ExtResource("5")
 
 [node name="Front" type="Node2D" parent="Stage"]
 unique_name_in_owner = true
+z_index = 200
 script = ExtResource("5")
 
 [node name="Camera" type="Camera2D" parent="."]
 unique_name_in_owner = true
 position = Vector2(650, 300)
-
-[node name="ShadowView" type="SubViewport" parent="."]
-transparent_bg = true
-handle_input_locally = false
-size = Vector2i(384, 150)
-render_target_update_mode = 4
-
-[node name="ShadowCaster" type="Node2D" parent="ShadowView"]
-unique_name_in_owner = true
-material = SubResource("sil")
-scale = Vector2(0.25, 0.25)
-script = ExtResource("6")
 
 [node name="FinishLayer" type="CanvasLayer" parent="."]
 

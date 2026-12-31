@@ -14,8 +14,8 @@ func _init() -> void:
 
 func step(t: float, dt: float) -> void:
 	var m := b.magic
-	var tip := b.hero.to_stage(b.hero.pose.tip)
-	var mid := b.hero.to_stage(b.hero.pose.mid)
+	var tip := b.hero.tip()
+	var mid := b.hero.mid()
 	var target := b.target.center()
 	if t < RELEASE:
 		b.focus(Vector2(380, 272), 1 + 0.08 * smoothstep(0.1, 0.5, t))
@@ -72,8 +72,8 @@ func over(t: float, g: FxGroup) -> void:
 	if t <= SKY or t >= 1.05:
 		return
 	var a := 1 - smoothstep(0.85, 1.05, t)
-	var tip := b.hero.to_stage(b.hero.pose.tip)
-	var blade := PackedVector2Array([b.hero.to_stage(b.hero.pose.mid), tip])
+	var tip := b.hero.tip()
+	var blade := PackedVector2Array([b.hero.mid(), tip])
 	g.ribbon("bolt").line(blade, 15, Color(.5 * a, .55 * a, a, 0), 0.8, 1)
 	g.ribbon("bolt").line(blade, 5, Color(a, a, a, 0))
 	g.light("star").quad(tip, Vector2(54 + 14 * sin(t * 70), 54), t * 3, Color(.7 * a, .75 * a, a, 0))

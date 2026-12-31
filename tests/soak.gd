@@ -95,7 +95,7 @@ func _init() -> void:
 				worst = maxi(worst, spent)
 				frames += 1
 				n += 1
-				if not (b.hero.pose.tip.is_finite() and b.camera.position.is_finite() and b.foes.all(func(m: Figure) -> bool: return m.at.is_finite())):
+				if not (b.hero.tip().is_finite() and b.camera.position.is_finite() and b.foes.all(func(m: Figure) -> bool: return m.position.is_finite())):
 					_fail("нескінченне число: " + b.act)
 			if n >= 1500:
 				_fail("завис показ: %s" % turn.action)

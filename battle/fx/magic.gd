@@ -263,12 +263,12 @@ func freeze(foe: Foe, wide: float) -> void:
 			return
 	var s := Spikes.new()
 	s.owner = foe
-	s.at = foe.at
+	s.at = foe.position
 	for i in 9:
 		var u := (i - 4) / 4.0 + randf_range(-0.06, 0.06)
 		var front := i % 2 == 1
 		s.list.append({
-			"at": foe.at + Vector2(u * 128 * wide, (13 if front else -5) + randf_range(-3, 3)),
+			"at": foe.position + Vector2(u * 128 * wide, (13 if front else -5) + randf_range(-3, 3)),
 			"h": (74 + 66 * (1 - absf(u) * 0.7) * randf_range(0.75, 1.1)) * wide * (0.62 if front else 1.0),
 			"w": randf_range(11, 17) * wide, "a": u * 0.55 + randf_range(-0.08, 0.08),
 			"d": 0.03 + absf(u) * 0.10 + randf() * 0.04, "b": randf_range(0.84, 1.06), "front": front,

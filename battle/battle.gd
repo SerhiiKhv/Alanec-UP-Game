@@ -24,7 +24,7 @@ static var spells := {"spear": FireSpear, "shards": IceShards, "spark": SparkBol
 @onready var backdrop: Sprite2D = %Backdrop
 @onready var hero: Hero = %Hero
 @onready var camera: Camera2D = %Camera
-@onready var _caster: ShadowCaster = %ShadowCaster
+@onready var _shadows: Node2D = %Shadows
 @onready var _finish: ShaderMaterial = (%Finish as CanvasItem).material
 @onready var _line: Node2D = %Fighters
 
@@ -57,7 +57,6 @@ var _lamps: Array[Dictionary] = []
 var _lights: Array[PointLight2D] = []
 var _groups: Dictionary[String, FxGroup] = {}
 var _planted := [true, true]
-var _golem_up := {}
 var _trail: Array[Dictionary] = []
 var _strike := {}
 var _clock := 0.0
@@ -129,33 +128,26 @@ func _line_up(f: Dictionary) -> void:
 		m.queue_free()
 	foes.clear()
 	var units := Duel.foes(f)
-	var shape: Material = hero.material
 	var places := _places(units)
 	for i in units.size():
 		var u: Dictionary = units[i]
-		var m: Foe = Golem.new() if u.role == "TANK" else Shade.new() if u.role == "GRUNT" else Posed.new(u.role)
+		var m := Foe.make(u.role)
 		m.id = u.id
-		m.role = u.role
 		var spot := places[i]
+		_line.add_child(m)
 		m.settle_at(Vector2(spot.x, spot.y - (0 if u.role != "GRUNT" else 4)), spot.z)
-		var paint_ := (shape as ShaderMaterial).duplicate() as ShaderMaterial
-		if m is Posed:
-			paint_.set_shader_parameter(&"surface", (m as Posed).surface())
-		else:
-			m.paint = preload("res://battle/art/mobs.webp")
-			paint_.set_shader_parameter(&"surface", preload("res://battle/art/mobs_n.webp"))
-		m.material = paint_
-		m.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		if m is Golem:
 			(m as Golem).chunk_landed.connect(func(at: Vector2) -> void: magic.dust(at, 3))
-			_golem_up[m] = [false, false]
-		_line.add_child(m)
+			(m as Golem).stomped.connect(_stomp)
 		foes.append(m)
 		if u.hp <= 0:
 			m.dead = Foe.GONE + 1
-	var all: Array[Figure] = [hero]
-	all.append_array(foes)
-	_caster.fighters = all
+	for old in _shadows.get_children():
+		old.queue_free()
+	for i in foes.size() + 1:
+		var one: FigureShadow = preload("res://battle/figure/shadow.tscn").instantiate()
+		_shadows.add_child(one)
+		one.follow(foes[i - 1] if i else hero, i + 1)
 
 
 ## Велетні стають позаду, щоб нікого не затуляти.
@@ -227,7 +219,7 @@ func present(c: Dictionary, after: Dictionary) -> void:
 	act_started.emit(c.title, Color(Color(c.tint).lerp(Color.WHITE, .5), 1))
 	if act == "slash":
 		var step_ := 0.0 if target is Golem else 74.0
-		hero.play("slash", (target.home.x + step_ - hero.rig.home.x) / hero.rig.scale - HeroClips.DATA.slash.reach)
+		hero.charge("slash", target.home.x + step_)
 	elif spells.has(act):
 		spell = spells[act].new()
 		spell.b = self
@@ -235,7 +227,7 @@ func present(c: Dictionary, after: Dictionary) -> void:
 		if act == "ward":
 			spell.clip = "guard"
 		if spell.clip:
-			hero.play(spell.clip, 0.0)
+			hero.play(spell.clip)
 		if act == "bolt":
 			by.act("cast")
 		sound("magic")
@@ -291,7 +283,7 @@ func slay(m: Foe) -> void:
 	m.die()
 	var c := m.center()
 	shake = maxf(shake, .7)
-	magic.ring(Vector2(m.at.x, m.at.y), 220, Color(m.tone, 0), .5, .22)
+	magic.ring(Vector2(m.position.x, m.position.y), 220, Color(m.tone, 0), .5, .22)
 	if m is Golem:
 		sound("impact")
 		return
@@ -319,7 +311,7 @@ func sound(name: String) -> void:
 # ---------------------------------------------------------------- влучання
 
 func fire_hit(m: Foe, at: Vector2) -> void:
-	var g := m.at.y
+	var g := m.position.y
 	if lands(m):
 		m.act("hurt")
 		m.burn = 1.15
@@ -337,8 +329,8 @@ func fire_hit(m: Foe, at: Vector2) -> void:
 	magic.sparks(at, 46, Magic.HOT, 860, 1, 4, g + 6)
 	magic.chips(at, 14, Magic.Kind.ROCK, 620, 10, g + 4)
 	magic.smoke(at - Vector2(0, 10), 12, Color(.17, .11, .11), Vector2(60, 50), .55, 36, 120, 1.6, 90, 150)
-	magic.decal("scorch", Vector2(m.at.x, g + 2), 150, 2.6)
-	magic.ring(Vector2(m.at.x, g), 260, Color(1, .55, .2, 0), .45, .22)
+	magic.decal("scorch", Vector2(m.position.x, g + 2), 150, 2.6)
+	magic.ring(Vector2(m.position.x, g), 260, Color(1, .55, .2, 0), .45, .22)
 
 
 func ice_hit(m: Foe, at: Vector2) -> void:
@@ -355,11 +347,11 @@ func ice_hit(m: Foe, at: Vector2) -> void:
 	sound("armor")
 	magic.pulse(at, 300, Magic.COLD, 2.3, .3)
 	magic.ring(at, 96, Color(.6, .9, 1, 0), .26)
-	magic.sparks(at, 14, Magic.COLD, 560, .7, 3.2, m.at.y + 4, -PI / 2, TAU, 700)
-	magic.chips(at, 7, Magic.Kind.ICE, 480, 9, m.at.y + 4)
+	magic.sparks(at, 14, Magic.COLD, 560, .7, 3.2, m.position.y + 4, -PI / 2, TAU, 700)
+	magic.chips(at, 7, Magic.Kind.ICE, 480, 9, m.position.y + 4)
 	magic.smoke(at, 5, Color(.72, .90, 1), Vector2(26, 24), .34, 20, 70, .9)
 	magic.burst(at, 70, "ice", .42)
-	magic.ring(m.at, 160, Magic.COLD, .4, .22)
+	magic.ring(m.position, 160, Magic.COLD, .4, .22)
 
 
 ## Спалах будь-якої стихії.
@@ -386,7 +378,7 @@ func magic_hit(m: Figure, at: Vector2, tint: Color, ramp: String, power := 1.0) 
 ## Клинок героя.
 func _steel(m: Foe) -> void:
 	var at := m.center() + Vector2(-46 if m is Golem else -22, 14)
-	var g := m.at.y
+	var g := m.position.y
 	var tint: Color = cue.tint
 	freeze = .13 if cue.heavy else .095
 	shake = maxf(shake, 1.1 if cue.heavy else .75)
@@ -405,7 +397,7 @@ func _steel(m: Foe) -> void:
 	magic.smoke(at, 5, Color(.50, .42, .42), Vector2(20, 26), .38, 18, 66, .8)
 	if cue.heavy:
 		magic.wave(at, .9, .5)
-		magic.ring(Vector2(m.at.x, g), 260, tint, .5, .22)
+		magic.ring(Vector2(m.position.x, g), 260, tint, .5, .22)
 	_strike = {"age": 0.0, "at": at, "c": Color(1, .80, .48, 0)}
 	for other in marks:
 		if other != m:
@@ -416,8 +408,8 @@ func _steel(m: Foe) -> void:
 ## Удар ворога зброєю.
 func _hero_hit(m: Foe) -> void:
 	var big: bool = cue.heavy or m is Golem
-	var y := hero.rig.home.y
-	var at := (m as Golem).fist[0] + Vector2(14, 0) if m is Golem else hero.center() + Vector2(16, -6)
+	var y := hero.home.y
+	var at := (m as Golem).fist() + Vector2(14, 0) if m is Golem else hero.center() + Vector2(16, -6)
 	var tint := Color(m.tone, 0)
 	freeze = .11 if big else .07
 	shake = maxf(shake, 1.35 if big else .6)
@@ -454,7 +446,7 @@ func _foe_aid(m: Foe) -> void:
 	sound("magic")
 	magic.pulse(c, 320, tint, 1.8, .6)
 	magic.ring(c, 150, tint, .5)
-	magic.ring(Vector2(c.x, m.at.y), 220, tint, .6, .22)
+	magic.ring(Vector2(c.x, m.position.y), 220, tint, .6, .22)
 	for i in 26:
 		magic.ember(c + Vector2(randf_range(-80, 80), randf_range(-60, 150)), Vector2(0, -randf_range(40, 170)), randf_range(1.4, 3.4), randf_range(.5, 1.2), tint)
 
@@ -484,8 +476,8 @@ func step(dt: float) -> void:
 	var d := dt * slow
 	var event := Callable()
 	var cut := -1.0
-	if act == "slash" and hero.clip_name == "slash":
-		cut = _until(hero.t, HeroClips.DATA.slash.hit, d)
+	if act == "slash" and hero.clip() == &"slash":
+		cut = _until(hero.t, hero.mark(&"hit"), d)
 		event = _steel.bind(target)
 	elif by and by.playing() and not _struck and act != "bolt":
 		cut = _until(by.t, by.beat(), d * (.04 if by.hold > 0 else 1.0))
@@ -502,7 +494,7 @@ func step(dt: float) -> void:
 		redden *= exp(-d * 4)
 	hero.step(d)
 	for m in foes:
-		m.step(d, hero.rig.home)
+		m.step(d, hero.home)
 	if cut >= 0:
 		event.call()
 	if not act.is_empty():
@@ -524,7 +516,7 @@ func _direct(d: float) -> void:
 		return
 	match act:
 		"slash":
-			focus(Vector2(clampf(hero.to_stage(hero.pose.pelvis).x + 150, 470, 900), 322), 1.075 if t < 1.15 else 1.02)
+			focus(Vector2(clampf(hero.center().x + 150, 470, 900), 322), 1.075 if t < 1.15 else 1.02)
 			if not hero.playing():
 				_end()
 		"strike":
@@ -562,35 +554,35 @@ func _end() -> void:
 
 ## Пил з-під ноги саме в мить, коли вона стає на підлогу.
 func _footfalls() -> void:
-	var feet := [hero.pose.foot_n, hero.pose.foot_f]
-	var run := hero.clip_name in ["slash", "hurtBig"]
+	var run := hero.clip() in [&"slash", &"hurtBig"]
 	for i in 2:
-		var f: HeroPose.Foot = feet[i]
-		if not _planted[i] and not f.moving:
-			magic.dust(hero.to_stage(Vector2(f.x + (16 if i else -4), 0)) + Vector2(0, 2), 6 if run else 3)
+		var down := hero.lift(i) < 4
+		if down and not _planted[i]:
+			magic.dust(hero.foot_on_floor(i) + Vector2(0, 2), 6 if run else 3)
 			if run:
 				shake = maxf(shake, .22)
-		_planted[i] = not f.moving
-	for m: Golem in _golem_up:
-		if not is_instance_valid(m) or not m.alive():
-			continue
-		for i in 2:
-			var up := m.ch(["footLy", "footRy"][i]) < -3
-			if _golem_up[m][i] and not up:
-				magic.dust(m.at + Vector2(55 if i else -75, 2), 6)
-				shake = maxf(shake, .4)
-			_golem_up[m][i] = up
+		_planted[i] = down
 
 
+func _stomp(at: Vector2) -> void:
+	magic.dust(at + Vector2(0, 2), 6)
+	shake = maxf(shake, .4)
+
+
+## Слід зброї триває між маркерами swing_start і swing_end в анімації.
 func _remember_blades() -> void:
-	if by and by.attacking:
-		if by is Golem and by.t > .84 and by.t < 1.10:
-			_trail.append({"a": (by as Golem).fist[0], "b": (by as Golem).fist[1], "t": time, "c": Color(.85, .42, .15, 0)})
-		elif by is Shade and by.t > .68 and by.t < .98:
-			_trail.append({"a": (by as Shade).blade[0], "b": (by as Shade).blade[1], "t": time, "c": Color(.30, .80, .90, 0)})
-		elif by is Posed and by.t > .66 and by.t < .86:
-			var e := (by as Posed).edge((by.t - .66) / .16)
-			_trail.append({"a": e[0], "b": e[1], "t": time, "c": Color(by.tone * .85, 0)})
+	var who: Figure = by if by else hero
+	if who.swinging():
+		var c := STEEL
+		if by:
+			c = Color(by.tone * .85, 0)
+		elif act == "spark":
+			c = Magic.VOLT
+		elif act == "meteor":
+			c = Magic.HOT
+		elif not cue.is_empty() and cue.tint != Magic.GOLD:
+			c = cue.tint
+		_trail.append({"a": who.at_stage(who.get_node(^"%Tip")), "b": who.at_stage(who.get_node(^"%Mid")), "t": time, "c": c})
 	_trail = _trail.filter(func(q: Dictionary) -> bool: return time - q.t < .15)
 
 
@@ -623,16 +615,11 @@ func _afterglow(d: float) -> void:
 # ---------------------------------------------------------------- показ
 
 func show_frame() -> void:
-	hero.refresh()
-	for m in foes:
-		m.refresh()
-	_caster.queue_redraw()
 	_order()
 	_show_lights()
 	var figures := clampf(1 - dim * .8, .3, 1)
 	var shine := Color(figures, figures, figures) * Color.WHITE.lerp(_air, .3)
 	hero.look(&"ambient", shine)
-	hero.look(&"tint", Color(1.16, 1.13, 1.12))
 	for m in foes:
 		m.look(&"ambient", shine)
 		m.apply_look()
@@ -647,10 +634,13 @@ func show_frame() -> void:
 
 ## Ближчі до глядача стоять попереду, а той, хто діє, попереду за всіх.
 func _order() -> void:
-	var line := _caster.fighters.duplicate()
+	var line: Array[Figure] = [hero]
+	line.append_array(foes)
 	line.sort_custom(func(a: Figure, b: Figure) -> bool: return _rank(a) < _rank(b))
+	# Шари одного бійця займають до 13 сходинок Z, тож між бійцями по 16.
 	for i in line.size():
-		_line.move_child(line[i], i)
+		line[i].z_index = i * 16
+		line[i].visible = line[i] == hero or not (line[i] as Foe).gone()
 
 
 func _rank(f: Figure) -> float:
@@ -695,8 +685,7 @@ func _show_effects() -> void:
 	magic.draw_spikes(_groups.SpikesBack, false)
 	magic.draw_spikes(_groups.SpikesFront, true)
 	var front := _groups.Front
-	_sword_trail(front)
-	_foe_trail(front)
+	_blade_trail(front)
 	if spell:
 		spell.over(act_time, front)
 	magic.draw_front(front)
@@ -714,52 +703,19 @@ func _show_effects() -> void:
 func _contact(g: FxGroup) -> void:
 	var spot := func(at: Vector2, r: float, a: float) -> void:
 		g.solid("shadow").on_floor(at, r, 0, Color(1, 1, 1, a), .21)
-	var feet := [hero.pose.foot_n, hero.pose.foot_f]
 	for i in 2:
-		var f: HeroPose.Foot = feet[i]
-		spot.call(hero.to_stage(Vector2(f.x + (16 if i else -4), 0)) + Vector2(0, 1), 46 + f.lift * .25, Calc.clamp01(1 - f.lift / 70) * .85)
-	spot.call(hero.to_stage(Vector2(hero.pose.advance, 0)), 120, .42)
+		var up := hero.lift(i) * hero.scale.y
+		spot.call(hero.foot_on_floor(i) + Vector2(4, 1), 46 + up * .35, Calc.clamp01(1 - up / 50) * .85)
+	spot.call(Vector2(hero.center().x, hero.ground), 120, .42)
 	for m in foes:
 		if m.gone():
 			continue
 		var left := 1.0 if m.alive() else Calc.clamp01(1 - m.dead / Foe.GONE)
-		var k := m.home.y / 534 * (m.size / .585 if m is Golem else 1.0)
-		if m is Golem:
-			spot.call(m.at + Vector2(-78, 3) * k, 92 * k, .75 * left)
-			spot.call(m.at + Vector2(62, 1) * k, 88 * k, .75 * left)
-			spot.call(m.at, 200 * k, .4 * left)
-		elif m is Shade:
-			spot.call(m.at + Vector2(6, 3), 120, .5 * (m as Shade).alpha * left)
-		else:
-			spot.call(m.at + Vector2(0, 2), 130, .7 * left)
+		for q in m.prints:
+			spot.call(m.position + Vector2(q.x, q.y) * m.scale, q.z * m.scale.x, .7 * left)
 
 
-## Слід меча рахується з самого кліпу: 20 проміжних положень, тому дуга завжди гладенька.
-func _sword_trail(g: FxGroup) -> void:
-	var c := hero.clip()
-	if not c.has("swing") or hero.t < c.swing[0] or hero.t > c.swing[1]:
-		return
-	const GAP := .0062
-	var inner := PackedVector2Array()
-	var outer := PackedVector2Array()
-	var age := PackedFloat32Array()
-	for i in 21:
-		var t := hero.t - i * GAP
-		if t < c.swing[0] - .02:
-			break
-		var p := hero.rig.solve(t, hero.time - i * GAP, hero.calm)
-		outer.append(p.root * p.tip)
-		inner.append(p.root * p.mid)
-		age.append(1 - i / 20.0)
-	if outer.size() < 3:
-		return
-	var v := maxf(outer[0].distance_to(outer[1]), outer[1].distance_to(outer[2]) * .8) / GAP
-	var k := Calc.clamp01((v - 1050) / 1900)
-	if k > 0:
-		g.ribbon("edge").edge(inner, outer, age, Magic._light(Magic.VOLT if act == "spark" else Magic.HOT if act == "meteor" else STEEL if cue.is_empty() or cue.tint == Magic.GOLD else cue.tint, k))
-
-
-func _foe_trail(g: FxGroup) -> void:
+func _blade_trail(g: FxGroup) -> void:
 	var n := _trail.size()
 	if n < 3:
 		return

@@ -55,7 +55,7 @@ func step(t: float, dt: float) -> void:
 
 
 func under(t: float, g: FxGroup) -> void:
-	b.magic.rune_floor(g, b.by.at, 130 * Calc.ease_out(Calc.clamp01(t / .4)), -t, tint, smoothstep(.05, .35, t) * (1 - smoothstep(.9, 1.2, t)) * .8)
+	b.magic.rune_floor(g, b.by.position, 130 * Calc.ease_out(Calc.clamp01(t / .4)), -t, tint, smoothstep(.05, .35, t) * (1 - smoothstep(.9, 1.2, t)) * .8)
 
 
 func over(t: float, g: FxGroup) -> void:
