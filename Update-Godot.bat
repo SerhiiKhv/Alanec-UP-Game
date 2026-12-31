@@ -9,9 +9,9 @@ cd /d "%~dp0"
   git fetch origin godot-core || (echo No connection to GitHub. & pause & exit /b 1)
   git add -A
   git diff --cached --quiet FETCH_HEAD && (git reset -q FETCH_HEAD & echo. & echo DONE. You already have the latest version. & pause & exit /b 0)
-  git reset -q
   git pull --ff-only --autostash origin godot-core || (echo. & echo Something went wrong. Send a screenshot of this window to Claude. & pause & exit /b 1)
   echo.
+  git reset -q
   echo DONE. Return to Godot, it will reload the files.
   pause
   exit /b 0
