@@ -1,0 +1,57 @@
+ALANEC_LIFE_UP_BACKUP_V2
+4z7ZSfDpPV61OuWPp3GJfU8c1M8g3/bmhunRKuQ/y9w=
+s	armoryV1	1|2|0||1|||POWER
+s	battleWorldV1	{"next":1798791763373,"will":{"week":false,"perfect":false,"lands":{},"paid":0,"gate":0,"net":0,"day":20818,"tasks":0,"shrine":""},"records":{"wins":0,"dodges":0,"anomaly":0,"world":0,"bosses":0,"hints":[],"misses":0,"defended":0,"lowHp":0},"prepared":null,"estate":{"journeys":{},"route":null,"homeTier":"HUT","display":null,"start":null,"stamp":0,"relics":[],"traveller":null,"cleared":{},"chosen":"LUNA","attempts":0},"alchemy":{},"weekly":2974,"result":null,"guild":{"patrol":{"tries":3,"trail":null,"seed":104093,"born":1798675200000,"ends":1798761600000,"lv":1,"step":null,"id":"p20818","type":"NORMAL","danger":20},"week":2974,"mail":{},"progress":{},"tick":41637,"threat":{"RUINS":20,"CAVE":20,"MIRE":20,"WOOD":20,"KEEP":20},"rep":0,"dust":0,"day":20818},"path":null,"nextInvasion":1798986163373,"invasion":{"tries":3,"trail":null,"seed":1798726963373,"born":1798726963373,"ends":1798899763373,"lv":1,"step":null,"id":"i1798726963373","type":"INVASION","danger":-1},"peopleV1":"-9223372036854775808||0||0|---|0|","materials":{},"build":{"learned":{},"equipped":[],"revealed":[],"branches":[]},"v":1,"twoShoresV1":"0|0|-|-|0","district":{"wins":0,"goal":0,"prepared":0,"done":false,"mount":0,"bank":0,"charges":0,"jobDay":0,"prayer":0,"known":0,"owned":1,"curse":0,"arenaDay":0,"beds":[null,null,null],"job":""},"twoShoresTestV1":"","rifts":[{"tries":3,"trail":null,"seed":6796131900128732703,"born":1798726963373,"ends":1798899763373,"lv":1,"step":null,"id":"r1798726963373","type":"NORMAL","danger":-1},{"tries":3,"trail":null,"seed":3182559520435148745,"born":1798416000000,"ends":1799020800000,"lv":1,"step":null,"id":"w2974_WORLD","type":"WORLD","danger":-1},{"tries":3,"trail":null,"seed":3187516974380168425,"born":1798416000000,"ends":1799020800000,"lv":1,"step":null,"id":"w2974_DUNGEON","type":"DUNGEON","danger":-1}],"interval":64800000,"bestiary":{},"sockets":[],"fight":null}
+i	bestStreak	0
+s	bossDone	
+s	bossGrants	
+i	bossWins	0
+i	cDisc	0
+i	cEnd	0
+i	cInt	0
+i	cStr	0
+i	combatXp	0
+i	customSeq	1
+s	customs	
+s	day	2026-12-31
+i	dayDiff	1
+i	dayLevel	1
+i	diff	1
+s	disabled	
+s	done	
+i	engDone	0
+s	examDay	
+s	examDone	
+i	examIdx	0
+s	gear	0|0|2|0,0,0,0,0|0|0|0|0|1|0|0|||||||0|1|1:0:0:100:0:100:1
+i	gearFocus	-1
+s	grants	
+s	hist	
+s	journal	
+s	lastFull	
+s	lastReport	
+s	lifeV1	{"rest":[],"sets":[],"topics":[],"words":[],"training":{"next":1,"date":0,"reports":[],"reserved":[],"plans":[],"paid":[]},"translated":[],"pause":60,"feedback":[],"path":{"through":20817,"sessions":0,"study":5,"medals":[],"active":[],"badge":-1,"reviews":[],"moves":[],"prizes":[],"extra":0,"english":[],"gym":3,"sport":[]},"adaptive":false,"selection":"","v":4,"until":0,"day":0}
+s	marketDaily	20818:2,3,4,5,6,7
+s	marketWeekly	202653:2,3,4,5,6,7
+b	penalty	false
+i	perfectDays	0
+i	physDone	0
+s	playerName	
+i	prevBest	0
+i	questsDone	0
+b	remBossOn	true
+i	remEMin	1200
+b	remEOn	true
+i	remMMin	540
+b	remMOn	true
+b	remWOn	true
+b	reportPending	false
+i	streak	0
+s	todayKeys	S28,S20,E28,L15,L0
+s	week	2026-53
+i	weekDiff	1
+i	weekLevel	1
+i	wkGold	0
+i	wkQuests	0
+i	wkXp	0
+i	xp	0

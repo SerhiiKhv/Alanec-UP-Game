@@ -22,6 +22,9 @@ var _order := 0
 func _ready() -> void:
 	for b: Button in %Actions.get_children():
 		b.pressed.connect(func() -> void: battle.perform(b.name))
+	%Leave.pressed.connect(func() -> void: Screens.go("terrace"))
+	Sound.score("fight")
+	Sound.around({"field": .5})
 	%Slow.toggled.connect(func(on: bool) -> void: battle.speed = .25 if on else 1.0)
 	%Auto.toggled.connect(func(on: bool) -> void: _auto = on)
 	battle.act_started.connect(_say)

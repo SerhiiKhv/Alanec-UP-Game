@@ -1,6 +1,7 @@
 extends SceneTree
 ## Кадри арени без вікна гри: xvfb-run godot --path godot --script res://tests/shots.gd -- дія "0.3,0.62" тека
 func _init() -> void:
+	await process_frame
 	seed(7)
 	var a := OS.get_cmdline_user_args()
 	var b: Battle = load("res://battle/colosseum.tscn").instantiate()

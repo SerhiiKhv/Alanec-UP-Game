@@ -7,6 +7,7 @@ const BEATS := [1.0 / 60, 1.0 / 60, 1.0 / 30, 1.0 / 120, 0.05]
 
 
 func _init() -> void:
+	await process_frame
 	var b: Battle = load("res://battle/colosseum.tscn").instantiate()
 	root.add_child(b)
 	await process_frame

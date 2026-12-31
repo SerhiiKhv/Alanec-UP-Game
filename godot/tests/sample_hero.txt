@@ -1,0 +1,57 @@
+ALANEC_LIFE_UP_BACKUP_V2
+k6CXJTQva20d530z2pTc9YPvVX/bS/8ckASLhw8FD88=
+s	armoryV1	1|10|0,80,200,360,447,1080,1127||1,2,3,4,5,6,7,8,9|||POWER
+s	battleWorldV1	{"next":1798791762722,"will":{"week":false,"perfect":true,"lands":{},"paid":0,"gate":0,"net":695,"day":20812,"tasks":5,"shrine":""},"records":{"wins":0,"dodges":0,"anomaly":0,"world":0,"bosses":0,"hints":[],"misses":0,"defended":0,"lowHp":0},"prepared":null,"estate":{"journeys":{},"route":null,"homeTier":"HUT","display":null,"start":null,"stamp":0,"relics":[],"traveller":null,"cleared":{},"chosen":"LUNA","attempts":0},"alchemy":{},"weekly":2974,"result":null,"guild":{"patrol":{"tries":3,"trail":null,"seed":104093,"born":1798675200000,"ends":1798761600000,"lv":1,"step":null,"id":"p20818","type":"NORMAL","danger":20},"week":2974,"mail":{},"progress":{},"tick":41637,"threat":{"RUINS":20,"CAVE":20,"MIRE":20,"WOOD":20,"KEEP":20},"rep":0,"dust":0,"day":20818},"path":null,"nextInvasion":1798986162722,"invasion":{"tries":3,"trail":null,"seed":1798726962722,"born":1798726962722,"ends":1798899762722,"lv":1,"step":null,"id":"i1798726962722","type":"INVASION","danger":-1},"peopleV1":"-9223372036854775808||0||0|---|0|","materials":{"PLATE":8,"FANG":6,"ESSENCE":8},"build":{"learned":{},"equipped":[],"revealed":[],"branches":[]},"v":1,"twoShoresV1":"0|0|-|-|0","district":{"wins":0,"goal":0,"prepared":0,"done":false,"mount":0,"bank":0,"charges":0,"jobDay":0,"prayer":0,"known":0,"owned":1,"curse":0,"arenaDay":0,"beds":[null,null,null],"job":""},"twoShoresTestV1":"","rifts":[{"tries":3,"trail":null,"seed":-656798388412467644,"born":1798726962722,"ends":1798899762722,"lv":2,"step":null,"id":"r1798726962722","type":"BOSS","danger":-1},{"tries":3,"trail":null,"seed":3182559520435148745,"born":1798416000000,"ends":1799020800000,"lv":1,"step":null,"id":"w2974_WORLD","type":"WORLD","danger":-1},{"tries":3,"trail":null,"seed":3187516974380168425,"born":1798416000000,"ends":1799020800000,"lv":1,"step":null,"id":"w2974_DUNGEON","type":"DUNGEON","danger":-1}],"interval":64800000,"bestiary":{},"sockets":[],"fight":null}
+i	bestStreak	7
+s	bossDone	
+s	bossGrants	
+i	bossWins	0
+i	cDisc	23
+i	cEnd	37
+i	cInt	45
+i	cStr	34
+i	combatXp	0
+i	customSeq	2
+s	customs	1~INT~1~1~Читати 20 сторінок
+s	day	2026-12-25
+i	dayDiff	1
+i	dayLevel	1
+i	diff	1
+s	disabled	
+s	done	S14,S29,E8,L12,L10
+i	engDone	44
+s	examDay	
+s	examDone	
+i	examIdx	0
+s	gear	265|0|10|0,0,0,0,0|0|0|0|100|15|0|2|||2026-12-25|2026-12-11:7|||0|1|1:0:0:100:1:100:1;2:0:0:100:0:100:0:2;3:0:0:100:0:100:0:27;4:7:0:86:0:100:1:28;5:0:0:100:0:100:0:27;6:0:0:100:0:100:0:5;7:7:0:85:0:100:0:11;8:0:0:100:0:100:0:9;9:0:0:100:0:100:0:27
+i	gearFocus	-1
+s	grants	S14=20:8;S29=20:8;E8=20:8;L12=15:6;L10=15:6;perf=25:20
+s	hist	S12,S19,E6,L3,L8|S16,E26,E5,L16,L17|S23,E20,E25,L0,L18
+s	journal	
+s	lastFull	2026-12-25
+s	lastReport	2026-51~825~370~35~4~2~0~0~15
+s	lifeV1	{"rest":[],"sets":[],"topics":[],"words":[],"training":{"next":1,"date":0,"reports":[],"reserved":[],"plans":[],"paid":[]},"translated":[],"pause":60,"feedback":[],"path":{"through":20811,"sessions":0,"study":5,"medals":[],"active":[],"badge":-1,"reviews":[20803],"moves":[["S21",2,8,0,0,2],["S11",2,8,0,0,2],["E24",2,8,0,0,2],["S24",1,4,0,0,1],["S23",2,8,0,0,2],["E22",2,8,0,0,2],["S15",2,8,0,0,2],["S19",3,12,0,0,3],["S28",3,12,0,0,3],["S7",1,4,0,0,1],["S16",3,12,0,0,3],["S17",1,4,0,0,1],["E5",3,12,0,0,3],["S25",3,12,0,0,3],["E1",2,8,0,0,2],["S0",1,4,0,0,1],["E20",3,12,0,0,3],["E26",3,12,0,0,3],["E8",3,12,0,0,3],["S22",1,4,0,0,1],["E19",1,4,0,0,1],["E25",3,12,0,0,3],["E28",2,8,0,0,2],["E23",2,8,0,0,2],["S29",1,4,0,0,1],["E21",2,8,0,0,2],["S13",1,4,0,0,1],["E6",3,12,0,0,3],["S12",2,8,0,0,2],["E27",2,8,0,0,2],["S2",1,4,0,0,1],["E9",1,4,0,0,1]],"prizes":[],"extra":0,"english":[20787,20788,20789,20790,20791,20792,20793,20794,20795,20796,20797,20798,20801,20802,20803,20804,20805,20806,20807,20808,20809,20810,20811],"gym":3,"sport":[20787,20788,20789,20790,20791,20792,20793,20794,20795,20796,20797,20798,20801,20802,20803,20804,20805,20806,20807,20808,20809,20810,20811]},"adaptive":false,"selection":"","v":4,"until":0,"day":0}
+s	marketDaily	20812:2,3,4,5,6,7
+s	marketWeekly	202652:2,3,4,5,6,7
+b	penalty	false
+i	perfectDays	14
+i	physDone	67
+s	playerName	Проба "Шлях" \\ 1
+i	prevBest	7
+i	questsDone	120
+b	remBossOn	true
+i	remEMin	1200
+b	remEOn	true
+i	remMMin	540
+b	remMOn	true
+b	remWOn	true
+b	reportPending	true
+i	streak	2
+s	todayKeys	S14,S29,E8,L12,L10
+s	week	2026-52
+i	weekDiff	1
+i	weekLevel	1
+i	wkGold	230
+i	wkQuests	25
+i	wkXp	540
+i	xp	2770
