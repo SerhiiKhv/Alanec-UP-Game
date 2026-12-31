@@ -1,0 +1,1698 @@
+{
+ "aims": [
+  {
+   "move": true,
+   "limit": 9999,
+   "label": "За один підхід",
+   "key": "SET"
+  },
+  {
+   "move": true,
+   "limit": 5000,
+   "label": "Робоча вага",
+   "key": "WEIGHT"
+  },
+  {
+   "move": true,
+   "limit": 100000,
+   "label": "Дні з вправою",
+   "key": "DAYS"
+  },
+  {
+   "move": false,
+   "limit": 100000,
+   "label": "Завершені тренування",
+   "key": "SESSIONS"
+  },
+  {
+   "move": false,
+   "limit": 100000,
+   "label": "Дні з вправами",
+   "key": "SPORT"
+  },
+  {
+   "move": false,
+   "limit": 100000,
+   "label": "Дні англійської",
+   "key": "ENGLISH"
+  },
+  {
+   "move": false,
+   "limit": 2000,
+   "label": "Засвоєні слова",
+   "key": "WORDS"
+  },
+  {
+   "move": false,
+   "limit": 100000,
+   "label": "Дні успішних повторень",
+   "key": "REVIEWS"
+  }
+ ],
+ "exercises": [
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "",
+   "equip": "KETTLEBELL",
+   "vals": [
+    20,
+    25,
+    30,
+    35,
+    40
+   ],
+   "name": "Goblet-присідання",
+   "title": "Goblet-присідання: {n} повторень",
+   "physical": true,
+   "weighted": true,
+   "key": "S0",
+   "group": "LEGS"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "на кожну руку",
+   "equip": "KETTLEBELL",
+   "vals": [
+    8,
+    10,
+    12,
+    14,
+    16
+   ],
+   "name": "Жим гирі стоячи",
+   "title": "Жим гирі стоячи: {n} повторень на руку",
+   "physical": true,
+   "weighted": true,
+   "key": "S2",
+   "group": "PUSH"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    15,
+    18,
+    22,
+    26,
+    30
+   ],
+   "name": "Віджимання",
+   "title": "Віджимання: {n} повторень",
+   "physical": true,
+   "weighted": false,
+   "key": "S3",
+   "group": "PUSH"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "на кожну руку",
+   "equip": "KETTLEBELL",
+   "vals": [
+    10,
+    12,
+    14,
+    16,
+    20
+   ],
+   "name": "Тяга гирі до пояса",
+   "title": "Тяга гирі до пояса: {n} повторень на руку",
+   "physical": true,
+   "weighted": true,
+   "key": "S4",
+   "group": "PULL"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "",
+   "equip": "KETTLEBELL",
+   "vals": [
+    15,
+    18,
+    20,
+    25,
+    30
+   ],
+   "name": "Румунська тяга з гирею",
+   "title": "Румунська тяга з гирею: {n} повторень",
+   "physical": true,
+   "weighted": true,
+   "key": "S7",
+   "group": "LEGS"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "",
+   "equip": "KETTLEBELL",
+   "vals": [
+    8,
+    10,
+    12,
+    15,
+    18
+   ],
+   "name": "Згинання рук на біцепс з гирею",
+   "title": "Згинання рук на біцепс з гирею: {n} повторень",
+   "physical": true,
+   "weighted": true,
+   "key": "S10",
+   "group": "PULL"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    5,
+    8,
+    10,
+    12,
+    15
+   ],
+   "name": "Віджимання вузьким хватом",
+   "title": "Віджимання вузьким хватом: {n} повторень",
+   "physical": true,
+   "weighted": false,
+   "key": "S11",
+   "group": "PUSH"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    20,
+    25,
+    30,
+    40,
+    50
+   ],
+   "name": "Присідання без ваги",
+   "title": "Присідання без ваги: {n} повторень",
+   "physical": true,
+   "weighted": false,
+   "key": "S12",
+   "group": "LEGS"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "",
+   "equip": "KETTLEBELL",
+   "vals": [
+    10,
+    12,
+    15,
+    18,
+    20
+   ],
+   "name": "Підйом гирі до грудей (goblet hold squat)",
+   "title": "Підйом гирі до грудей (goblet hold squat): {n} повторень",
+   "physical": true,
+   "weighted": true,
+   "key": "S13",
+   "group": "LEGS"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    10,
+    12,
+    15,
+    18,
+    20
+   ],
+   "name": "Віджимання з колін",
+   "title": "Віджимання з колін: {n} повторень",
+   "physical": true,
+   "weighted": false,
+   "key": "S14",
+   "group": "PUSH"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    15,
+    20,
+    25,
+    30,
+    40
+   ],
+   "name": "Підйом таза лежачи (glute bridge)",
+   "title": "Підйом таза лежачи (glute bridge): {n} повторень",
+   "physical": true,
+   "weighted": false,
+   "key": "S15",
+   "group": "LEGS"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    20,
+    25,
+    30,
+    40,
+    50
+   ],
+   "name": "Підйом на носки",
+   "title": "Підйом на носки: {n} повторень",
+   "physical": true,
+   "weighted": false,
+   "key": "S16",
+   "group": "LEGS"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "на кожну руку",
+   "equip": "KETTLEBELL",
+   "vals": [
+    8,
+    10,
+    12,
+    14,
+    16
+   ],
+   "name": "Жим гирі лежачи на підлозі",
+   "title": "Жим гирі лежачи на підлозі: {n} повторень на руку",
+   "physical": true,
+   "weighted": true,
+   "key": "S17",
+   "group": "PUSH"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    10,
+    12,
+    15,
+    18,
+    20
+   ],
+   "name": "Підйом корпусу з положення лежачи",
+   "title": "Підйом корпусу з положення лежачи: {n} повторень",
+   "physical": true,
+   "weighted": false,
+   "key": "S18",
+   "group": "CORE"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    15,
+    20,
+    25,
+    30,
+    35
+   ],
+   "name": "Віджимання від стіни",
+   "title": "Віджимання від стіни: {n} повторень",
+   "physical": true,
+   "weighted": false,
+   "key": "S19",
+   "group": "PUSH"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    12,
+    15,
+    18,
+    20,
+    25
+   ],
+   "name": "Нахили з прямою спиною без ваги",
+   "title": "Нахили з прямою спиною без ваги: {n} повторень",
+   "physical": true,
+   "weighted": false,
+   "key": "S20",
+   "group": "LEGS"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    8,
+    10,
+    12,
+    14,
+    16
+   ],
+   "name": "Підйом рук у формі W лежачи на животі",
+   "title": "Підйом рук у формі W лежачи на животі: {n} повторень",
+   "physical": true,
+   "weighted": false,
+   "key": "S21",
+   "group": "PULL"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    8,
+    10,
+    12,
+    14,
+    16
+   ],
+   "name": "Зворотні махи руками лежачи на животі",
+   "title": "Зворотні махи руками лежачи на животі: {n} повторень",
+   "physical": true,
+   "weighted": false,
+   "key": "S22",
+   "group": "PULL"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "на кожну руку",
+   "equip": "DUMBBELL",
+   "vals": [
+    8,
+    10,
+    12,
+    14,
+    16
+   ],
+   "name": "Згинання руки з гантеллю на біцепс",
+   "title": "Згинання руки з гантеллю на біцепс: {n} повторень на кожну руку",
+   "physical": true,
+   "weighted": true,
+   "key": "S23",
+   "group": "PULL"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "на кожну руку",
+   "equip": "DUMBBELL",
+   "vals": [
+    6,
+    8,
+    10,
+    12,
+    14
+   ],
+   "name": "Жим гантелі стоячи однією рукою",
+   "title": "Жим гантелі стоячи однією рукою: {n} повторень на кожну руку",
+   "physical": true,
+   "weighted": true,
+   "key": "S24",
+   "group": "PUSH"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "на кожну руку",
+   "equip": "DUMBBELL",
+   "vals": [
+    8,
+    10,
+    12,
+    15,
+    18
+   ],
+   "name": "Тяга гантелі до пояса в нахилі",
+   "title": "Тяга гантелі до пояса в нахилі: {n} повторень на кожну руку",
+   "physical": true,
+   "weighted": true,
+   "key": "S25",
+   "group": "PULL"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "",
+   "equip": "DUMBBELL",
+   "vals": [
+    10,
+    12,
+    15,
+    18,
+    20
+   ],
+   "name": "Присідання з гантеллю біля грудей",
+   "title": "Присідання з гантеллю біля грудей: {n} повторень",
+   "physical": true,
+   "weighted": true,
+   "key": "S26",
+   "group": "LEGS"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "на кожну руку",
+   "equip": "DUMBBELL",
+   "vals": [
+    8,
+    10,
+    12,
+    14,
+    16
+   ],
+   "name": "Жим гантелі лежачи на підлозі",
+   "title": "Жим гантелі лежачи на підлозі: {n} повторень на кожну руку",
+   "physical": true,
+   "weighted": true,
+   "key": "S27",
+   "group": "PUSH"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "",
+   "equip": "DUMBBELL",
+   "vals": [
+    8,
+    10,
+    12,
+    14,
+    16
+   ],
+   "name": "Розгинання рук з однією гантеллю з-за голови",
+   "title": "Розгинання рук з однією гантеллю з-за голови: {n} повторень",
+   "physical": true,
+   "weighted": true,
+   "key": "S28",
+   "group": "PUSH"
+  },
+  {
+   "stat": "STR",
+   "unit": "повт.",
+   "side": "на кожну руку",
+   "equip": "GRIPPER",
+   "vals": [
+    50,
+    50,
+    55,
+    60,
+    65
+   ],
+   "name": "Стискання кистьового еспандера",
+   "title": "Стискання кистьового еспандера: {n} разів на кожну руку за кілька підходів",
+   "physical": true,
+   "weighted": false,
+   "key": "S29",
+   "group": "GRIP"
+  },
+  {
+   "stat": "END",
+   "unit": "повт.",
+   "side": "",
+   "equip": "KETTLEBELL",
+   "vals": [
+    30,
+    35,
+    40,
+    45,
+    50
+   ],
+   "name": "Махи гирею",
+   "title": "Махи гирею: {n} повторень",
+   "physical": true,
+   "weighted": true,
+   "key": "E1",
+   "group": "CARDIO"
+  },
+  {
+   "stat": "END",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    20,
+    25,
+    30,
+    35,
+    40
+   ],
+   "name": "Скручування на прес",
+   "title": "Скручування на прес: {n} повторень",
+   "physical": true,
+   "weighted": false,
+   "key": "E5",
+   "group": "CORE"
+  },
+  {
+   "stat": "END",
+   "unit": "с",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    40,
+    50,
+    60,
+    75,
+    90
+   ],
+   "name": "Планка",
+   "title": "Планка: {n} секунд",
+   "physical": true,
+   "weighted": false,
+   "key": "E6",
+   "group": "CORE"
+  },
+  {
+   "stat": "END",
+   "unit": "повт.",
+   "side": "на кожну ногу",
+   "equip": "KETTLEBELL",
+   "vals": [
+    8,
+    10,
+    12,
+    14,
+    16
+   ],
+   "name": "Випади з гирею",
+   "title": "Випади з гирею: {n} повторень на ногу",
+   "physical": true,
+   "weighted": true,
+   "key": "E8",
+   "group": "LEGS"
+  },
+  {
+   "stat": "END",
+   "unit": "хв",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    5,
+    7,
+    10,
+    12,
+    15
+   ],
+   "name": "Біг або ходьба на місці",
+   "title": "Біг або ходьба на місці: {n} хвилин",
+   "physical": true,
+   "weighted": false,
+   "key": "E9",
+   "group": "CARDIO"
+  },
+  {
+   "stat": "END",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    20,
+    30,
+    40,
+    50,
+    60
+   ],
+   "name": "Jumping Jacks",
+   "title": "Jumping Jacks: {n} повторень",
+   "physical": true,
+   "weighted": false,
+   "key": "E19",
+   "group": "CARDIO"
+  },
+  {
+   "stat": "END",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    20,
+    30,
+    40,
+    50,
+    60
+   ],
+   "name": "Альпініст (mountain climbers)",
+   "title": "Альпініст (mountain climbers): {n} повторень",
+   "physical": true,
+   "weighted": false,
+   "key": "E20",
+   "group": "CARDIO"
+  },
+  {
+   "stat": "END",
+   "unit": "с",
+   "side": "на кожен бік",
+   "equip": "NONE",
+   "vals": [
+    15,
+    20,
+    30,
+    40,
+    50
+   ],
+   "name": "Бічна планка",
+   "title": "Бічна планка: {n} секунд на бік",
+   "physical": true,
+   "weighted": false,
+   "key": "E21",
+   "group": "CORE"
+  },
+  {
+   "stat": "END",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    20,
+    25,
+    30,
+    40,
+    50
+   ],
+   "name": "Велосипед на прес",
+   "title": "Велосипед на прес: {n} повторень",
+   "physical": true,
+   "weighted": false,
+   "key": "E22",
+   "group": "CORE"
+  },
+  {
+   "stat": "END",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    30,
+    40,
+    50,
+    60,
+    80
+   ],
+   "name": "Підйом колін до грудей стоячи",
+   "title": "Підйом колін до грудей стоячи: {n} повторень",
+   "physical": true,
+   "weighted": false,
+   "key": "E23",
+   "group": "CARDIO"
+  },
+  {
+   "stat": "END",
+   "unit": "хв",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    10,
+    12,
+    15,
+    18,
+    20
+   ],
+   "name": "Прогулянка у зручному темпі",
+   "title": "Прогулянка у зручному темпі: {n} хвилин",
+   "physical": true,
+   "weighted": false,
+   "key": "E24",
+   "group": "CARDIO"
+  },
+  {
+   "stat": "END",
+   "unit": "повт.",
+   "side": "на кожну ногу",
+   "equip": "NONE",
+   "vals": [
+    8,
+    10,
+    12,
+    14,
+    16
+   ],
+   "name": "Випади назад без ваги",
+   "title": "Випади назад без ваги: {n} повторень на ногу",
+   "physical": true,
+   "weighted": false,
+   "key": "E25",
+   "group": "LEGS"
+  },
+  {
+   "stat": "END",
+   "unit": "хв",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    3,
+    4,
+    5,
+    6,
+    8
+   ],
+   "name": "Кроки вбік без стрибків",
+   "title": "Кроки вбік без стрибків: {n} хвилин",
+   "physical": true,
+   "weighted": false,
+   "key": "E26",
+   "group": "CARDIO"
+  },
+  {
+   "stat": "END",
+   "unit": "с",
+   "side": "на кожну руку",
+   "equip": "DUMBBELL",
+   "vals": [
+    20,
+    25,
+    30,
+    35,
+    40
+   ],
+   "name": "Ходьба на місці з гантеллю в одній руці",
+   "title": "Ходьба на місці з гантеллю в одній руці: {n} секунд на кожну руку",
+   "physical": true,
+   "weighted": true,
+   "key": "E27",
+   "group": "CARDIO"
+  },
+  {
+   "stat": "END",
+   "unit": "с",
+   "side": "на кожну руку",
+   "equip": "GRIPPER",
+   "vals": [
+    10,
+    12,
+    15,
+    18,
+    20
+   ],
+   "name": "Утримання стиснутого кистьового еспандера",
+   "title": "Утримання стиснутого кистьового еспандера: {n} секунд на кожну руку",
+   "physical": true,
+   "weighted": false,
+   "key": "E28",
+   "group": "GRIP"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    8,
+    10,
+    15,
+    20,
+    25
+   ],
+   "name": "Вивчи нових слів",
+   "title": "Вивчи нових слів: {n}",
+   "physical": false,
+   "weighted": false,
+   "key": "L0",
+   "group": "Vocabulary"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    15,
+    20,
+    25,
+    30,
+    40
+   ],
+   "name": "Слухай англійською",
+   "title": "Слухай англійською: {n} хв",
+   "physical": false,
+   "weighted": false,
+   "key": "L1",
+   "group": "Listening"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    5,
+    7,
+    10,
+    12,
+    15
+   ],
+   "name": "Напиши англійською речень",
+   "title": "Напиши англійською речень: {n}",
+   "physical": false,
+   "weighted": false,
+   "key": "L2",
+   "group": "Writing"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    10,
+    15,
+    20,
+    25,
+    30
+   ],
+   "name": "Читай англійською",
+   "title": "Читай англійською: {n} хв",
+   "physical": false,
+   "weighted": false,
+   "key": "L3",
+   "group": "Reading"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    10,
+    15,
+    20,
+    25,
+    30
+   ],
+   "name": "Повтори вивчені слова",
+   "title": "Повтори вивчені слова: {n}",
+   "physical": false,
+   "weighted": false,
+   "key": "L4",
+   "group": "Vocabulary"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    5,
+    7,
+    10,
+    12,
+    15
+   ],
+   "name": "Говори вголос англійською",
+   "title": "Говори вголос англійською: {n} хв",
+   "physical": false,
+   "weighted": false,
+   "key": "L5",
+   "group": "Speaking"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    3,
+    5,
+    7,
+    10,
+    12
+   ],
+   "name": "Склади речення з новими словами",
+   "title": "Склади речення з новими словами: {n}",
+   "physical": false,
+   "weighted": false,
+   "key": "L6",
+   "group": "Writing"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    5,
+    7,
+    10,
+    12,
+    15
+   ],
+   "name": "Переклади речення англійською",
+   "title": "Переклади речення англійською: {n}",
+   "physical": false,
+   "weighted": false,
+   "key": "L7",
+   "group": "Grammar"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    5,
+    10,
+    15,
+    20,
+    25
+   ],
+   "name": "Переглянь відео англійською",
+   "title": "Переглянь відео англійською: {n} хв",
+   "physical": false,
+   "weighted": false,
+   "key": "L8",
+   "group": "Listening"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "name": "Прочитай англійські діалоги",
+   "title": "Прочитай англійські діалоги: {n}",
+   "physical": false,
+   "weighted": false,
+   "key": "L9",
+   "group": "Reading"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    3,
+    5,
+    7,
+    10,
+    12
+   ],
+   "name": "Опиши свій день англійською",
+   "title": "Опиши свій день англійською: {n} речень",
+   "physical": false,
+   "weighted": false,
+   "key": "L10",
+   "group": "Writing"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    1,
+    1,
+    2,
+    2,
+    3
+   ],
+   "name": "Вивчи нових граматичних тем",
+   "title": "Вивчи нових граматичних тем: {n}",
+   "physical": false,
+   "weighted": false,
+   "key": "L11",
+   "group": "Grammar"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    3,
+    5,
+    7,
+    10,
+    15
+   ],
+   "name": "Прослухай аудіо та зрозумій зміст",
+   "title": "Прослухай аудіо та зрозумій зміст: {n} хв",
+   "physical": false,
+   "weighted": false,
+   "key": "L12",
+   "group": "Listening"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    5,
+    8,
+    10,
+    15,
+    20
+   ],
+   "name": "Назви предмети навколо себе англійською",
+   "title": "Назви предмети навколо себе англійською: {n}",
+   "physical": false,
+   "weighted": false,
+   "key": "L13",
+   "group": "Vocabulary"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    3,
+    5,
+    7,
+    10,
+    15
+   ],
+   "name": "Розкажи про себе англійською",
+   "title": "Розкажи про себе англійською: {n} речень",
+   "physical": false,
+   "weighted": false,
+   "key": "L14",
+   "group": "Speaking"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    30,
+    40,
+    60,
+    80,
+    100
+   ],
+   "name": "Напиши короткий текст англійською",
+   "title": "Напиши короткий текст англійською: {n} слів",
+   "physical": false,
+   "weighted": false,
+   "key": "L15",
+   "group": "Writing"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    3,
+    5,
+    7,
+    10,
+    12
+   ],
+   "name": "Відповідай на питання англійською",
+   "title": "Відповідай на питання англійською: {n}",
+   "physical": false,
+   "weighted": false,
+   "key": "L16",
+   "group": "Speaking"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    3,
+    5,
+    7,
+    10,
+    12
+   ],
+   "name": "Знайди та виправ помилки в реченнях",
+   "title": "Знайди та виправ помилки в реченнях: {n}",
+   "physical": false,
+   "weighted": false,
+   "key": "L17",
+   "group": "Grammar"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    3,
+    5,
+    7,
+    10,
+    12
+   ],
+   "name": "Склади власні питання англійською",
+   "title": "Склади власні питання англійською: {n}",
+   "physical": false,
+   "weighted": false,
+   "key": "L18",
+   "group": "Grammar"
+  },
+  {
+   "stat": "INT",
+   "unit": "повт.",
+   "side": "",
+   "equip": "NONE",
+   "vals": [
+    3,
+    5,
+    7,
+    10,
+    12
+   ],
+   "name": "Повтори фрази за носієм мови",
+   "title": "Повтори фрази за носієм мови: {n} хв",
+   "physical": false,
+   "weighted": false,
+   "key": "L19",
+   "group": "Speaking"
+  }
+ ],
+ "bosses": [
+  {
+   "name": "Страж Гирі",
+   "tasks": [
+    {
+     "stat": "END",
+     "title": "Махи гирею за день (будь-якими підходами): {n}",
+     "base": 150
+    },
+    {
+     "stat": "STR",
+     "title": "Goblet-присідання за день: {n}",
+     "base": 80
+    },
+    {
+     "stat": "INT",
+     "title": "Згадай слова тижня без підказок: {n} слів",
+     "base": 25
+    }
+   ],
+   "desc": "Тиждень сили й техніки"
+  },
+  {
+   "name": "Король Витривалості",
+   "tasks": [
+    {
+     "stat": "END",
+     "title": "Планка сумарно за день: {n} секунд",
+     "base": 240
+    },
+    {
+     "stat": "END",
+     "title": "Скручування на прес за день: {n}",
+     "base": 100
+    },
+    {
+     "stat": "INT",
+     "title": "Напиши англійською речень про свій тиждень: {n}",
+     "base": 12
+    }
+   ],
+   "desc": "Тиждень стійкості"
+  },
+  {
+   "name": "Тінь Мовного Підземелля",
+   "tasks": [
+    {
+     "stat": "STR",
+     "title": "Віджимання за день: {n}",
+     "base": 60
+    },
+    {
+     "stat": "INT",
+     "title": "Говори вголос англійською сумарно: {n} хв",
+     "base": 30
+    },
+    {
+     "stat": "INT",
+     "title": "Слухай англійською без субтитрів: {n} хв",
+     "base": 40
+    }
+   ],
+   "desc": "Тиждень англійської"
+  },
+  {
+   "name": "Лицар Гантельної Зали",
+   "tasks": [
+    {
+     "stat": "STR",
+     "title": "Румунська тяга з гирею за день: {n}",
+     "base": 100
+    },
+    {
+     "stat": "STR",
+     "title": "Тяга гирі до пояса за день: {n} на руку",
+     "base": 60
+    },
+    {
+     "stat": "INT",
+     "title": "Повтори й обери найважчі слова: {n}",
+     "base": 30
+    }
+   ],
+   "desc": "Тиждень сили ніг і спини"
+  }
+ ],
+ "prizes": [
+  {
+   "shards": 1,
+   "task": "3 дні з однією вправою",
+   "title": "Залізний кулак",
+   "target": 3
+  },
+  {
+   "shards": 2,
+   "task": "Ранг D у трьох вправах",
+   "title": "Крила сили",
+   "target": 3
+  },
+  {
+   "shards": 5,
+   "task": "30 днів з однією вправою",
+   "title": "Серце лева",
+   "target": 30
+  },
+  {
+   "shards": 1,
+   "task": "3 дні англійської",
+   "title": "Перо учня",
+   "target": 3
+  },
+  {
+   "shards": 2,
+   "task": "20 засвоєних слів і 5 днів повторення",
+   "title": "Хранитель слів",
+   "target": 25
+  },
+  {
+   "shards": 5,
+   "task": "100 засвоєних слів і 30 днів англійської",
+   "title": "Мудрець ночі",
+   "target": 130
+  }
+ ],
+ "categories": [
+  {
+   "min": 5,
+   "label": "Сила",
+   "sections": [
+    {
+     "keys": [
+      "S0",
+      "S2",
+      "S4",
+      "S7",
+      "S10",
+      "S13",
+      "S17"
+     ],
+     "label": "З гирею"
+    },
+    {
+     "keys": [
+      "S23",
+      "S24",
+      "S25",
+      "S26",
+      "S27",
+      "S28"
+     ],
+     "label": "З однією гантеллю"
+    },
+    {
+     "keys": ["S29"],
+     "label": "З кистьовим еспандером"
+    },
+    {
+     "keys": [
+      "S3",
+      "S11",
+      "S12",
+      "S14",
+      "S15",
+      "S16",
+      "S18",
+      "S19",
+      "S20",
+      "S21",
+      "S22"
+     ],
+     "label": "Без інвентарю"
+    }
+   ]
+  },
+  {
+   "min": 4,
+   "label": "Витривалість",
+   "sections": [
+    {
+     "keys": [
+      "E1",
+      "E8"
+     ],
+     "label": "З гирею"
+    },
+    {
+     "keys": ["E27"],
+     "label": "З однією гантеллю"
+    },
+    {
+     "keys": ["E28"],
+     "label": "З кистьовим еспандером"
+    },
+    {
+     "keys": [
+      "E5",
+      "E6",
+      "E9",
+      "E19",
+      "E20",
+      "E21",
+      "E22",
+      "E23",
+      "E24",
+      "E25",
+      "E26"
+     ],
+     "label": "Без інвентарю"
+    }
+   ]
+  },
+  {
+   "min": 6,
+   "label": "Англійська",
+   "sections": [
+    {
+     "keys": [
+      "L0",
+      "L4",
+      "L13"
+     ],
+     "label": "Словниковий запас"
+    },
+    {
+     "keys": [
+      "L1",
+      "L8",
+      "L12"
+     ],
+     "label": "Аудіювання"
+    },
+    {
+     "keys": [
+      "L2",
+      "L6",
+      "L10",
+      "L15"
+     ],
+     "label": "Письмо"
+    },
+    {
+     "keys": [
+      "L3",
+      "L9"
+     ],
+     "label": "Читання"
+    },
+    {
+     "keys": [
+      "L5",
+      "L14",
+      "L16",
+      "L19"
+     ],
+     "label": "Говоріння"
+    },
+    {
+     "keys": [
+      "L7",
+      "L11",
+      "L17",
+      "L18"
+     ],
+     "label": "Граматика"
+    }
+   ]
+  }
+ ],
+ "phrases": [
+  {
+   "alt": ["I am home."],
+   "en": "I am at home.",
+   "ua": "Я вдома."
+  },
+  {
+   "alt": ["She reads daily."],
+   "en": "She reads every day.",
+   "ua": "Вона читає щодня."
+  },
+  {
+   "alt": ["Do you love coffee?"],
+   "en": "Do you like coffee?",
+   "ua": "Ти любиш каву?"
+  },
+  {
+   "alt": [],
+   "en": "I do not drink milk.",
+   "ua": "Я не п\u2019ю молоко."
+  },
+  {
+   "alt": ["They live in Kiev."],
+   "en": "They live in Kyiv.",
+   "ua": "Вони живуть у Києві."
+  },
+  {
+   "alt": ["He is a friend of mine."],
+   "en": "He is my friend.",
+   "ua": "Він мій друг."
+  },
+  {
+   "alt": [],
+   "en": "Where is my key?",
+   "ua": "Де мій ключ?"
+  },
+  {
+   "alt": [],
+   "en": "We are ready.",
+   "ua": "Ми готові."
+  },
+  {
+   "alt": ["I listen to music often."],
+   "en": "I often listen to music.",
+   "ua": "Я часто слухаю музику."
+  },
+  {
+   "alt": [
+    "She is asleep now.",
+    "She is sleeping right now."
+   ],
+   "en": "She is sleeping now.",
+   "ua": "Вона зараз спить."
+  },
+  {
+   "alt": [
+    "I study English.",
+    "I am studying English.",
+    "I learn English."
+   ],
+   "en": "I am learning English.",
+   "ua": "Я вивчаю англійську."
+  },
+  {
+   "alt": ["Are you working right now?"],
+   "en": "Are you working now?",
+   "ua": "Ти зараз працюєш?"
+  },
+  {
+   "alt": [
+    "Please close the door.",
+    "Shut the door please.",
+    "Please shut the door."
+   ],
+   "en": "Close the door, please.",
+   "ua": "Зачини двері, будь ласка."
+  },
+  {
+   "alt": ["This is my town."],
+   "en": "This is my city.",
+   "ua": "Це моє місто."
+  },
+  {
+   "alt": [],
+   "en": "He does not eat bread.",
+   "ua": "Він не їсть хліба."
+  },
+  {
+   "alt": ["Can you speak English?"],
+   "en": "Do you speak English?",
+   "ua": "Ти говориш англійською?"
+  },
+  {
+   "alt": ["Could you help me?"],
+   "en": "Can you help me?",
+   "ua": "Чи можеш ти мені допомогти?"
+  },
+  {
+   "alt": [
+    "I've got a map.",
+    "I have got a map."
+   ],
+   "en": "I have a map.",
+   "ua": "У мене є карта."
+  },
+  {
+   "alt": [
+    "I want to take a break.",
+    "I want to have a rest."
+   ],
+   "en": "I want to rest.",
+   "ua": "Я хочу відпочити."
+  },
+  {
+   "alt": ["She is not home."],
+   "en": "She is not at home.",
+   "ua": "Вона не вдома."
+  },
+  {
+   "alt": ["I play with friends every evening."],
+   "en": "I play with my friends every evening.",
+   "ua": "Я граю з друзями щовечора."
+  },
+  {
+   "alt": ["We go to school on foot every day."],
+   "en": "We walk to school every day.",
+   "ua": "Ми йдемо до школи пішки щодня."
+  },
+  {
+   "alt": ["I need some water."],
+   "en": "I need water.",
+   "ua": "Мені потрібна вода."
+  },
+  {
+   "alt": [],
+   "en": "Is your friend here?",
+   "ua": "Твій друг тут?"
+  },
+  {
+   "alt": [
+    "We live by the river.",
+    "We live near a river.",
+    "We live by a river."
+   ],
+   "en": "We live near the river.",
+   "ua": "Ми живемо біля річки."
+  },
+  {
+   "alt": [],
+   "en": "He always gets up early.",
+   "ua": "Він завжди встає рано."
+  },
+  {
+   "alt": [],
+   "en": "I am not tired.",
+   "ua": "Я не втомився."
+  },
+  {
+   "alt": [],
+   "en": "Where do you live?",
+   "ua": "Де ти живеш?"
+  },
+  {
+   "alt": [
+    "They're playing now.",
+    "They are playing right now."
+   ],
+   "en": "They are playing now.",
+   "ua": "Вони зараз грають."
+  },
+  {
+   "alt": [
+    "It is my sword.",
+    "It's my sword."
+   ],
+   "en": "This is my sword.",
+   "ua": "Це мій меч."
+  },
+  {
+   "alt": ["Have you got a shield?"],
+   "en": "Do you have a shield?",
+   "ua": "У тебе є щит?"
+  },
+  {
+   "alt": [
+    "We see the tower.",
+    "We can see a tower.",
+    "We can see the tower."
+   ],
+   "en": "We see a tower.",
+   "ua": "Ми бачимо вежу."
+  },
+  {
+   "alt": [],
+   "en": "Where is the bridge?",
+   "ua": "Де міст?"
+  },
+  {
+   "alt": ["Please open the window."],
+   "en": "Open the window, please.",
+   "ua": "Відчини вікно, будь ласка."
+  },
+  {
+   "alt": [
+    "I am reading a book right now.",
+    "I am reading the book now."
+   ],
+   "en": "I am reading a book now.",
+   "ua": "Я читаю книгу зараз."
+  },
+  {
+   "alt": ["She loves tea."],
+   "en": "She likes tea.",
+   "ua": "Вона любить чай."
+  },
+  {
+   "alt": ["What are you doing right now?"],
+   "en": "What are you doing now?",
+   "ua": "Що ти зараз робиш?"
+  },
+  {
+   "alt": ["Do you run often?"],
+   "en": "Do you often run?",
+   "ua": "Ти часто бігаєш?"
+  },
+  {
+   "alt": ["I always eat breakfast."],
+   "en": "I always have breakfast.",
+   "ua": "Я завжди снідаю."
+  },
+  {
+   "alt": ["Today I am busy."],
+   "en": "I am busy today.",
+   "ua": "Сьогодні я зайнятий."
+  }
+ ]
+}

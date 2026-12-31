@@ -28,3 +28,29 @@ func next_int(bound: int) -> int:
 		u = _next(31)
 		r = u % bound
 	return r
+
+
+func next_bool() -> bool:
+	return _next(1) != 0
+
+
+func next_float() -> float:
+	return ((_next(26) << 27) + _next(27)) * pow(2.0, -53)
+
+
+func next_long() -> int:
+	var high := _next(32)
+	return (high << 32) + _next(32)
+
+
+func shuffle(list: Array) -> Array:
+	for i in range(list.size(), 1, -1):
+		var j := next_int(i)
+		var t: Variant = list[i - 1]
+		list[i - 1] = list[j]
+		list[j] = t
+	return list
+
+
+func pick(list: Array) -> Variant:
+	return list[next_int(list.size())]

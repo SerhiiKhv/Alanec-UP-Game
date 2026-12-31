@@ -51,7 +51,9 @@ func _ready() -> void:
 	check(game.newborn and game.gear.items.size() == 1 and game.life.level == 1, "новий герой")
 	var text := FileAccess.get_file_as_string("res://tests/sample_hero.txt")
 	check(not game.import_text(text.replace("i\txp\t", "i\txp\t9")), "змінений файл не приймається")
-	check(game.import_text(text) and game.export_text() == text, "файл прогресу туди й назад без змін")
+	check(game.import_text(text), "файл прогресу приймається")
+	check(game.fields.xp == ProgressFile.decode(text).xp and game.gear.gold > 0 and game.gear.items.size() > 5, "речі й досвід на місці")
+	text = game.export_text()
 	game.fields.gear = ""
 	game.start()
 	check(game.export_text() == text, "збереження читається після перезапуску")

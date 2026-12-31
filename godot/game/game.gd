@@ -3,6 +3,10 @@ extends Node
 
 signal changed
 signal said(text: String)
+## Нагорода: що додалося, {xp, gold, shards, will, from, to}.
+signal earned(gain: Dictionary)
+## Подія з назвою та текстом, іноді з річчю.
+signal noted(title: String, text: String, item: Item)
 signal weather_changed
 
 const KEEP := 6
@@ -13,6 +17,8 @@ var folder := "user://"
 var fields := {}
 var gear := Gear.new()
 var armory := Armory.new()
+var days := Days.new()
+var world := World.new()
 var life := Growth.life(0, 0)
 var fight := Growth.fight(0)
 var air := Climate.now()
@@ -24,12 +30,49 @@ var newborn := false
 var _bonuses: Bonuses
 
 
+## Для перевірок: стала мить і сталий випадок.
+var fixed_ms := 0
+var dice := 0
+
+
+func now_ms() -> int:
+	return fixed_ms if fixed_ms else int(Time.get_unix_time_from_system() * 1000)
+
+
+func zone() -> int:
+	return 0 if fixed_ms else int(Time.get_time_zone_from_system().bias) * 60
+
+
+## Сьогоднішній місцевий день.
+func today() -> int:
+	return floori((now_ms() / 1000 + zone()) / 86400.0)
+
+
+func midnight(day: int) -> int:
+	return (day * 86400 - zone()) * 1000
+
+
+func sense() -> void:
+	air = Climate.at(now_ms(), zone())
+
+
+func random() -> JavaRandom:
+	return JavaRandom.new(dice if dice else randi() << 16 ^ Time.get_ticks_usec())
+
+
 func _ready() -> void:
+	add_child(days)
+	add_child(world)
 	start()
+	days.roll()
 	var timer := Timer.new()
 	timer.wait_time = 10
 	timer.timeout.connect(func() -> void:
-		air = Climate.now()
+		sense()
+		if fields.day != Dates.text(today()):
+			days.roll()
+		else:
+			world.refresh()
 		weather_changed.emit())
 	add_child(timer)
 	timer.start()
@@ -40,8 +83,8 @@ func start() -> void:
 	newborn = not _open(folder + "progress.sav") and not _recover()
 	if newborn:
 		var f := ProgressFile.decode(FileAccess.get_file_as_string("res://game/new_hero.txt"))
-		f.day = Time.get_date_string_from_system()
-		f.todayKeys = ""
+		for k: String in ["day", "week", "todayKeys", "marketDaily", "marketWeekly", "battleWorldV1", "lifeV1", "armoryV1"]:
+			f[k] = ""
 		_apply(f)
 
 
@@ -50,7 +93,7 @@ func start() -> void:
 var hero_name: String:
 	get: return fields.playerName if fields.playerName else "Мисливець"
 var title: String:
-	get: return Growth.title(fields.cStr, fields.cEnd, fields.cInt, fields.cDisc, fields.streak)
+	get: return Tasks.table().prizes[days.life.path.badge].title if days.life.path.badge >= 0 else Growth.title(fields.cStr, fields.cEnd, fields.cInt, fields.cDisc, fields.streak)
 var look: Look:
 	get: return armory.display(gear.items)
 var bonuses: Bonuses:
@@ -95,27 +138,27 @@ func lock(id: int, on: bool) -> void:
 		armory.locks[id] = true
 	else:
 		armory.locks.erase(id)
-	_keep()
+	keep()
 
 
 func seen(id: int) -> void:
 	if armory.fresh.erase(id):
-		_keep()
+		keep()
 
 
 func sort_by(order: Armory.Order) -> void:
 	armory.order = order
-	_keep()
+	keep()
 
 
 func pin_look(l: Look) -> void:
 	armory.skin = l
-	_keep()
+	keep()
 
 
 func rename(text: String) -> void:
 	fields.playerName = text.strip_edges().replace("\n", "").replace("\t", "").left(20)
-	_keep()
+	keep()
 
 
 func _try(error: String, sound: String) -> bool:
@@ -123,30 +166,77 @@ func _try(error: String, sound: String) -> bool:
 		said.emit(error)
 		return false
 	Sound.play(sound)
-	_keep()
+	keep()
 	return true
 
 
 # ---------------------------------------------------------------- збереження
 
-func _keep() -> void:
+func keep() -> void:
+	forget_bonuses()
+	var found := Realm.discover(world.w, world.hero())
+	if found:
+		note("Відкрито новий шлях: " + ", ".join(found), "Відкриття")
 	armory.scan(gear)
 	fields.gear = gear.encode()
 	fields.armoryV1 = armory.encode()
-	_bonuses = null
+	fields.battleWorldV1 = Wire.write(world.w)
+	days.store(fields)
 	save()
 	changed.emit()
 
 
+func forget_bonuses() -> void:
+	_bonuses = null
+
+
+## Рівні за поточним досвідом.
+func relevel() -> void:
+	life = Growth.life(fields.xp, fields.examIdx)
+	fight = Growth.fight(fields.combatXp)
+
+
+func say(text: String) -> void:
+	said.emit(text)
+
+
+func note(text: String, title_ := "", item: Item = null) -> void:
+	noted.emit(title_, text, item)
+
+
+func balance() -> Array:
+	return [fields.xp, gear.gold, gear.shards, Realm.will_balance(world.w), life.level]
+
+
+## Показує, що додалося від миті start.
+func receipt(start: Array) -> void:
+	var now := balance()
+	var gain := {"xp": maxi(0, now[0] - start[0]), "gold": maxi(0, now[1] - start[1]), "shards": maxi(0, now[2] - start[2]), "will": maxi(0, now[3] - start[3]), "from": start[4], "to": now[4]}
+	if gain.xp + gain.gold + gain.shards + gain.will > 0 or gain.to > gain.from:
+		Sound.play("reward" if gain.to > gain.from else "quest")
+		earned.emit(gain)
+
+
+const NUMBERS := ["combatXp", "prevBest", "streak", "bestStreak", "questsDone", "physDone", "engDone", "perfectDays", "bossWins", "wkXp", "wkGold", "wkQuests"]
+const DEFAULTS := {"dayLevel": 1, "weekLevel": 1, "gearFocus": -1, "examIdx": -1, "diff": 1, "dayDiff": 1, "weekDiff": 1, "customSeq": 1, "remMMin": 540, "remEMin": 1200,
+	"penalty": false, "reportPending": false, "remMOn": true, "remEOn": true, "remBossOn": true, "remWOn": true}
+const TEXTS := ["lastFull", "todayKeys", "hist", "bossDone", "marketDaily", "marketWeekly", "grants", "bossGrants", "examDay", "examDone", "disabled", "customs", "lastReport", "journal"]
+
+
+## Поля, яких не було в давніх збереженнях, отримують початкові значення.
 func _apply(f: Dictionary) -> void:
 	fields = f
-	for k: String in ["streak", "bestStreak", "questsDone", "perfectDays", "bossWins", "combatXp"]:
-		fields.get_or_add(k, 0)
+	for k: String in NUMBERS:
+		f.get_or_add(k, 0)
+	for k: String in TEXTS:
+		f.get_or_add(k, "")
+	f.merge(DEFAULTS)
 	gear = Gear.decode(f.gear)
 	armory = Armory.decode(f.get("armoryV1", ""), gear)
-	life = Growth.life(f.xp, f.get("examIdx", -1))
-	fight = Growth.fight(f.combatXp)
-	_bonuses = null
+	world.w = Realm.read(f.get("battleWorldV1", ""))
+	days.load_from(f)
+	relevel()
+	forget_bonuses()
 
 
 func _open(path: String) -> bool:
@@ -220,7 +310,7 @@ func import_text(text: String) -> bool:
 	_apply(f)
 	newborn = false
 	save()
-	changed.emit()
+	days.roll()
 	return true
 
 
@@ -229,7 +319,7 @@ func dismantle_many(ids: Array) -> void:
 		if not armory.protected(id):
 			gear.dismantle(id)
 	Sound.play("coin")
-	_keep()
+	keep()
 
 
 func save_kit(k: int) -> void:
@@ -237,10 +327,12 @@ func save_kit(k: int) -> void:
 	if ids.is_empty():
 		return
 	armory.kits[k] = [armory.kits[k][0] if armory.kits.has(k) else "Набір %d" % (k + 1), ids]
-	_keep()
+	keep()
 
 
 func wear_kit(k: int) -> bool:
+	if world.w.fight:
+		return _try("Зміни набір після бою", "")
 	var target: Array[Item] = []
 	for i in gear.items:
 		if armory.kits[k][1].has(i.id):
@@ -259,4 +351,4 @@ func wear_kit(k: int) -> bool:
 
 func set_effects(on: bool) -> void:
 	armory.effects = on
-	_keep()
+	keep()
