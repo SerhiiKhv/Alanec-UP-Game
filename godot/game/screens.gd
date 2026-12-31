@@ -11,6 +11,18 @@ var _words := Label.new()
 var _toast_tween: Tween
 var _veil := ColorRect.new()
 var _going := false
+var _host := Control.new()
+var _gain := {}
+var _moments := []
+var _notes := []
+var _pay := PanelContainer.new()
+var _pay_tween: Tween
+## Поки триває показ бою, нагороди чекають.
+var hush := false:
+	set(v):
+		hush = v
+		if not v:
+			_deliver.call_deferred()
 
 
 func _ready() -> void:
@@ -28,9 +40,32 @@ func _ready() -> void:
 	_words.add_theme_font_size_override("font_size", 23)
 	_toast.add_child(_words)
 	line.add_child(_toast)
+	_host.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_host.theme = preload("res://ui/amethyst.tres")
+	add_child(_host)
+	var low := CenterContainer.new()
+	low.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	low.offset_top = -86
+	low.offset_bottom = -14
+	low.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pay.theme_type_variation = &"Raised"
+	_pay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pay.modulate.a = 0
+	low.add_child(_pay)
+	add_child(low)
 	add_child(line)
 	add_child(_veil)
 	Game.said.connect(say)
+	Game.earned.connect(func(g: Dictionary) -> void:
+		_gain = g
+		_deliver.call_deferred())
+	Game.noted.connect(func(title: String, text: String, item: Item) -> void:
+		_notes.append([title, text, item])
+		_deliver.call_deferred())
+	Game.grew.connect(func(list: Array) -> void:
+		_moments.append_array(list)
+		_deliver.call_deferred())
 
 
 ## Коротке повідомлення вгорі екрана.
@@ -42,6 +77,42 @@ func say(text: String) -> void:
 	_toast_tween.tween_property(_toast, "modulate:a", 1, .15)
 	_toast_tween.tween_interval(2.2)
 	_toast_tween.tween_property(_toast, "modulate:a", 0, .4)
+
+
+## Вікно поверх будь-якого місця.
+func open(w: GameWindow) -> void:
+	_host.add_child(w)
+
+
+## Усе, що сталося за одну дію, показується разом.
+func _deliver() -> void:
+	if hush or (_gain.is_empty() and _notes.is_empty() and _moments.is_empty()):
+		return
+	if _notes.is_empty() and _moments.is_empty():
+		Ui.clear(_pay)
+		var flow := RewardWindow.gains(_gain)
+		var line := Ui.row([], 22)
+		for k in flow.get_children():
+			_move(k, line)
+		flow.free()
+		_pay.add_child(line)
+		_pay.reset_size()
+		if _pay_tween:
+			_pay_tween.kill()
+		_pay_tween = create_tween()
+		_pay_tween.tween_property(_pay, "modulate:a", 1, .14)
+		_pay_tween.tween_interval(1.5)
+		_pay_tween.tween_property(_pay, "modulate:a", 0, .25)
+	else:
+		open(RewardWindow.new(_moments, _notes, _gain))
+	_gain = {}
+	_notes = []
+	_moments = []
+
+
+static func _move(k: Node, to: Node) -> void:
+	k.get_parent().remove_child(k)
+	to.add_child(k)
 
 
 func go(place: String) -> void:

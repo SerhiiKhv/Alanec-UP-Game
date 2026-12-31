@@ -135,3 +135,26 @@ static func seconds(title: String) -> int:
 	if m == null:
 		return 0
 	return m.get_string(1).to_int() * (1 if m.get_string(2) == "секунд" else 60)
+
+
+const POSES := ["S0", "S2", "S3", "S4", "S7", "S10", "S11", "S12", "S13", "S14", "S15", "S16", "S17", "S18", "S19", "S20", "S21", "S22", "S23", "S24", "S25", "S26",
+	"S27", "S28", "S29", "E1", "E5", "E6", "E8", "E9", "E19", "E20", "E21", "E22", "E23", "E24", "E25", "E26", "E27", "E28", "L4", "L7", "L8", "L9", "L10", "L13", "L16", "L17", "L18"]
+const ENGLISH := {"L0": "vocab", "L1": "listening", "L2": "writing", "L3": "reading", "L5": "speaking", "L6": "writing", "L11": "grammar", "L12": "listening",
+	"L14": "speaking", "L15": "writing", "L19": "speaking"}
+const BOSS_POSES := [["E1", "S0", "L4"], ["E6", "E5", "L10"], ["S3", "L5", "L1"], ["S7", "S4", "L4"]]
+const STAT_NAMES := {"STR": "Сила", "END": "Витривалість", "INT": "Інтелект", "DISC": "Дисципліна"}
+const EQUIPMENT := ["KETTLEBELL", "DUMBBELL", "GRIPPER", "NONE"]
+const EQUIPMENT_NAMES := ["Гиря", "Гантель", "Еспандер", "Без ваги"]
+
+
+## Малюнок вправи за рухом; для решти знак характеристики.
+static func icon(q: Dictionary) -> String:
+	return pose(q.id.trim_prefix("ex_"), q.stat)
+
+
+static func pose(key: String, stat := "DISC") -> String:
+	if key == "x":
+		key = "S12"
+	if key in POSES:
+		return "quest_pose_" + key.to_lower()
+	return "eng_" + ENGLISH[key] if ENGLISH.has(key) else "stat_" + stat.to_lower()

@@ -7,6 +7,8 @@ signal said(text: String)
 signal earned(gain: Dictionary)
 ## Подія з назвою та текстом, іноді з річчю.
 signal noted(title: String, text: String, item: Item)
+## Рядки [назва, пояснення, малюнок, колір]: нові рівні, навички, комплекти.
+signal grew(news: Array)
 signal weather_changed
 
 const KEEP := 6
@@ -19,6 +21,7 @@ var gear := Gear.new()
 var armory := Armory.new()
 var days := Days.new()
 var world := World.new()
+var milestones := Milestones.new()
 var life := Growth.life(0, 0)
 var fight := Growth.fight(0)
 var air := Climate.now()
@@ -183,6 +186,9 @@ func keep() -> void:
 	fields.battleWorldV1 = Wire.write(world.w)
 	days.store(fields)
 	save()
+	var news := milestones.news()
+	if news:
+		grew.emit(news)
 	changed.emit()
 
 
@@ -237,6 +243,7 @@ func _apply(f: Dictionary) -> void:
 	days.load_from(f)
 	relevel()
 	forget_bonuses()
+	milestones.forget()
 
 
 func _open(path: String) -> bool:

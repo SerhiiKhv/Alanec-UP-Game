@@ -159,3 +159,142 @@ static func face(name: String, size: float, round_ := false) -> Control:
 	f.custom_minimum_size = Vector2(size, size)
 	f.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return f
+
+
+## Ряд вкладок. Обрана лишається натиснутою, pick отримує її номер.
+static func tabs(names: Array, now: int, pick: Callable, wide := true) -> HBoxContainer:
+	var line := row([], 7)
+	for i in names.size():
+		var b := button(names[i], pick.bind(i), "", &"Tab")
+		b.toggle_mode = true
+		b.set_pressed_no_signal(i == now)
+		b.pressed.connect(func() -> void: b.set_pressed_no_signal(i == now))
+		b.custom_minimum_size.y = 50
+		if wide:
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(b)
+	return line
+
+
+## Те саме, але з перенесенням на новий рядок.
+static func chips(names: Array, now: int, pick: Callable) -> HFlowContainer:
+	var flow := HFlowContainer.new()
+	for i in names.size():
+		var b := button(names[i], pick.bind(i), "", &"Tab")
+		b.toggle_mode = true
+		b.set_pressed_no_signal(i == now)
+		b.pressed.connect(func() -> void: b.set_pressed_no_signal(i == now))
+		b.custom_minimum_size.y = 46
+		flow.add_child(b)
+	return flow
+
+
+static func wide(c: Control) -> Control:
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return c
+
+
+static func off(b: Button, when: bool) -> Button:
+	b.disabled = when
+	return b
+
+
+## Поле вводу. kind: 0 текст, 1 ціле число, 2 число з комою.
+static func field(words: String, hint: String, limit: int, kind := 0, changed := Callable()) -> LineEdit:
+	var f := LineEdit.new()
+	f.text = words
+	f.placeholder_text = hint
+	f.max_length = limit
+	f.custom_minimum_size.y = 58
+	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	f.virtual_keyboard_type = [LineEdit.KEYBOARD_TYPE_DEFAULT, LineEdit.KEYBOARD_TYPE_NUMBER, LineEdit.KEYBOARD_TYPE_NUMBER_DECIMAL][kind]
+	f.text_changed.connect(func(t: String) -> void:
+		if kind > 0:
+			var fine := ""
+			for c in t:
+				if c.is_valid_int() or (kind == 2 and c in ",."):
+					fine += c
+			if fine != t:
+				var at := f.caret_column
+				f.text = fine
+				f.caret_column = at - 1
+		if changed.is_valid():
+			changed.call(f.text))
+	f.text_submitted.connect(func(_t: String) -> void: f.release_focus())
+	return f
+
+
+## Рядок списку, що відкриває щось: малюнок, назва, пояснення, стрілка.
+static func entry(picture: Control, title: String, note: String, action: Callable, accent := Tone.DIM, style := &"Tab") -> Button:
+	var b := Button.new()
+	b.theme_type_variation = style
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.pressed.connect(action)
+	var words := column([text(title, 21)], 0)
+	if note:
+		words.add_child(text(note, 18, accent))
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var kids: Array = [picture, words] if picture else [words]
+	var arrow := label("›", 32, Tone.GOLD, false)
+	arrow.size_flags_horizontal = Control.SIZE_SHRINK_END
+	kids.append(arrow)
+	return fit(b, row(kids, 12))
+
+
+## Кладе вміст у кнопку й дає їй висоту цього вмісту.
+static func fit(b: Button, inside: Control, pad := Vector2(12, 7)) -> Button:
+	var m := MarginContainer.new()
+	m.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for q: Array in [["left", pad.x], ["right", pad.x], ["top", pad.y], ["bottom", pad.y]]:
+		m.add_theme_constant_override("margin_" + q[0], int(q[1]))
+	m.add_child(inside)
+	_let_through(m)
+	b.add_child(m)
+	var grow := func() -> void: b.custom_minimum_size.y = maxf(52, m.get_combined_minimum_size().y)
+	m.minimum_size_changed.connect(grow)
+	grow.call()
+	return b
+
+
+static func _let_through(node: Node) -> void:
+	if node is Control:
+		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for k in node.get_children():
+		_let_through(k)
+
+
+## Пари «назва: значення» в рядок із великим числом праворуч.
+static func fact(picture: String, name: String, value: String, tone := Tone.IVORY) -> HBoxContainer:
+	var v := label(value, 21, tone, false)
+	v.size_flags_horizontal = Control.SIZE_SHRINK_END
+	var kids := [label(name, 20, Tone.LILAC), v]
+	if picture:
+		kids.push_front(icon(picture, 30))
+	return row(kids)
+
+
+## Сітка однакових карток.
+static func grid(columns: int, kids: Array, gap := 10) -> GridContainer:
+	var g := GridContainer.new()
+	g.columns = columns
+	g.add_theme_constant_override("h_separation", gap)
+	g.add_theme_constant_override("v_separation", gap)
+	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for k: Control in kids:
+		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		g.add_child(k)
+	return g
+
+
+## Велика картинка, що заповнює відведене місце.
+static func picture(name: String, height: float) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = tex(name)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	t.custom_minimum_size.y = height
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.clip_contents = true
+	return t

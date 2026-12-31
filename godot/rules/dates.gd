@@ -38,3 +38,8 @@ static func left(ms: int) -> String:
 	if m >= 1440:
 		return "%d дн. %d год" % [m / 1440, m % 1440 / 60]
 	return "%d год %d хв" % [m / 60, m % 60] if m >= 60 else "%d хв" % m
+
+
+## 1:05:09 або 5:09.
+static func clock(seconds: int) -> String:
+	return "%d:%02d:%02d" % [seconds / 3600, seconds / 60 % 60, seconds % 60] if seconds >= 3600 else "%d:%02d" % [seconds / 60, seconds % 60]

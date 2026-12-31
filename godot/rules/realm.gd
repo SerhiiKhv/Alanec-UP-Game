@@ -185,6 +185,10 @@ static func learn(b: Dictionary, id: String, q: Dictionary) -> bool:
 	return true
 
 
+static func skill_icon(id: String) -> String:
+	return "skill_" + id
+
+
 static func equip(b: Dictionary, id: String) -> bool:
 	var s := War.skill(id)
 	if s.is_empty() or not b.learned.has(id) or not visible(b, s):

@@ -638,9 +638,32 @@ func add_custom(title: String, stat: String, diff: int) -> String:
 	return ""
 
 
+func switch_custom(id: int, on: bool) -> void:
+	for c: Array in customs:
+		if c[0] == id:
+			c[3] = on
+	Game.keep()
+
+
 func remove_custom(id: int) -> void:
 	customs = customs.filter(func(c: Array) -> bool: return c[0] != id)
 	Game.keep()
+
+
+## [XP, золото] за власний квест; нулі, коли три оплачені вже виконано.
+func custom_pay(q: Dictionary) -> Array:
+	if grants.has(q.id):
+		return grants[q.id]
+	if _paid_customs() >= 3:
+		return [0, 0]
+	return [xp_for(q.xp, f.dayDiff), Say.round_up([3, 5, 8][[5, 10, 15].find(q.xp)] * (1.0 + Game.bonuses.gold) * Tasks.XP[f.dayDiff])]
+
+
+## «3 підходи по 12 повторень» із назви завдання на сьогоднішній рівень.
+func amount(e: Dictionary) -> String:
+	var n := bonus_threshold(e)
+	var words: String = e.title.replace("{n}", str(n))
+	return words.get_slice(":", 1).strip_edges() if words.contains(":") else words
 
 
 func _paid_customs() -> int:
@@ -666,10 +689,9 @@ func toggle_custom(id: String) -> void:
 		return
 	var start := Game.balance()
 	var before := Game.life.level
+	var pay := custom_pay(q)
 	done.append(id)
-	if _paid_customs() < 3:
-		var base: int = [3, 5, 8][[5, 10, 15].find(q.xp)]
-		var pay := [xp_for(q.xp, f.dayDiff), Say.round_up(base * (1.0 + Game.bonuses.gold) * Tasks.XP[f.dayDiff])]
+	if pay[0] > 0:
 		_earn(pay[0], q.stat)
 		g.gold += pay[1]
 		grants[id] = pay
@@ -715,8 +737,26 @@ func end_training() -> Array:
 	return out
 
 
+func set_life(key: String, value: Variant) -> void:
+	life[key] = value
+	Game.keep()
+
+
 func practice() -> Dictionary:
 	return Goals.practice(life, epoch, epoch, done)
+
+
+func plan_week(gym: int, study: int) -> void:
+	life.path.gym = gym
+	life.path.study = study
+	Game.keep()
+
+
+## Вільна практика без зміни графіка повторень теж рахується днем англійської.
+func extra_study() -> void:
+	if current() and life.path.extra != epoch:
+		life.path.extra = epoch
+		Game.keep()
 
 
 func set_goal(aim: String, key: String, target: int) -> bool:
@@ -774,6 +814,15 @@ func save_measure(day: String, values: Array) -> void:
 	journal = journal.filter(func(j: Array) -> bool: return j[0] != day)
 	journal.append([day] + values + [photo])
 	journal.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	Game.keep()
+
+
+func mark_photo(day: String) -> void:
+	if not journal.any(func(j: Array) -> bool: return j[0] == day):
+		save_measure(day, ["", "", "", "", ""])
+	for j: Array in journal:
+		if j[0] == day:
+			j[6] = "1"
 	Game.keep()
 
 

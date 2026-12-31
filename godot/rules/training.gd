@@ -418,14 +418,14 @@ static func parse_words(l: Dictionary, topic: String, input: String) -> Dictiona
 	return {"cards": cards, "repeats": repeats, "error": ""}
 
 
-## Чотири відповіді, серед яких немає жодного іншого правильного значення. Порожньо, коли слів замало.
-static func answers(l: Dictionary, w: Array) -> Array:
+## Чотири відповіді з тих самих карток, серед яких лише одна правильна. Порожньо, коли слів замало.
+static func answers(cards: Array, w: Array) -> Array:
 	var right := {}
-	for x: Array in l.words:
+	for x: Array in cards:
 		if x[0].to_lower() == w[0].to_lower():
 			right[x[1].to_lower()] = true
 	var wrong := {}
-	for x: Array in l.words:
+	for x: Array in cards:
 		if not right.has(x[1].to_lower()):
 			wrong[x[1].to_lower()] = x[1]
 	if wrong.is_empty():

@@ -6,6 +6,7 @@ signal closed
 
 var body := MarginContainer.new()
 
+var _center := CenterContainer.new()
 var _card := PanelContainer.new()
 var _title: Label
 var _closing := false
@@ -18,13 +19,12 @@ func _init(title: String, width := 1140.0, height := 0.0) -> void:
 	veil.color = Color(Tone.NIGHT, .66)
 	veil.set_anchors_preset(PRESET_FULL_RECT)
 	add_child(veil)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(PRESET_FULL_RECT)
-	center.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(center)
+	_center.set_anchors_preset(PRESET_FULL_RECT)
+	_center.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_center)
 	_card.theme_type_variation = &"Board"
 	_card.custom_minimum_size = Vector2(width, height if height > 0 else 576.0)
-	center.add_child(_card)
+	_center.add_child(_card)
 	_title = Ui.label(title, 27, Tone.GOLD, false)
 	var line := TextureRect.new()
 	line.texture = Ui.fade(Tone.OLD_GOLD, Color(Tone.OLD_GOLD, 0))
@@ -46,6 +46,17 @@ func _ready() -> void:
 	var t := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	t.tween_property(_card, "modulate:a", 1, .16)
 	t.tween_property(_card, "scale", Vector2.ONE, .24)
+
+
+## Клавіатура телефону не закриває поле, у яке пишуть.
+func _process(dt: float) -> void:
+	var box := get_viewport().gui_get_focus_owner()
+	var rise := 0.0
+	var keys := DisplayServer.virtual_keyboard_get_height() if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) else 0
+	if keys > 0 and box and is_ancestor_of(box) and (box is LineEdit or box is TextEdit):
+		var open := get_viewport_rect().size.y * (1.0 - float(keys) / DisplayServer.window_get_size().y)
+		rise = maxf(0, box.get_global_rect().end.y - _center.position.y + 12 - open)
+	_center.position.y = move_toward(_center.position.y, -rise, dt * 1800)
 
 
 func rename(title: String) -> void:
