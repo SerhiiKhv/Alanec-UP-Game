@@ -1000,81 +1000,80 @@ _data = {
 &"strike": SubResource("Animation_o81gb")
 }
 
-[node name="Golem" type="Node2D" unique_id=302855408]
+[node name="Golem" type="Node2D" unique_id=1194460435]
 texture_filter = 4
 material = SubResource("ShaderMaterial_evjvj")
-position = Vector2(880, 534)
-scale = Vector2(0.585, 0.585)
 script = ExtResource("3_pgh6q")
 tone = Color(1, 0.55, 0.2, 1)
 tint = Color(1.2, 1.14, 1.16, 1)
 stop = Vector2(330, 2)
+size = 0.585
 stand_ins = Dictionary[StringName, StringName]({
 &"cast": &"strike",
 &"mend": &"brace"
 })
 prints = PackedVector3Array(-133, 3, 157, 106, 1, 150, 0, 0, 342)
 
-[node name="Body" type="Node2D" parent="." unique_id=1409876890]
+[node name="Body" type="Node2D" parent="." unique_id=670900859]
 use_parent_material = true
 
-[node name="Skeleton" type="Skeleton2D" parent="Body" unique_id=228057273]
+[node name="Skeleton" type="Skeleton2D" parent="Body" unique_id=1622805070]
 
-[node name="Pelvis" type="Bone2D" parent="Body/Skeleton" unique_id=1631676876]
+[node name="Pelvis" type="Bone2D" parent="Body/Skeleton" unique_id=2080640119]
 position = Vector2(-4, -295)
 rest = Transform2D(1, 0, 0, 1, -4, -295)
 auto_calculate_length_and_angle = false
 length = 50.0
 bone_angle = 90.0
 
-[node name="Torso" type="Bone2D" parent="Body/Skeleton/Pelvis" unique_id=54273292]
+[node name="Torso" type="Bone2D" parent="Body/Skeleton/Pelvis" unique_id=2059091105]
 position = Vector2(0, -34)
 rest = Transform2D(1, 0, 0, 1, 0, -34)
 auto_calculate_length_and_angle = false
 length = 156.0
 bone_angle = -90.0
 
-[node name="UpperArmLeft" type="Bone2D" parent="Body/Skeleton/Pelvis/Torso" unique_id=933036494]
+[node name="UpperArmLeft" type="Bone2D" parent="Body/Skeleton/Pelvis/Torso" unique_id=1488743320]
 position = Vector2(-168, -134)
 rest = Transform2D(1, 0, 0, 1, -168, -134)
 auto_calculate_length_and_angle = false
 length = 128.26535
 bone_angle = 100.784294
 
-[node name="ForeArmLeft" type="Bone2D" parent="Body/Skeleton/Pelvis/Torso/UpperArmLeft" unique_id=1723168420]
+[node name="ForeArmLeft" type="Bone2D" parent="Body/Skeleton/Pelvis/Torso/UpperArmLeft" unique_id=1063573936]
 position = Vector2(-24, 126)
 rest = Transform2D(1, 0, 0, 1, -24, 126)
 auto_calculate_length_and_angle = false
 length = 197.90907
 bone_angle = 104.03623
 
-[node name="Tip" type="Marker2D" parent="Body/Skeleton/Pelvis/Torso/UpperArmLeft/ForeArmLeft" unique_id=2054074755]
+[node name="Tip" type="Marker2D" parent="Body/Skeleton/Pelvis/Torso/UpperArmLeft/ForeArmLeft" unique_id=397783112]
 unique_name_in_owner = true
 position = Vector2(-53, 202)
 
-[node name="Mid" type="Marker2D" parent="Body/Skeleton/Pelvis/Torso/UpperArmLeft/ForeArmLeft" unique_id=1977575570]
+[node name="Mid" type="Marker2D" parent="Body/Skeleton/Pelvis/Torso/UpperArmLeft/ForeArmLeft" unique_id=834693062]
 unique_name_in_owner = true
 position = Vector2(-48, 92)
 
-[node name="UpperArmRight" type="Bone2D" parent="Body/Skeleton/Pelvis/Torso" unique_id=1909394644]
+[node name="UpperArmRight" type="Bone2D" parent="Body/Skeleton/Pelvis/Torso" unique_id=965530800]
 position = Vector2(122, -134)
 rest = Transform2D(1, 0, 0, 1, 122, -134)
 auto_calculate_length_and_angle = false
 length = 122.06556
 bone_angle = 55.007977
 
-[node name="ForeArmRight" type="Bone2D" parent="Body/Skeleton/Pelvis/Torso/UpperArmRight" unique_id=2085284112]
+[node name="ForeArmRight" type="Bone2D" parent="Body/Skeleton/Pelvis/Torso/UpperArmRight" unique_id=1398022365]
 position = Vector2(70, 100)
 rest = Transform2D(1, 0, 0, 1, 70, 100)
 auto_calculate_length_and_angle = false
 length = 213.46663
 bone_angle = 77.00538
 
-[node name="Center" type="Marker2D" parent="Body/Skeleton/Pelvis/Torso" unique_id=733299807]
+[node name="Center" type="Marker2D" parent="Body/Skeleton/Pelvis/Torso" unique_id=1008693457]
 unique_name_in_owner = true
 position = Vector2(0, -71)
 
-[node name="Tab" type="Bone2D" parent="Body/Skeleton/Pelvis" unique_id=396733272]
+[node name="Tab" type="Bone2D" parent="Body/Skeleton/Pelvis" unique_id=836610000]
 position = Vector2(0, -12)
 rest = Transform2D(1, 0, 0, 1, 0, -12)
 auto_calculate_length_and_angle = false
@@ -1087,7 +1086,7 @@ most = 26.0
 sway = 3.0
 sway_speed = 1.5
 
-[node name="ShinLeft" type="Bone2D" parent="Body/Skeleton" unique_id=1039900179]
+[node name="ShinLeft" type="Bone2D" parent="Body/Skeleton" unique_id=1077205521]
 unique_name_in_owner = true
 position = Vector2(-134, -205)
 rest = Transform2D(1, 0, 0, 1, -134, -205)
@@ -1095,7 +1094,7 @@ auto_calculate_length_and_angle = false
 length = 191.04973
 bone_angle = 96.009
 
-[node name="ShinRight" type="Bone2D" parent="Body/Skeleton" unique_id=281511245]
+[node name="ShinRight" type="Bone2D" parent="Body/Skeleton" unique_id=5889344]
 unique_name_in_owner = true
 position = Vector2(96, -195)
 rest = Transform2D(1, 0, 0, 1, 96, -195)
@@ -1103,10 +1102,10 @@ auto_calculate_length_and_angle = false
 length = 182.48288
 bone_angle = 80.537674
 
-[node name="Skin" type="Node2D" parent="Body" unique_id=478018308]
+[node name="Skin" type="Node2D" parent="Body" unique_id=704375050]
 use_parent_material = true
 
-[node name="ShinLeft" type="Polygon2D" parent="Body/Skin" unique_id=1106590894]
+[node name="ShinLeft" type="Polygon2D" parent="Body/Skin" unique_id=1316968907]
 use_parent_material = true
 texture = ExtResource("5_cnxws")
 skeleton = NodePath("../../Skeleton")
@@ -1114,7 +1113,7 @@ polygon = PackedVector2Array(-267, -226, -35, -226, -35, 13, -267, 13)
 uv = PackedVector2Array(1157, 0, 1389, 0, 1389, 239, 1157, 239)
 bones = ["ShinLeft", PackedFloat32Array(1, 1, 1, 1)]
 
-[node name="ShinRight" type="Polygon2D" parent="Body/Skin" unique_id=1754777378]
+[node name="ShinRight" type="Polygon2D" parent="Body/Skin" unique_id=152628361]
 use_parent_material = true
 texture = ExtResource("5_cnxws")
 skeleton = NodePath("../../Skeleton")
@@ -1122,7 +1121,7 @@ polygon = PackedVector2Array(13, -212, 222, -212, 222, 6, 13, 6)
 uv = PackedVector2Array(421, 604, 630, 604, 630, 822, 421, 822)
 bones = ["ShinRight", PackedFloat32Array(1, 1, 1, 1)]
 
-[node name="ThighLeft" type="Polygon2D" parent="Body/Skin" unique_id=657701374]
+[node name="ThighLeft" type="Polygon2D" parent="Body/Skin" unique_id=913922492]
 use_parent_material = true
 texture = ExtResource("5_cnxws")
 skeleton = NodePath("../../Skeleton")
@@ -1130,7 +1129,7 @@ polygon = PackedVector2Array(-181, -308, -25, -308, -25, -160, -181, -160)
 uv = PackedVector2Array(720, 604, 876, 604, 876, 752, 720, 752)
 bones = ["Pelvis", PackedFloat32Array(0.5, 0.5, 0.5, 0.5), "ShinLeft", PackedFloat32Array(0.5, 0.5, 0.5, 0.5)]
 
-[node name="ThighRight" type="Polygon2D" parent="Body/Skin" unique_id=1150846162]
+[node name="ThighRight" type="Polygon2D" parent="Body/Skin" unique_id=201669743]
 use_parent_material = true
 texture = ExtResource("5_cnxws")
 skeleton = NodePath("../../Skeleton")
@@ -1138,7 +1137,7 @@ polygon = PackedVector2Array(18, -303, 131, -303, 131, -161, 18, -161)
 uv = PackedVector2Array(880, 604, 993, 604, 993, 746, 880, 746)
 bones = ["Pelvis", PackedFloat32Array(0.5, 0.5, 0.5, 0.5), "ShinRight", PackedFloat32Array(0.5, 0.5, 0.5, 0.5)]
 
-[node name="Torso" type="Polygon2D" parent="Body/Skin" unique_id=342363705]
+[node name="Torso" type="Polygon2D" parent="Body/Skin" unique_id=437937886]
 use_parent_material = true
 texture = ExtResource("5_cnxws")
 skeleton = NodePath("../../Skeleton")
@@ -1146,7 +1145,7 @@ polygon = PackedVector2Array(-157, -560, 102, -560, 102, -309, -157, -309)
 uv = PackedVector2Array(894, 0, 1153, 0, 1153, 251, 894, 251)
 bones = ["Pelvis/Torso", PackedFloat32Array(1, 1, 1, 1)]
 
-[node name="Pelvis" type="Polygon2D" parent="Body/Skin" unique_id=2091595011]
+[node name="Pelvis" type="Polygon2D" parent="Body/Skin" unique_id=1370915590]
 use_parent_material = true
 texture = ExtResource("5_cnxws")
 skeleton = NodePath("../../Skeleton")
@@ -1154,7 +1153,7 @@ polygon = PackedVector2Array(-151, -345, 111, -345, 111, -230, -151, -230)
 uv = PackedVector2Array(997, 604, 1259, 604, 1259, 719, 997, 719)
 bones = ["Pelvis", PackedFloat32Array(1, 1, 1, 1)]
 
-[node name="Tab" type="Polygon2D" parent="Body/Skin" unique_id=2137887271]
+[node name="Tab" type="Polygon2D" parent="Body/Skin" unique_id=1114516877]
 use_parent_material = true
 texture = ExtResource("5_cnxws")
 skeleton = NodePath("../../Skeleton")
@@ -1162,7 +1161,7 @@ polygon = PackedVector2Array(-44, -316, 38, -316, 38, -105, -44, -105)
 uv = PackedVector2Array(634, 604, 716, 604, 716, 815, 634, 815)
 bones = ["Pelvis/Tab", PackedFloat32Array(1, 1, 1, 1)]
 
-[node name="UpperArmRight" type="Polygon2D" parent="Body/Skin" unique_id=119896578]
+[node name="UpperArmRight" type="Polygon2D" parent="Body/Skin" unique_id=1069931934]
 use_parent_material = true
 texture = ExtResource("5_cnxws")
 skeleton = NodePath("../../Skeleton")
@@ -1170,7 +1169,7 @@ polygon = PackedVector2Array(71, -547, 240, -547, 240, -310, 71, -310)
 uv = PackedVector2Array(0, 604, 169, 604, 169, 841, 0, 841)
 bones = ["Pelvis/Torso/UpperArmRight", PackedFloat32Array(1, 1, 1, 1)]
 
-[node name="ForeArmRight" type="Polygon2D" parent="Body/Skin" unique_id=317888572]
+[node name="ForeArmRight" type="Polygon2D" parent="Body/Skin" unique_id=1020185528]
 use_parent_material = true
 texture = ExtResource("5_cnxws")
 skeleton = NodePath("../../Skeleton")
@@ -1178,7 +1177,7 @@ polygon = PackedVector2Array(125, -413, 299, -413, 299, -126, 125, -126)
 uv = PackedVector2Array(548, 0, 722, 0, 722, 287, 548, 287)
 bones = ["Pelvis/Torso/UpperArmRight/ForeArmRight", PackedFloat32Array(1, 1, 1, 1)]
 
-[node name="UpperArmLeft" type="Polygon2D" parent="Body/Skin" unique_id=1932637543]
+[node name="UpperArmLeft" type="Polygon2D" parent="Body/Skin" unique_id=1893790161]
 use_parent_material = true
 texture = ExtResource("5_cnxws")
 skeleton = NodePath("../../Skeleton")
@@ -1186,7 +1185,7 @@ polygon = PackedVector2Array(-242, -520, -117, -520, -117, -294, -242, -294)
 uv = PackedVector2Array(292, 604, 417, 604, 417, 830, 292, 830)
 bones = ["Pelvis/Torso/UpperArmLeft", PackedFloat32Array(1, 1, 1, 1)]
 
-[node name="ForeArmLeft" type="Polygon2D" parent="Body/Skin" unique_id=2021126761]
+[node name="ForeArmLeft" type="Polygon2D" parent="Body/Skin" unique_id=655095231]
 use_parent_material = true
 texture = ExtResource("5_cnxws")
 skeleton = NodePath("../../Skeleton")
@@ -1194,5 +1193,5 @@ polygon = PackedVector2Array(-313, -377, -149, -377, -149, -117, -313, -117)
 uv = PackedVector2Array(726, 0, 890, 0, 890, 260, 726, 260)
 bones = ["Pelvis/Torso/UpperArmLeft/ForeArmLeft", PackedFloat32Array(1, 1, 1, 1)]
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=586985272]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1753212410]
 libraries/ = SubResource("AnimationLibrary_ma0rx")

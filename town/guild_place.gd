@@ -6,7 +6,7 @@ var _sheet_of := ""
 
 
 func _init() -> void:
-	super("Гільдія", "guild_hall")
+	super("Гільдія", "guild")
 	again = []
 
 
@@ -47,29 +47,17 @@ func _pick(what: String) -> void:
 
 
 func place() -> void:
-	curio(Story.table().curios.guild)
-	for n: Dictionary in _notices():
-		var c := War.row("contracts", n.key)
+	var live := _notices().map(func(n: Dictionary) -> String: return n.key)
+	for b: GuildBill in view.get_node(^"Bills").get_children():
+		b.visible = String(b.name) in live
+		if not b.visible:
+			continue
+		var c := War.row("contracts", b.name)
 		var st := state(c)
-		var b := TextureButton.new()
-		b.texture_normal = bill(n.key)
-		b.ignore_texture_size = true
-		b.stretch_mode = TextureButton.STRETCH_SCALE
-		var a := on_art(n.x - n.w / 2, n.y - n.h / 2)
-		b.position = a
-		b.size = on_art(n.x + n.w / 2, n.y + n.h / 2) - a
-		b.pivot_offset = b.size / 2
-		b.rotation_degrees = n.angle
-		b.modulate = Color(.62, .55, .66) if st[0] == 2 else Color.WHITE
-		b.pressed.connect(_pick.bind(n.key))
-		_spots.add_child(b)
-		var tag := Ui.label(["Нагорода", "✓", c.rank if c.need <= Game.world.w.guild.rep else "◆", "%d/%d" % [Realm.contract_count(Game.world.w, c.key), c.goal]][st[0]], 17, [Tone.MINT, Tone.MINT, Tone.LILAC, Tone.GOLD][st[0]], false)
-		tag.add_theme_constant_override("outline_size", 9)
-		tag.add_theme_color_override("font_outline_color", Tone.NIGHT)
-		tag.position = b.position + Vector2(6, b.size.y - 24)
-		tag.mouse_filter = MOUSE_FILTER_IGNORE
-		_spots.add_child(tag)
-	tag("LIA").spot(.8, .7, "Лія", func() -> void: open(ResidentWindow.new("LIA")), Tone.GOLD, [["gem_book", Tone.MINT]] if Story.can_talk(Game.world.people(), "LIA") else [], "gem_hero")
+		b.mark(["Нагорода", "✓", c.rank if c.need <= Game.world.w.guild.rep else "◆", "%d/%d" % [Realm.contract_count(Game.world.w, c.key), c.goal]][st[0]], [Tone.MINT, Tone.MINT, Tone.LILAC, Tone.GOLD][st[0]], st[0] == 2)
+		if not b.pressed.is_connected(_pick):
+			b.pressed.connect(_pick.bind(String(b.name)))
+	plate("LIA", func() -> void: open(ResidentWindow.new("LIA")), Color.TRANSPARENT, [["gem_book", Tone.MINT]] if Story.can_talk(Game.world.people(), "LIA") else [])
 	if _sheet_of == "list":
 		var list: Array = [Ui.heading("gem_scroll", "Замовлення", "оновлення через " + _reset())]
 		for n: Dictionary in _notices():

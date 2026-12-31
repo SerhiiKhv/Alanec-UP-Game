@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://battle/arenas/arena.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/cinema/cinema_mire.webp" id="2"]
+[ext_resource type="PackedScene" path="res://places/effects/fog.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://places/effects/motes.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://places/effects/rays.tscn" id="5"]
+
+[node name="Mire" instance=ExtResource("1")]
+light = Color(0.5608, 1, 0.7686, 1)
+
+[node name="Picture" parent="." index="0"]
+texture = ExtResource("2")
+
+[node name="Fog1" parent="Effects" index="0" instance=ExtResource("3")]
+modulate = Color(0.6235, 0.8157, 0.7216, 1)
+position = Vector2(627, 234.84)
+scale = Vector2(1.19, 1.19)
+
+[node name="Fog2" parent="Effects" index="1" instance=ExtResource("3")]
+modulate = Color(0.5608, 0.7529, 0.6588, 0.8)
+position = Vector2(501.6, 284.28)
+scale = Vector2(0.99, 0.99)
+
+[node name="Motes" parent="Effects" index="2" instance=ExtResource("4")]
+modulate = Color(0.7843, 1, 0.6039, 1)
+position = Vector2(627, 259.56)
+scale = Vector2(2.18, 2.18)
+
+[node name="Rays" parent="Effects" index="3" instance=ExtResource("5")]
+modulate = Color(0.7216, 1, 0.8471, 0.6)
+position = Vector2(689.7, 0)
+scale = Vector2(1.39, 1.39)

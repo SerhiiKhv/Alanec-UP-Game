@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://places/effects/effect.gd" id="1_tbqpu"]
+[ext_resource type="Texture2D" path="res://places/effects/tex/mote.png" id="2_qfrin"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_bvjkr"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_rencb"]
+offsets = PackedFloat32Array(0, 0.35, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.75, 1, 1, 1, 0)
+
+[node name="Motes" type="Node2D" unique_id=1895899227]
+modulate = Color(1, 0.9137255, 0.65882355, 1)
+script = ExtResource("1_tbqpu")
+
+[node name="Fireflies" type="CPUParticles2D" parent="." unique_id=26990739]
+material = SubResource("CanvasItemMaterial_bvjkr")
+amount = 14
+texture = ExtResource("2_qfrin")
+lifetime = 6.0
+preprocess = 6.0
+lifetime_randomness = 0.5
+local_coords = true
+emission_shape = 3
+emission_rect_extents = Vector2(112.14, 62.3)
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 2.0
+initial_velocity_max = 8.0
+orbit_velocity_min = -0.01
+orbit_velocity_max = 0.01
+scale_amount_min = 0.3
+scale_amount_max = 0.46
+color_ramp = SubResource("Gradient_rencb")

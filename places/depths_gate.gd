@@ -2,7 +2,8 @@ class_name DepthsGate
 extends Scenery
 ## Вхід у підземелля: вибір одного з трьох шляхів.
 
-const SCENES := {"TIDE": "atlas_cave", "FORGE": "trail_fire", "VEIL": "rift_crypt"}
+## Малюнки на картках вибору.
+const PICTURES := {"TIDE": "atlas_cave", "FORGE": "trail_fire", "VEIL": "rift_crypt"}
 const TONES := {"TIDE": Tone.FROST, "FORGE": Tone.PEACH, "VEIL": Tone.LILAC}
 const TASKS := {"TIDE": "порядок рун", "FORGE": "терези", "VEIL": "логіка"}
 const STEPS := ["Варта", "Загадка", "Вибір", "Фінал"]
@@ -12,7 +13,7 @@ var _path := "TIDE"
 
 
 func _init(id: String) -> void:
-	super("Глибини підземель", SCENES.TIDE)
+	super("Глибини підземель", "depths_tide")
 	_id = id
 
 
@@ -34,14 +35,13 @@ func place() -> void:
 	if r.is_empty():
 		close()
 		return
-	place_key = SCENES[_path]
-	picture.texture = Ui.tex(Places.art(place_key))
+	show_scene("depths_" + _path.to_lower())
 	var d := War.row("descents", _path)
 	var left := [steps(1), Ui.text(RegionPlace.tries(r), 19, Tone.GOLD), Ui.text("Після першого бою відкриються зала загадок і три бічні кімнати. Здоров'я, мана й ходи спільні для обох боїв. Відступ або поразка забирає спробу.", 19),
 		Ui.text("%s: %s" % [d.gate, RegionPlace.roles(d.keepers).to_lower()], 19, TONES[_path]), Ui.button("Почати: " + d.title, RegionPlace.fight.bind(_id, _path), "gem_swords")]
 	var right := []
 	for x: Dictionary in War.table().descents:
-		var pic := Ui.picture(SCENES[x.key], 118)
+		var pic := Ui.picture(PICTURES[x.key], 118)
 		pic.size_flags_stretch_ratio = .5
 		var b := Button.new()
 		b.theme_type_variation = &"Raised" if x.key == _path else &"Tab"

@@ -12,6 +12,8 @@ const SCENES := {"TANK": "golem", "GRUNT": "shade", "ASSASSIN": "assassin", "BER
 @export var tint := Color.WHITE
 ## Де ворог зупиняється перед героєм під час удару, пікселі сцени.
 @export var stop := Vector2(170, 0)
+## Розмір на сцені від намальованого.
+@export var size := .6
 ## Зріст на малюнку: над цією точкою висить табличка.
 @export var height := 585.0
 ## Немає власної анімації: котру показати замість неї.
@@ -54,11 +56,11 @@ func _ready() -> void:
 	_raw = body.position.x
 
 
-## Місце на сцені та розмір від намальованого.
-func settle_at(where: Vector2, size: float) -> void:
+## Місце на сцені. times: у скільки разів більший чи менший за звичайного.
+func settle_at(where: Vector2, times: float) -> void:
 	home = where
 	position = where
-	scale *= size
+	scale = Vector2.ONE * size * times
 
 
 ## Рух за змістом: strike, cast, mend, brace, hurt, dodge.

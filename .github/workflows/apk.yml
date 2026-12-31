@@ -50,11 +50,11 @@ jobs:
           ~/godot/godot --headless --path . --script res://tests/compile.gd
           ~/godot/godot --headless --path . --script res://tests/run.gd
           ~/godot/godot --headless --path . --script res://tests/rules.gd
+          ~/godot/godot --headless --path . --script res://tests/places.gd
           ~/godot/godot --headless --path . --audio-driver Dummy --script res://tests/soak.gd
           timeout 180 ~/godot/godot --headless --path . --audio-driver Dummy res://tests/home.tscn
           timeout 180 ~/godot/godot --headless --path . --audio-driver Dummy res://tests/replay.tscn
           timeout 180 ~/godot/godot --headless --fixed-fps 60 --path . --audio-driver Dummy res://tests/war.tscn
-          timeout 180 ~/godot/godot --headless --path . --audio-driver Dummy res://tests/places.tscn
 
       - name: Prepare Android SDK
         run: |

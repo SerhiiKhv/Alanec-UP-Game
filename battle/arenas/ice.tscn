@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://battle/arenas/arena.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/cinema/cinema_ice.webp" id="2"]
+[ext_resource type="PackedScene" path="res://places/effects/fire.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://places/effects/motes.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://places/effects/fog.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://places/effects/snow.tscn" id="6"]
+
+[node name="Ice" instance=ExtResource("1")]
+light = Color(0.6706, 0.9255, 1, 1)
+
+[node name="Picture" parent="." index="0"]
+texture = ExtResource("2")
+
+[node name="Fire1" parent="Effects" index="0" instance=ExtResource("3")]
+position = Vector2(361.15, 222.48)
+scale = Vector2(0.35, 0.35)
+
+[node name="Fire2" parent="Effects" index="1" instance=ExtResource("3")]
+position = Vector2(919.18, 222.48)
+scale = Vector2(0.35, 0.35)
+
+[node name="Motes" parent="Effects" index="2" instance=ExtResource("4")]
+modulate = Color(0.902, 0.9804, 1, 1)
+position = Vector2(627, 185.4)
+scale = Vector2(2.38, 2.38)
+
+[node name="Fog" parent="Effects" index="3" instance=ExtResource("5")]
+modulate = Color(0.8118, 0.8941, 1, 1)
+position = Vector2(627, 259.56)
+scale = Vector2(1.09, 1.09)
+
+[node name="Snow" parent="Effects" index="4" instance=ExtResource("6")]
+position = Vector2(627, 247.2)
+scale = Vector2(1.59, 1.59)

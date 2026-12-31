@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://places/place_view.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/plaza/plaza_district_5.webp" id="2"]
+[ext_resource type="PackedScene" path="res://places/effects/glow.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://places/effects/motes.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://places/effects/rays.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://places/effects/petals.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://places/effects/birds.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://places/place_sign.tscn" id="8"]
+[ext_resource type="Texture2D" path="res://art/gem/gem_eye.svg" id="9"]
+
+[node name="Stable" instance=ExtResource("1")]
+
+[node name="Picture" parent="." index="0"]
+texture = ExtResource("2")
+
+[node name="Glow1" parent="Effects" index="0" instance=ExtResource("3")]
+position = Vector2(50.16, 193.13)
+
+[node name="Glow2" parent="Effects" index="1" instance=ExtResource("3")]
+position = Vector2(354.88, 186.9)
+scale = Vector2(0.8, 0.8)
+
+[node name="Glow3" parent="Effects" index="2" instance=ExtResource("3")]
+position = Vector2(1047.09, 186.9)
+scale = Vector2(0.8, 0.8)
+
+[node name="Glow4" parent="Effects" index="3" instance=ExtResource("3")]
+position = Vector2(1178.76, 74.76)
+scale = Vector2(1.1, 1.1)
+
+[node name="Motes" parent="Effects" index="4" instance=ExtResource("4")]
+modulate = Color(1, 0.9137, 0.6902, 0.8)
+position = Vector2(627, 467.25)
+scale = Vector2(1.5, 1.5)
+
+[node name="Rays" parent="Effects" index="5" instance=ExtResource("5")]
+modulate = Color(1, 0.902, 0.6902, 0.7)
+position = Vector2(551.76, 31.15)
+scale = Vector2(0.9, 0.9)
+
+[node name="Petals" parent="Effects" index="6" instance=ExtResource("6")]
+position = Vector2(539.22, 249.2)
+scale = Vector2(0.6, 0.6)
+
+[node name="Birds" parent="Effects" index="7" instance=ExtResource("7")]
+position = Vector2(627, 249.2)
+scale = Vector2(0.3, 0.3)
+
+[node name="Story" parent="Signs" index="0" instance=ExtResource("8")]
+offset_left = 332.14
+offset_top = 187.82
+offset_right = 380.14
+offset_bottom = 237.82
+icon = ExtResource("9")
+tone = Color(0.7176, 0.9059, 1, 1)
+title = "Ліхтар стаєнь"
+story = "Мідна заслінка відводить світло від очей коней. Стайничий лишає тут вогник до світанку."
+
+[node name="steed_1" parent="Signs" index="1" instance=ExtResource("8")]
+offset_left = 74.13
+offset_top = 405.87
+offset_right = 164.13
+offset_bottom = 455.87
+words = "Зірка"
+
+[node name="steed_2" parent="Signs" index="2" instance=ExtResource("8")]
+offset_left = 368.82
+offset_top = 511.78
+offset_right = 458.82
+offset_bottom = 561.78
+words = "Морок"
+
+[node name="steed_0" parent="Signs" index="3" instance=ExtResource("8")]
+offset_left = 959.54
+offset_top = 430.79
+offset_right = 1071.94
+offset_bottom = 480.79
+words = "Буревій"

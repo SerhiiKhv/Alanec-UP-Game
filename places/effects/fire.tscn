@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://places/effects/effect.gd" id="1_eiky4"]
+[ext_resource type="Texture2D" path="res://places/effects/tex/soft.png" id="2_y82xw"]
+[ext_resource type="Shader" path="res://shaders/flame.gdshader" id="3_aiv7g"]
+[ext_resource type="Texture2D" path="res://battle/fx/tex/noise.png" id="4_fsfa5"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_6sbtb"]
+blend_mode = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_v1dh0"]
+shader = ExtResource("3_aiv7g")
+shader_parameter/noise = ExtResource("4_fsfa5")
+
+[node name="Fire" type="Node2D" unique_id=875443948]
+script = ExtResource("1_eiky4")
+
+[node name="Glow" type="Sprite2D" parent="." unique_id=979005988]
+modulate = Color(1, 0.6039216, 0.23529412, 0.26)
+material = SubResource("CanvasItemMaterial_6sbtb")
+position = Vector2(0, -12.46)
+scale = Vector2(2.5309374, 2.5309374)
+texture = ExtResource("2_y82xw")
+
+[node name="Flame" type="Sprite2D" parent="." unique_id=467569107]
+material = SubResource("ShaderMaterial_v1dh0")
+position = Vector2(0, -16.198)
+scale = Vector2(0.856625, 0.93450004)
+texture = ExtResource("2_y82xw")

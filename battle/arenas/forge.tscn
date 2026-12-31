@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://battle/arenas/arena.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/cinema/cinema_forge.webp" id="2"]
+[ext_resource type="PackedScene" path="res://places/effects/fire.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://places/effects/waterfall.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://places/effects/sparks.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://places/effects/glow.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://places/effects/rays.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://places/effects/smoke.tscn" id="8"]
+
+[node name="Forge" instance=ExtResource("1")]
+light = Color(1, 0.6706, 0.3176, 1)
+
+[node name="Picture" parent="." index="0"]
+texture = ExtResource("2")
+
+[node name="Fire1" parent="Effects" index="0" instance=ExtResource("3")]
+position = Vector2(138.37, 314.88)
+scale = Vector2(0.85, 0.85)
+
+[node name="Fire2" parent="Effects" index="1" instance=ExtResource("3")]
+position = Vector2(603.16, 363.67)
+scale = Vector2(0.85, 0.85)
+
+[node name="Fire3" parent="Effects" index="2" instance=ExtResource("3")]
+position = Vector2(1711.91, 257.23)
+scale = Vector2(0.85, 0.85)
+
+[node name="Waterfall" parent="Effects" index="3" instance=ExtResource("4")]
+modulate = Color(1, 0.6902, 0.2902, 1)
+position = Vector2(745.08, 212.88)
+scale = Vector2(1.71, 1.71)
+
+[node name="Sparks" parent="Effects" index="4" instance=ExtResource("5")]
+position = Vector2(780.56, 425.76)
+scale = Vector2(1.71, 1.71)
+
+[node name="Glow" parent="Effects" index="5" instance=ExtResource("6")]
+modulate = Color(1, 0.5412, 0.1647, 1)
+position = Vector2(780.56, 372.54)
+scale = Vector2(2.85, 2.85)
+
+[node name="Rays" parent="Effects" index="6" instance=ExtResource("7")]
+modulate = Color(0.7804, 0.6078, 1, 0.8)
+position = Vector2(1295.02, 17.74)
+scale = Vector2(1.99, 1.99)
+
+[node name="Smoke" parent="Effects" index="7" instance=ExtResource("8")]
+modulate = Color(0.2902, 0.2275, 0.3529, 0.7)
+position = Vector2(745.08, 177.4)
+scale = Vector2(1.28, 1.28)

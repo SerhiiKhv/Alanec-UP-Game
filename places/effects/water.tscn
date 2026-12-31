@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://places/effects/effect.gd" id="1_brfg3"]
+[ext_resource type="Texture2D" path="res://places/effects/tex/glint.png" id="2_fueo1"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_a8o87"]
+blend_mode = 1
+
+[sub_resource type="Curve" id="Curve_i0iph"]
+_data = [Vector2(0, 0.2), 0.0, 0.0, 0, 0, Vector2(0.5, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.2), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_x6wro"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="Water" type="Node2D" unique_id=1202644213]
+modulate = Color(0.7490196, 0.95686275, 1, 1)
+script = ExtResource("1_brfg3")
+
+[node name="Glints" type="CPUParticles2D" parent="." unique_id=1024291396]
+material = SubResource("CanvasItemMaterial_a8o87")
+amount = 24
+texture = ExtResource("2_fueo1")
+lifetime = 3.7
+preprocess = 3.7
+lifetime_randomness = 0.4
+local_coords = true
+emission_shape = 3
+emission_rect_extents = Vector2(62.3, 14.952001)
+direction = Vector2(1, 0.4)
+spread = 8.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 0.6
+initial_velocity_max = 1.8
+scale_amount_min = 0.22
+scale_amount_max = 0.36
+scale_amount_curve = SubResource("Curve_i0iph")
+color_ramp = SubResource("Gradient_x6wro")

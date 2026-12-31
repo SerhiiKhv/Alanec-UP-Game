@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://places/place_view.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/plaza/plaza_district_4.webp" id="2"]
+[ext_resource type="PackedScene" path="res://places/effects/rays.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://places/effects/smoke.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://places/effects/glow.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://places/effects/petals.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://places/effects/motes.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://places/place_sign.tscn" id="8"]
+[ext_resource type="Texture2D" path="res://art/gem/gem_eye.svg" id="9"]
+
+[node name="Garden" instance=ExtResource("1")]
+
+[node name="Picture" parent="." index="0"]
+texture = ExtResource("2")
+
+[node name="Rays" parent="Effects" index="0" instance=ExtResource("3")]
+position = Vector2(300.96, 12.46)
+scale = Vector2(1.2, 1.2)
+
+[node name="Smoke" parent="Effects" index="1" instance=ExtResource("4")]
+modulate = Color(0.9098, 0.8627, 1, 0.8)
+position = Vector2(328.55, 168.21)
+scale = Vector2(0.45, 0.45)
+
+[node name="Glow1" parent="Effects" index="2" instance=ExtResource("5")]
+modulate = Color(0.498, 0.6902, 1, 1)
+position = Vector2(280.9, 330.19)
+scale = Vector2(0.7, 0.7)
+
+[node name="Glow2" parent="Effects" index="3" instance=ExtResource("5")]
+modulate = Color(0.7529, 0.4196, 1, 1)
+position = Vector2(354.88, 330.19)
+scale = Vector2(0.9, 0.9)
+
+[node name="Glow3" parent="Effects" index="4" instance=ExtResource("5")]
+modulate = Color(0.4902, 1, 0.6902, 1)
+position = Vector2(474.01, 323.96)
+scale = Vector2(0.6, 0.6)
+
+[node name="Petals" parent="Effects" index="5" instance=ExtResource("6")]
+position = Vector2(627, 249.2)
+scale = Vector2(1.2, 1.2)
+
+[node name="Motes" parent="Effects" index="6" instance=ExtResource("7")]
+modulate = Color(0.8471, 1, 0.6902, 0.6)
+position = Vector2(627, 498.4)
+scale = Vector2(1.6, 1.6)
+
+[node name="Story" parent="Signs" index="0" instance=ExtResource("8")]
+offset_left = 328.37
+offset_top = 318.65
+offset_right = 376.37
+offset_bottom = 368.65
+icon = ExtResource("9")
+tone = Color(0.7176, 0.9059, 1, 1)
+title = "Алхімічна колба"
+story = "У склі відбивається бузковий цвіт. На шийці колби лишилася смужка пилку."
+
+[node name="bed_0" parent="Signs" index="1" instance=ExtResource("8")]
+offset_left = 51.06
+offset_top = 511.78
+offset_right = 174.66
+offset_bottom = 561.78
+words = "Грядка 1"
+
+[node name="bed_1" parent="Signs" index="2" instance=ExtResource("8")]
+offset_left = 565.2
+offset_top = 399.64
+offset_right = 688.8
+offset_bottom = 449.64
+words = "Грядка 2"
+
+[node name="bed_2" parent="Signs" index="3" instance=ExtResource("8")]
+offset_left = 1079.34
+offset_top = 511.78
+offset_right = 1202.94
+offset_bottom = 561.78
+words = "Грядка 3"

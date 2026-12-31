@@ -1,0 +1,209 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://places/place_view.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/wide/wide_capital.webp" id="2"]
+[ext_resource type="PackedScene" path="res://places/effects/smoke.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://places/effects/water.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://places/effects/glow.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://places/effects/motes.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://places/effects/birds.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://places/effects/petals.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://places/effects/weather.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://places/place_sign.tscn" id="10"]
+
+[node name="Capital" instance=ExtResource("1")]
+
+[node name="Picture" parent="." index="0"]
+texture = ExtResource("2")
+
+[node name="Smoke1" parent="Effects" index="0" instance=ExtResource("3")]
+position = Vector2(113.54, 510.02)
+
+[node name="Smoke2" parent="Effects" index="1" instance=ExtResource("3")]
+position = Vector2(145.47, 501.15)
+scale = Vector2(0.78, 0.78)
+
+[node name="Smoke3" parent="Effects" index="2" instance=ExtResource("3")]
+position = Vector2(1605.47, 532.2)
+scale = Vector2(0.64, 0.64)
+
+[node name="Water1" parent="Effects" index="3" instance=ExtResource("4")]
+position = Vector2(542.84, 416.89)
+scale = Vector2(0.5, 0.5)
+
+[node name="Glow1" parent="Effects" index="4" instance=ExtResource("5")]
+modulate = Color(1, 0.898, 0.5412, 1)
+position = Vector2(1529.19, 141.92)
+scale = Vector2(2.14, 2.14)
+
+[node name="Glow2" parent="Effects" index="5" instance=ExtResource("5")]
+modulate = Color(0.7804, 0.6078, 1, 1)
+position = Vector2(164.98, 314.88)
+scale = Vector2(1.42, 1.42)
+
+[node name="Glow3" parent="Effects" index="6" instance=ExtResource("5")]
+position = Vector2(945.54, 443.5)
+scale = Vector2(0.71, 0.71)
+
+[node name="Glow4" parent="Effects" index="7" instance=ExtResource("5")]
+position = Vector2(1259.54, 443.5)
+scale = Vector2(0.71, 0.71)
+
+[node name="Glow5" parent="Effects" index="8" instance=ExtResource("5")]
+modulate = Color(0.6902, 0.4196, 1, 1)
+position = Vector2(665.25, 620.9)
+scale = Vector2(1.57, 1.57)
+
+[node name="Motes1" parent="Effects" index="9" instance=ExtResource("6")]
+position = Vector2(1064.4, 638.64)
+scale = Vector2(1.42, 1.42)
+when = 2
+
+[node name="Motes2" parent="Effects" index="10" instance=ExtResource("6")]
+position = Vector2(1649.82, 337.06)
+scale = Vector2(1.14, 1.14)
+when = 2
+
+[node name="Birds" parent="Effects" index="11" instance=ExtResource("7")]
+position = Vector2(745.08, 79.83)
+when = 1
+
+[node name="Petals1" parent="Effects" index="12" instance=ExtResource("8")]
+modulate = Color(0.8863, 0.651, 1, 0.7)
+position = Vector2(585.42, 310.45)
+scale = Vector2(1.14, 1.14)
+
+[node name="Petals2" parent="Effects" index="13" instance=ExtResource("8")]
+modulate = Color(0.8863, 0.651, 1, 0.7)
+position = Vector2(1454.68, 665.25)
+scale = Vector2(1.14, 1.14)
+
+[node name="Water2" parent="Effects" index="14" instance=ExtResource("4")]
+position = Vector2(24.84, 212.88)
+scale = Vector2(0.28, 0.28)
+
+[node name="Weather" parent="Effects" index="15" instance=ExtResource("9")]
+position = Vector2(887, 443.5)
+scale = Vector2(1.42, 1.42)
+
+[node name="Dust" parent="." index="2"]
+position = Vector2(887, 470.11)
+scale = Vector2(1.41, 1.42)
+
+[node name="Shade" parent="." index="3"]
+offset_right = 1774.0
+offset_bottom = 887.0
+
+[node name="Signs" parent="." index="4"]
+offset_right = 1774.0
+offset_bottom = 887.0
+
+[node name="palace" parent="Signs" index="0" instance=ExtResource("10")]
+offset_left = 799.36
+offset_top = 200.13
+offset_right = 1034.96
+offset_bottom = 250.13
+scale = Vector2(1.36, 1.36)
+pivot_offset = Vector2(117.8, 50)
+words = "Королівський палац"
+tone = Color(0.8706, 0.8118, 0.9176, 1)
+
+[node name="coliseum" parent="Signs" index="1" instance=ExtResource("10")]
+offset_left = 300.37
+offset_top = 224.08
+offset_right = 412.77
+offset_bottom = 274.08
+scale = Vector2(1.36, 1.36)
+pivot_offset = Vector2(56.2, 50)
+words = "Колізей"
+
+[node name="temple" parent="Signs" index="2" instance=ExtResource("10")]
+offset_left = 1473.82
+offset_top = 224.08
+offset_right = 1552.62
+offset_bottom = 274.08
+scale = Vector2(1.36, 1.36)
+pivot_offset = Vector2(39.4, 50)
+words = "Храм"
+
+[node name="library" parent="Signs" index="3" instance=ExtResource("10")]
+offset_left = 104.4
+offset_top = 373.99
+offset_right = 250.4
+offset_bottom = 423.99
+scale = Vector2(1.36, 1.36)
+pivot_offset = Vector2(73, 50)
+words = "Бібліотека"
+
+[node name="market" parent="Signs" index="4" instance=ExtResource("10")]
+offset_left = 453.04
+offset_top = 484.86
+offset_right = 632.64
+offset_bottom = 534.86
+scale = Vector2(1.36, 1.36)
+pivot_offset = Vector2(89.8, 50)
+words = "Ринкова площа"
+
+[node name="guild" parent="Signs" index="5" instance=ExtResource("10")]
+offset_left = 901.76
+offset_top = 461.8
+offset_right = 1014.16
+offset_bottom = 511.8
+scale = Vector2(1.36, 1.36)
+pivot_offset = Vector2(56.2, 50)
+words = "Гільдія"
+
+[node name="bank" parent="Signs" index="6" instance=ExtResource("10")]
+offset_left = 1230.78
+offset_top = 392.61
+offset_right = 1309.58
+offset_bottom = 442.61
+scale = Vector2(1.36, 1.36)
+pivot_offset = Vector2(39.4, 50)
+words = "Банк"
+
+[node name="garden" parent="Signs" index="7" instance=ExtResource("10")]
+offset_left = 1533.69
+offset_top = 408.58
+offset_right = 1702.09
+offset_bottom = 458.58
+scale = Vector2(1.36, 1.36)
+pivot_offset = Vector2(84.2, 50)
+words = "Сад алхіміка"
+
+[node name="tavern" parent="Signs" index="8" instance=ExtResource("10")]
+offset_left = 160.23
+offset_top = 622.35
+offset_right = 272.63
+offset_bottom = 672.35
+scale = Vector2(1.36, 1.36)
+pivot_offset = Vector2(56.2, 50)
+words = "Таверна"
+
+[node name="dark" parent="Signs" index="9" instance=ExtResource("10")]
+offset_left = 575.73
+offset_top = 618.8
+offset_right = 744.13
+offset_bottom = 668.8
+scale = Vector2(1.36, 1.36)
+pivot_offset = Vector2(84.2, 50)
+words = "Чорний ринок"
+tone = Color(0.8706, 0.8118, 0.9176, 1)
+
+[node name="home" parent="Signs" index="10" instance=ExtResource("10")]
+offset_left = 1047.51
+offset_top = 735.88
+offset_right = 1148.71
+offset_bottom = 785.88
+scale = Vector2(1.36, 1.36)
+pivot_offset = Vector2(50.6, 50)
+words = "Маєток"
+
+[node name="stable" parent="Signs" index="11" instance=ExtResource("10")]
+offset_left = 1512.29
+offset_top = 624.12
+offset_right = 1613.49
+offset_bottom = 674.12
+scale = Vector2(1.36, 1.36)
+pivot_offset = Vector2(50.6, 50)
+words = "Стійла"

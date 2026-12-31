@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://battle/arenas/arena.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/cinema/cinema_vault.webp" id="2"]
+[ext_resource type="PackedScene" path="res://places/effects/glow.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://places/effects/motes.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://places/effects/sparks.tscn" id="5"]
+
+[node name="Vault" instance=ExtResource("1")]
+light = Color(1, 0.7647, 0.2745, 1)
+
+[node name="Picture" parent="." index="0"]
+texture = ExtResource("2")
+
+[node name="Glow1" parent="Effects" index="0" instance=ExtResource("3")]
+modulate = Color(1, 0.7843, 0.2902, 1)
+position = Vector2(627, 135.96)
+scale = Vector2(1.98, 1.98)
+
+[node name="Motes" parent="Effects" index="1" instance=ExtResource("4")]
+modulate = Color(1, 0.8784, 0.5412, 1)
+position = Vector2(627, 216.3)
+scale = Vector2(1.98, 1.98)
+
+[node name="Glow2" parent="Effects" index="2" instance=ExtResource("3")]
+position = Vector2(175.56, 142.14)
+scale = Vector2(0.99, 0.99)
+
+[node name="Glow3" parent="Effects" index="3" instance=ExtResource("3")]
+position = Vector2(1059.63, 142.14)
+scale = Vector2(0.99, 0.99)
+
+[node name="Glow4" parent="Effects" index="4" instance=ExtResource("3")]
+position = Vector2(388.74, 197.76)
+scale = Vector2(0.79, 0.79)
+
+[node name="Glow5" parent="Effects" index="5" instance=ExtResource("3")]
+modulate = Color(0.3098, 0.902, 0.8784, 1)
+position = Vector2(445.17, 49.44)
+scale = Vector2(1.19, 1.19)
+
+[node name="Glow6" parent="Effects" index="6" instance=ExtResource("3")]
+modulate = Color(0.3098, 0.902, 0.8784, 1)
+position = Vector2(865.26, 49.44)
+scale = Vector2(1.19, 1.19)
+
+[node name="Sparks" parent="Effects" index="7" instance=ExtResource("5")]
+modulate = Color(1, 0.8431, 0.4157, 0.7)
+position = Vector2(627, 278.1)
+scale = Vector2(0.69, 0.69)

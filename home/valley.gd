@@ -127,5 +127,5 @@ func _draw_birds() -> void:
 		if way < 0 or way > 1:
 			continue
 		var at := Vector2(747 + 614 * way, 114 - 46 * sin(way * PI) + (1 if i % 2 == 0 else -1) * i * 6 + sin(_t * 1.6 + i) * 6)
-		LivingArt.bird(_birds, at, deg_to_rad(-13 + 26 * way), (16 - i * 1.1) * (1 - way * .32), _t + i * .2, Color(Color("28243d"), .78 * minf(1, minf(way, 1 - way) * 7)))
+		Flock.bird(_birds, at, deg_to_rad(-13 + 26 * way), (16 - i * 1.1) * (1 - way * .32), _t + i * .2, Color(Color("28243d"), .78 * minf(1, minf(way, 1 - way) * 7)))
 	_birds.draw_set_transform(Vector2.ZERO)

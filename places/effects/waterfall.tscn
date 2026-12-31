@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://places/effects/effect.gd" id="1_epht0"]
+[ext_resource type="Texture2D" path="res://places/effects/tex/streak.png" id="2_ihofx"]
+[ext_resource type="Texture2D" path="res://places/effects/tex/smoke.png" id="3_u6h1o"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_igtbo"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_bpe8l"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.6, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="Curve_sufl3"]
+_data = [Vector2(0, 0.45), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_qwful"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.4, 1, 1, 1, 0)
+
+[node name="Waterfall" type="Node2D" unique_id=783094847]
+modulate = Color(0.8392157, 0.9647059, 1, 1)
+script = ExtResource("1_epht0")
+
+[node name="Streams" type="CPUParticles2D" parent="." unique_id=1319799062]
+material = SubResource("CanvasItemMaterial_igtbo")
+amount = 30
+texture = ExtResource("2_ihofx")
+lifetime = 1.7
+preprocess = 1.7
+local_coords = true
+emission_shape = 3
+emission_rect_extents = Vector2(16.198, 1)
+direction = Vector2(0, 1)
+spread = 0.0
+gravity = Vector2(0, 47)
+initial_velocity_min = 9.0
+initial_velocity_max = 16.0
+scale_amount_min = 0.36
+scale_amount_max = 0.5
+color_ramp = SubResource("Gradient_bpe8l")
+
+[node name="Mist" type="CPUParticles2D" parent="." unique_id=1583002909]
+position = Vector2(0, 87.22)
+scale = Vector2(1, 0.55)
+amount = 5
+texture = ExtResource("3_u6h1o")
+lifetime = 6.2
+preprocess = 6.2
+local_coords = true
+emission_shape = 3
+emission_rect_extents = Vector2(13.706, 2)
+direction = Vector2(0, -1)
+spread = 40.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 3.5
+scale_amount_min = 0.3
+scale_amount_max = 0.5
+scale_amount_curve = SubResource("Curve_sufl3")
+color_ramp = SubResource("Gradient_qwful")

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://places/effects/effect.gd" id="1_qb3pa"]
+[ext_resource type="Texture2D" path="res://places/effects/tex/flake.png" id="2_ba1oc"]
+
+[sub_resource type="Gradient" id="Gradient_pj4fe"]
+offsets = PackedFloat32Array(0, 0.15, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.95, 1, 1, 1, 0.95, 1, 1, 1, 0)
+
+[node name="Snow" type="Node2D" unique_id=531304460]
+script = ExtResource("1_qb3pa")
+
+[node name="Flakes" type="CPUParticles2D" parent="." unique_id=1859989199]
+amount = 80
+texture = ExtResource("2_ba1oc")
+lifetime = 12.0
+preprocess = 12.0
+lifetime_randomness = 0.3
+local_coords = true
+emission_shape = 3
+emission_rect_extents = Vector2(420, 150)
+direction = Vector2(-0.3, 1)
+spread = 22.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 14.0
+initial_velocity_max = 26.0
+scale_amount_min = 0.08
+scale_amount_max = 0.22
+color_ramp = SubResource("Gradient_pj4fe")

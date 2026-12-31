@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://battle/arenas/arena.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/cinema/cinema_cave.webp" id="2"]
+[ext_resource type="PackedScene" path="res://places/effects/waterfall.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://places/effects/water.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://places/effects/glow.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://places/effects/motes.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://places/effects/fog.tscn" id="7"]
+
+[node name="Cave" instance=ExtResource("1")]
+light = Color(0.5373, 0.8627, 1, 1)
+
+[node name="Picture" parent="." index="0"]
+texture = ExtResource("2")
+
+[node name="Waterfall1" parent="Effects" index="0" instance=ExtResource("3")]
+position = Vector2(614.46, 74.16)
+scale = Vector2(1.79, 1.79)
+
+[node name="Waterfall2" parent="Effects" index="1" instance=ExtResource("3")]
+position = Vector2(463.98, 154.5)
+scale = Vector2(0.79, 0.79)
+
+[node name="Water" parent="Effects" index="2" instance=ExtResource("4")]
+position = Vector2(627, 253.38)
+scale = Vector2(1.39, 1.39)
+
+[node name="Glow1" parent="Effects" index="3" instance=ExtResource("5")]
+modulate = Color(0.3725, 0.8471, 1, 0.7)
+position = Vector2(100.32, 185.4)
+scale = Vector2(1.98, 1.98)
+
+[node name="Glow2" parent="Effects" index="4" instance=ExtResource("5")]
+modulate = Color(0.6902, 0.4196, 1, 0.7)
+position = Vector2(1191.3, 203.94)
+scale = Vector2(1.79, 1.79)
+
+[node name="Motes" parent="Effects" index="5" instance=ExtResource("6")]
+modulate = Color(0.7255, 0.9255, 1, 1)
+position = Vector2(627, 216.3)
+scale = Vector2(2.18, 2.18)
+
+[node name="Fog" parent="Effects" index="6" instance=ExtResource("7")]
+modulate = Color(0.5608, 0.7843, 1, 0.6)
+position = Vector2(627, 259.56)
+scale = Vector2(0.89, 0.89)

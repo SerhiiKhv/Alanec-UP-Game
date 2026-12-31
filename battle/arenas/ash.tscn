@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://battle/arenas/arena.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/cinema/cinema_ash.webp" id="2"]
+[ext_resource type="PackedScene" path="res://places/effects/sparks.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://places/effects/glow.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://places/effects/smoke.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://places/effects/fog.tscn" id="6"]
+
+[node name="Ash" instance=ExtResource("1")]
+light = Color(1, 0.6039, 0.4078, 1)
+
+[node name="Picture" parent="." index="0"]
+texture = ExtResource("2")
+
+[node name="Sparks1" parent="Effects" index="0" instance=ExtResource("3")]
+position = Vector2(840.18, 74.16)
+scale = Vector2(1.29, 1.29)
+
+[node name="Glow1" parent="Effects" index="1" instance=ExtResource("4")]
+modulate = Color(1, 0.4157, 0.1647, 1)
+position = Vector2(840.18, 74.16)
+scale = Vector2(2.18, 2.18)
+
+[node name="Smoke1" parent="Effects" index="2" instance=ExtResource("5")]
+modulate = Color(0.2902, 0.1647, 0.1882, 1)
+position = Vector2(833.91, 37.08)
+scale = Vector2(1.79, 1.79)
+
+[node name="Glow2" parent="Effects" index="3" instance=ExtResource("4")]
+modulate = Color(1, 0.5412, 0.2275, 1)
+position = Vector2(175.56, 191.58)
+scale = Vector2(1.29, 1.29)
+
+[node name="Glow3" parent="Effects" index="4" instance=ExtResource("4")]
+modulate = Color(1, 0.5412, 0.2275, 1)
+position = Vector2(1097.25, 191.58)
+scale = Vector2(1.29, 1.29)
+
+[node name="Smoke2" parent="Effects" index="5" instance=ExtResource("5")]
+modulate = Color(0.3529, 0.2667, 0.2824, 1)
+position = Vector2(338.58, 92.7)
+scale = Vector2(0.79, 0.79)
+
+[node name="Sparks2" parent="Effects" index="6" instance=ExtResource("3")]
+modulate = Color(1, 0.6039, 0.2353, 0.7)
+position = Vector2(376.2, 370.8)
+scale = Vector2(1.98, 1.98)
+
+[node name="Sparks3" parent="Effects" index="7" instance=ExtResource("3")]
+modulate = Color(1, 0.6039, 0.2353, 0.7)
+position = Vector2(1003.2, 401.7)
+scale = Vector2(1.98, 1.98)
+
+[node name="Fog" parent="Effects" index="8" instance=ExtResource("6")]
+modulate = Color(0.4784, 0.2902, 0.2902, 0.6)
+position = Vector2(627, 259.56)
+scale = Vector2(0.99, 0.99)

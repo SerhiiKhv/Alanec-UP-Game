@@ -707,26 +707,25 @@ _data = {
 &"strike": SubResource("Animation_bj1h4")
 }
 
-[node name="Ember" type="Node2D" unique_id=1262527007]
+[node name="Ember" type="Node2D" unique_id=1769425266]
 texture_filter = 4
 material = SubResource("ShaderMaterial_nr3he")
-position = Vector2(880, 534)
-scale = Vector2(1.152, 1.152)
 script = ExtResource("3_y1toc")
 tone = Color(1, 0.46, 0.12, 1)
 tint = Color(1.14, 1.1, 1.14, 1)
 stop = Vector2(188, -2)
+size = 1.1520000000000001
 height = 323.0
 prints = PackedVector3Array(0, 2, 112.84722)
 
-[node name="Body" type="Node2D" parent="." unique_id=1096970734]
+[node name="Body" type="Node2D" parent="." unique_id=1109390883]
 use_parent_material = true
 
-[node name="Echoes" type="Node2D" parent="Body" unique_id=1725651566]
+[node name="Echoes" type="Node2D" parent="Body" unique_id=2039369307]
 visible = false
 use_parent_material = true
 
-[node name="Echo3" type="Sprite2D" parent="Body/Echoes" unique_id=99525265]
+[node name="Echo3" type="Sprite2D" parent="Body/Echoes" unique_id=1618087508]
 modulate = Color(1, 1, 1, 0.067)
 use_parent_material = true
 position = Vector2(104.16667, -5.2083335)
@@ -739,7 +738,7 @@ script = ExtResource("5_q03xg")
 feet = PackedVector3Array(181, 331, 323, 195.5, 318, 248, 160, 325, 316, 203.5, 309, 218, 161, 334, 314, 205, 337, 324)
 zoom = PackedFloat32Array(1, 0.96, 1, 1.12, 0.98, 1)
 
-[node name="Echo2" type="Sprite2D" parent="Body/Echoes" unique_id=243322084]
+[node name="Echo2" type="Sprite2D" parent="Body/Echoes" unique_id=1745484901]
 modulate = Color(1, 1, 1, 0.1)
 use_parent_material = true
 position = Vector2(69.44445, -3.4722223)
@@ -752,7 +751,7 @@ script = ExtResource("5_q03xg")
 feet = PackedVector3Array(181, 331, 323, 195.5, 318, 248, 160, 325, 316, 203.5, 309, 218, 161, 334, 314, 205, 337, 324)
 zoom = PackedFloat32Array(1, 0.96, 1, 1.12, 0.98, 1)
 
-[node name="Echo1" type="Sprite2D" parent="Body/Echoes" unique_id=1227355593]
+[node name="Echo1" type="Sprite2D" parent="Body/Echoes" unique_id=581008435]
 modulate = Color(1, 1, 1, 0.2)
 use_parent_material = true
 position = Vector2(34.722225, -1.7361112)
@@ -765,10 +764,10 @@ script = ExtResource("5_q03xg")
 feet = PackedVector3Array(181, 331, 323, 195.5, 318, 248, 160, 325, 316, 203.5, 309, 218, 161, 334, 314, 205, 337, 324)
 zoom = PackedFloat32Array(1, 0.96, 1, 1.12, 0.98, 1)
 
-[node name="Pose" type="Node2D" parent="Body" unique_id=98677150]
+[node name="Pose" type="Node2D" parent="Body" unique_id=520151116]
 use_parent_material = true
 
-[node name="Before" type="Sprite2D" parent="Body/Pose" unique_id=222837875]
+[node name="Before" type="Sprite2D" parent="Body/Pose" unique_id=2049363388]
 unique_name_in_owner = true
 visible = false
 use_parent_material = true
@@ -781,7 +780,7 @@ script = ExtResource("5_q03xg")
 feet = PackedVector3Array(181, 331, 323, 195.5, 318, 248, 160, 325, 316, 203.5, 309, 218, 161, 334, 314, 205, 337, 324)
 zoom = PackedFloat32Array(1, 0.96, 1, 1.12, 0.98, 1)
 
-[node name="Sprite" type="Sprite2D" parent="Body/Pose" unique_id=2111588913]
+[node name="Sprite" type="Sprite2D" parent="Body/Pose" unique_id=793158553]
 unique_name_in_owner = true
 use_parent_material = true
 texture = ExtResource("4_0m77v")
@@ -793,20 +792,20 @@ script = ExtResource("5_q03xg")
 feet = PackedVector3Array(181, 331, 323, 195.5, 318, 248, 160, 325, 316, 203.5, 309, 218, 161, 334, 314, 205, 337, 324)
 zoom = PackedFloat32Array(1, 0.96, 1, 1.12, 0.98, 1)
 
-[node name="Arc" type="Node2D" parent="Body" unique_id=1187653691]
+[node name="Arc" type="Node2D" parent="Body" unique_id=1318525543]
 position = Vector2(-8.680555, -185.12)
 
-[node name="Tip" type="Marker2D" parent="Body/Arc" unique_id=2023260690]
+[node name="Tip" type="Marker2D" parent="Body/Arc" unique_id=216715440]
 unique_name_in_owner = true
 position = Vector2(234.96, 0)
 
-[node name="Mid" type="Marker2D" parent="Body/Arc" unique_id=406929745]
+[node name="Mid" type="Marker2D" parent="Body/Arc" unique_id=1284485699]
 unique_name_in_owner = true
 position = Vector2(128.16, 0)
 
-[node name="Center" type="Marker2D" parent="Body" unique_id=1633321039]
+[node name="Center" type="Marker2D" parent="Body" unique_id=843736544]
 unique_name_in_owner = true
 position = Vector2(-5.2083335, -187.34)
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=866918552]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1684791648]
 libraries/ = SubResource("AnimationLibrary_dnc8m")

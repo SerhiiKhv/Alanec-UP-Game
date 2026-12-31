@@ -1,0 +1,170 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://places/place_view.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/guild/guild_hall.webp" id="2"]
+[ext_resource type="PackedScene" path="res://places/effects/fire.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://places/effects/sparks.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://places/effects/glow.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://places/effects/motes.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://places/place_sign.tscn" id="7"]
+[ext_resource type="Texture2D" path="res://art/gem/gem_eye.svg" id="8"]
+[ext_resource type="Texture2D" path="res://art/gem/gem_hero.svg" id="9"]
+[ext_resource type="PackedScene" path="res://places/guild_bill.tscn" id="10"]
+
+[node name="Guild" instance=ExtResource("1")]
+
+[node name="Picture" parent="." index="0"]
+texture = ExtResource("2")
+
+[node name="Fire" parent="Effects" index="0" instance=ExtResource("3")]
+position = Vector2(867.69, 465.3)
+scale = Vector2(1.49, 1.49)
+
+[node name="Sparks" parent="Effects" index="1" instance=ExtResource("4")]
+position = Vector2(867.69, 448.38)
+scale = Vector2(0.95, 0.95)
+
+[node name="Glow1" parent="Effects" index="2" instance=ExtResource("5")]
+position = Vector2(525.81, 600.66)
+scale = Vector2(2.04, 2.04)
+
+[node name="Glow2" parent="Effects" index="3" instance=ExtResource("5")]
+position = Vector2(811.95, 109.98)
+scale = Vector2(1.9, 1.9)
+
+[node name="Glow3" parent="Effects" index="4" instance=ExtResource("5")]
+position = Vector2(510.95, 42.3)
+scale = Vector2(1.09, 1.09)
+
+[node name="Glow4" parent="Effects" index="5" instance=ExtResource("5")]
+position = Vector2(1830.13, 236.88)
+scale = Vector2(1.09, 1.09)
+
+[node name="Glow5" parent="Effects" index="6" instance=ExtResource("5")]
+position = Vector2(1830.13, 414.54)
+scale = Vector2(0.95, 0.95)
+
+[node name="Motes" parent="Effects" index="7" instance=ExtResource("6")]
+modulate = Color(1, 0.851, 0.6275, 0.5)
+position = Vector2(1114.8, 338.4)
+scale = Vector2(1.63, 1.63)
+
+[node name="Dust" parent="." index="2"]
+position = Vector2(929, 448.38)
+scale = Vector2(1.48, 1.36)
+
+[node name="Shade" parent="." index="3"]
+offset_right = 1858.0
+offset_bottom = 846.0
+
+[node name="Signs" parent="." index="4"]
+offset_right = 1858.0
+offset_bottom = 846.0
+
+[node name="Story" parent="Signs" index="0" instance=ExtResource("7")]
+offset_left = 1219
+offset_top = 528.1
+offset_right = 1267
+offset_bottom = 578.1
+scale = Vector2(1.41, 1.41)
+pivot_offset = Vector2(24, 50)
+icon = ExtResource("8")
+tone = Color(0.7176, 0.9059, 1, 1)
+title = "Перо літописця"
+story = "На кінчику пера ще блищить чорнило. У розгорнутому реєстрі записують звіти патрулів."
+
+[node name="LIA" parent="Signs" index="1" instance=ExtResource("7")]
+offset_left = 1435.6
+offset_top = 578.86
+offset_right = 1537.2
+offset_bottom = 628.86
+scale = Vector2(1.41, 1.41)
+pivot_offset = Vector2(50.8, 50)
+words = "Лія"
+icon = ExtResource("9")
+
+[node name="Bills" type="Control" parent="." index="5"]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="PATROL" parent="Bills" index="0" instance=ExtResource("10")]
+offset_left = 54.81
+offset_top = 164.97
+offset_right = 194.16
+offset_bottom = 290.18
+rotation = -0.07
+pivot_offset = Vector2(69.68, 62.6)
+bill = 0
+
+[node name="GHOST" parent="Bills" index="1" instance=ExtResource("10")]
+offset_left = 210.88
+offset_top = 196.27
+offset_right = 350.23
+offset_bottom = 321.48
+rotation = 0.09
+pivot_offset = Vector2(69.68, 62.6)
+bill = 1
+
+[node name="RIFTS" parent="Bills" index="2" instance=ExtResource("10")]
+offset_left = 368.81
+offset_top = 235.19
+offset_right = 508.16
+offset_bottom = 345.17
+rotation = 0.07
+pivot_offset = Vector2(69.68, 54.99)
+bill = 2
+
+[node name="ELITE" parent="Bills" index="3" instance=ExtResource("10")]
+offset_left = 43.66
+offset_top = 303.71
+offset_right = 183.01
+offset_bottom = 428.92
+rotation = 0.03
+pivot_offset = Vector2(69.68, 62.6)
+bill = 3
+
+[node name="PURE" parent="Bills" index="4" instance=ExtResource("10")]
+offset_left = 205.31
+offset_top = 323.17
+offset_right = 344.66
+offset_bottom = 448.38
+rotation = -0.07
+pivot_offset = Vector2(69.68, 62.6)
+bill = 4
+
+[node name="WORLD" parent="Bills" index="5" instance=ExtResource("10")]
+offset_left = 370.67
+offset_top = 350.24
+offset_right = 510.02
+offset_bottom = 460.22
+rotation = -0.05
+pivot_offset = Vector2(69.68, 54.99)
+bill = 5
+
+[node name="CREST" parent="Bills" index="6" instance=ExtResource("10")]
+offset_left = 47.38
+offset_top = 448.38
+offset_right = 186.73
+offset_bottom = 573.59
+rotation = -0.05
+pivot_offset = Vector2(69.68, 62.6)
+bill = 6
+
+[node name="WATCH" parent="Bills" index="7" instance=ExtResource("10")]
+offset_left = 196.02
+offset_top = 453.46
+offset_right = 335.37
+offset_bottom = 578.66
+rotation = 0.05
+pivot_offset = Vector2(69.68, 62.6)
+bill = 7
+
+[node name="RESCUE" parent="Bills" index="8" instance=ExtResource("10")]
+offset_left = 339.08
+offset_top = 466.15
+offset_right = 478.44
+offset_bottom = 576.13
+rotation = -0.03
+pivot_offset = Vector2(69.68, 54.99)
+bill = 8

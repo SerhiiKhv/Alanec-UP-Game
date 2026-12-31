@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://places/place_view.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/trail/trail_ice.webp" id="2"]
+[ext_resource type="PackedScene" path="res://places/effects/fire.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://places/effects/glow.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://places/effects/motes.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://places/effects/fog.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://places/effects/weather.tscn" id="7"]
+
+[node name="TrailIce" instance=ExtResource("1")]
+
+[node name="Picture" parent="." index="0"]
+texture = ExtResource("2")
+
+[node name="Fire1" parent="Effects" index="0" instance=ExtResource("3")]
+position = Vector2(37.89, 250.88)
+scale = Vector2(0.58, 0.58)
+
+[node name="Fire2" parent="Effects" index="1" instance=ExtResource("3")]
+position = Vector2(218.11, 230.4)
+scale = Vector2(0.58, 0.58)
+
+[node name="Fire3" parent="Effects" index="2" instance=ExtResource("3")]
+position = Vector2(547.84, 245.76)
+scale = Vector2(0.58, 0.58)
+
+[node name="Fire4" parent="Effects" index="3" instance=ExtResource("3")]
+position = Vector2(885.76, 235.52)
+scale = Vector2(0.58, 0.58)
+
+[node name="Glow" parent="Effects" index="4" instance=ExtResource("4")]
+modulate = Color(0.3725, 0.8784, 1, 0.7)
+position = Vector2(163.84, 179.2)
+scale = Vector2(1.97, 1.97)
+
+[node name="Motes" parent="Effects" index="5" instance=ExtResource("5")]
+modulate = Color(0.902, 0.9804, 1, 1)
+position = Vector2(409.6, 256)
+scale = Vector2(1.81, 1.81)
+
+[node name="Fog" parent="Effects" index="6" instance=ExtResource("6")]
+modulate = Color(0.8118, 0.8941, 1, 1)
+position = Vector2(512, 256)
+scale = Vector2(0.9, 0.9)
+
+[node name="Weather" parent="Effects" index="7" instance=ExtResource("7")]
+position = Vector2(512, 256)
+scale = Vector2(0.82, 0.82)
+
+[node name="Dust" parent="." index="2"]
+position = Vector2(512, 271.36)
+scale = Vector2(0.82, 0.82)
+
+[node name="Shade" parent="." index="3"]
+offset_right = 1024.0
+offset_bottom = 512.0
+
+[node name="Signs" parent="." index="4"]
+offset_right = 1024.0
+offset_bottom = 512.0

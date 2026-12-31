@@ -10,7 +10,7 @@ var _key := ""
 
 func _init(key: String) -> void:
 	var r := War.row("regions", key)
-	super(r.title, r.art, true)
+	super(r.title, "region_" + key.to_lower(), true)
 	_key = key
 	again = [key]
 

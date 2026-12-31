@@ -19,7 +19,7 @@ var _said: Label
 
 
 func _init(i: int) -> void:
-	super(STALLS[i][1] if i < 4 else "Караван", STALLS[i][2])
+	super(STALLS[i][1] if i < 4 else "Караван", ["shop_smith", "shop_magic", "shop_armour", "shop_jewel", "shop_caravan"][i])
 	_i = i
 	_line = randi() % STALLS[i][3].size()
 	again = [i]
@@ -34,7 +34,6 @@ func extras() -> Array:
 
 
 func _process(dt: float) -> void:
-	super(dt)
 	_wait += dt
 	if _said and is_instance_valid(_said):
 		_said.modulate.a = clampf(minf(_wait * 2.5, (8.5 - _wait) * 2.5), 0, 1)
@@ -56,13 +55,11 @@ func _stock() -> Array:
 
 
 func place() -> void:
-	for q: Dictionary in Story.table().stallCurios[_i]:
-		curio(q)
 	_said = Ui.text(_speech, 21)
 	_said.custom_minimum_size.x = 330
 	var bubble := Ui.panel(_said, &"Calm")
 	bubble.position = Vector2(14, 78)
-	_spots.add_child(bubble)
+	_over.add_child(bubble)
 	var into := posmod(Game.now_ms() - Climate.FIRST_WINDOW, Climate.CYCLE)
 	var note := "Від'їзд через " + Dates.left(48 * Climate.HOUR - into) if _i == 4 else "Новий товар опівночі, рідкісний щопонеділка"
 	if _i < 4 and Game.air.omen == Climate.Omen.FAIR:

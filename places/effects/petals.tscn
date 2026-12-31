@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://places/effects/effect.gd" id="1_yl7vu"]
+[ext_resource type="Texture2D" path="res://places/effects/tex/petal.png" id="2_76xdo"]
+
+[sub_resource type="Gradient" id="Gradient_80w0r"]
+offsets = PackedFloat32Array(0, 0.1, 0.86, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.85, 1, 1, 1, 0.85, 1, 1, 1, 0)
+
+[node name="Petals" type="Node2D" unique_id=1086525755]
+modulate = Color(0.8862745, 0.6509804, 1, 1)
+script = ExtResource("1_yl7vu")
+
+[node name="Petals" type="CPUParticles2D" parent="." unique_id=1262234171]
+position = Vector2(0, -149.52)
+amount = 18
+texture = ExtResource("2_76xdo")
+lifetime = 18.0
+preprocess = 18.0
+lifetime_randomness = 0.2
+local_coords = true
+emission_shape = 3
+emission_rect_extents = Vector2(211.82, 24.92)
+direction = Vector2(0, 1)
+spread = 14.0
+gravity = Vector2(-0.25, 0)
+initial_velocity_min = 12.0
+initial_velocity_max = 20.0
+angular_velocity_min = -60.0
+angular_velocity_max = 60.0
+angle_max = 360.0
+scale_amount_min = 0.3
+scale_amount_max = 0.52
+color_ramp = SubResource("Gradient_80w0r")

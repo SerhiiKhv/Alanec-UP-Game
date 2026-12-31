@@ -4,7 +4,7 @@ extends Scenery
 
 
 func _init() -> void:
-	super("Столиця", "wide_capital", true)
+	super("Столиця", "capital", true)
 	again = []
 
 
@@ -48,4 +48,4 @@ func place() -> void:
 	for s: Dictionary in Story.table().sites:
 		var closed: bool = s.key in ["dark", "palace"]
 		var sign_ := waiting(s.key)
-		tag(s.key).spot(s.x, s.y, s.title, func() -> void: open(door(s.key)), Tone.DIM if closed else Tone.GOLD, [[sign_, Tone.MINT]] if sign_ else [])
+		plate(s.key, func() -> void: open(door(s.key)), Color.TRANSPARENT, [[sign_, Tone.MINT]] if sign_ else [])

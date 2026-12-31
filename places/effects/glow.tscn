@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://places/effects/effect.gd" id="1_1ve76"]
+[ext_resource type="Shader" path="res://shaders/glow.gdshader" id="2_ueewk"]
+[ext_resource type="Texture2D" path="res://places/effects/tex/soft.png" id="3_bmdyd"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xk72m"]
+shader = ExtResource("2_ueewk")
+
+[node name="Glow" type="Node2D" unique_id=2014600167]
+modulate = Color(1, 0.76862746, 0.41960785, 1)
+script = ExtResource("1_1ve76")
+
+[node name="Light" type="Sprite2D" parent="." unique_id=237059153]
+material = SubResource("ShaderMaterial_xk72m")
+scale = Vector2(1.7521875, 1.7521875)
+texture = ExtResource("3_bmdyd")

@@ -4,16 +4,11 @@
 [ext_resource type="Script" path="res://battle/fx/fx_group.gd" id="5"]
 [ext_resource type="PackedScene" path="res://battle/hero/hero.tscn" id="6"]
 [ext_resource type="Script" path="res://ui/battle_hud.gd" id="7"]
-[ext_resource type="Texture2D" path="res://art/cinema/cinema_coliseum.webp" id="9"]
-[ext_resource type="Shader" path="res://shaders/backdrop.gdshader" id="15"]
 [ext_resource type="Shader" path="res://shaders/finish.gdshader" id="18"]
 [ext_resource type="AudioStream" path="res://audio/fx_blade.ogg" id="19"]
 [ext_resource type="AudioStream" path="res://audio/fx_impact.ogg" id="20"]
 [ext_resource type="AudioStream" path="res://audio/fx_magic.ogg" id="21"]
 [ext_resource type="AudioStream" path="res://audio/fx_armor.ogg" id="22"]
-
-[sub_resource type="ShaderMaterial" id="back"]
-shader = ExtResource("15")
 
 [sub_resource type="ShaderMaterial" id="finish"]
 shader = ExtResource("18")
@@ -21,19 +16,6 @@ shader = ExtResource("18")
 [node name="Colosseum" type="Node2D"]
 visibility_layer = 1048575
 script = ExtResource("1")
-
-[node name="Backdrop" type="Sprite2D" parent="."]
-unique_name_in_owner = true
-material = SubResource("back")
-position = Vector2(-65, -52)
-scale = Vector2(0.77214, 0.77214)
-texture = ExtResource("9")
-texture_filter = 4
-centered = false
-
-[node name="Torches" type="Node2D" parent="."]
-unique_name_in_owner = true
-script = ExtResource("5")
 
 [node name="Stage" type="Node2D" parent="."]
 unique_name_in_owner = true
@@ -62,6 +44,8 @@ visibility_layer = 1048575
 
 [node name="Hero" parent="Stage/Fighters" instance=ExtResource("6")]
 unique_name_in_owner = true
+position = Vector2(300, 532)
+scale = Vector2(0.7, 0.7)
 
 [node name="SpikesFront" type="Node2D" parent="Stage"]
 unique_name_in_owner = true

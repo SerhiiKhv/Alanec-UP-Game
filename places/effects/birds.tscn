@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://places/effects/flock.gd" id="1_y1y7n"]
+
+[node name="Birds" type="Node2D" unique_id=995932459]
+modulate = Color(0.15686275, 0.14117648, 0.23921569, 1)
+script = ExtResource("1_y1y7n")

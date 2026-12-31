@@ -2,8 +2,8 @@ class_name District
 extends Scenery
 ## Міські будинки: таверна, бібліотека, храм, банк, сад, стійла, Колізей, палац, чорний ринок.
 
-const PLACES := {"tavern": ["Таверна", "plaza_district_0"], "library": ["Бібліотека", "plaza_district_2"], "temple": ["Храм", "plaza_district_3"], "bank": ["Банк", "plaza_district_1"],
-	"garden": ["Сад алхіміка", "plaza_district_4"], "stable": ["Стійла", "plaza_district_5"], "coliseum": ["Колізей", "cinema_coliseum"], "dark": ["Чорний ринок", "plaza_district_1"], "palace": ["Королівський палац", "wide_capital"]}
+const PLACES := {"tavern": "Таверна", "library": "Бібліотека", "temple": "Храм", "bank": "Банк", "garden": "Сад алхіміка", "stable": "Стійла", "coliseum": "Колізей",
+	"dark": "Чорний ринок", "palace": "Королівський палац"}
 const RUMORS := ["Чула, у саду з місячної лілії отримують есенцію. Вона розквітає всього за дві години.", "У гільдії кажуть, що патруль зменшує небезпеку відразу на 50 пунктів.",
 	"Бран гартує навіть старі речі. Для зброї прихопи ікла, а для броні пластини."]
 
@@ -14,7 +14,7 @@ var _sum := ""
 
 
 func _init(key: String) -> void:
-	super(PLACES[key][0], PLACES[key][1])
+	super(PLACES[key], key)
 	_key = key
 	again = [key]
 
@@ -33,34 +33,32 @@ func place() -> void:
 	var s: Dictionary = w.district
 	var day := Game.today()
 	var now := Game.now_ms()
-	if Story.table().curios.has(_key):
-		curio(Story.table().curios[_key])
 	match _key:
 		"library":
-			tag("chronicle").spot(.49, .72, "Хроніки героя", func() -> void: open(ChronicleWindow.new()), Tone.GOLD, [] if Story.finished(Game.world.story()) else [["gem_book", Tone.MINT]])
-			tag("codex").spot(.86, .57, "Кодекс світу", func() -> void: open(CodexWindow.new()))
+			plate("chronicle", func() -> void: open(ChronicleWindow.new()), Color.TRANSPARENT, [] if Story.finished(Game.world.story()) else [["gem_book", Tone.MINT]])
+			plate("codex", func() -> void: open(CodexWindow.new()))
 			return
 		"stable":
-			for q: Array in [[1, .095, .69], [2, .33, .86], [0, .81, .73]]:
-				tag("steed_%d" % q[0], false).spot(q[1], q[2], Story.table().steeds[q[0]].get_slice("· ", 1) + (", осідлано" if s.mount == q[0] else ""), _open.bind(q[0]))
+			for i in 3:
+				plate("steed_%d" % i, _open.bind(i), Color.TRANSPARENT, [], Story.table().steeds[i].get_slice("· ", 1) + ", осідлано" if s.mount == i else "")
 		"garden":
 			for i in 3:
 				var b: Variant = s.beds[i]
-				var words: String = "Грядка %d" % (i + 1) if b == null else "Зібрати" if now >= b.ready else Story.row("crops", b.crop).title
-				tag("bed_%d" % i, false).spot(.09 + .41 * i, .68 if i == 1 else .86, words, _open.bind(i), Tone.MINT if b and now >= b.ready else Tone.GOLD)
+				var words: String = "" if b == null else "Зібрати" if now >= b.ready else Story.row("crops", b.crop).title
+				plate("bed_%d" % i, _open.bind(i), Tone.MINT if b and now >= b.ready else Tone.GOLD, [], words)
 		"temple":
-			tag("prayer").spot(.48, .58, "Молитва", _open.bind(0))
-			tag("cleanse").spot(.88, .82, "Очищення", _open.bind(1))
+			plate("prayer", _open.bind(0))
+			plate("cleanse", _open.bind(1))
 		"bank":
-			tag("vault", false).spot(.85, .62, "Сховище, %d" % s.bank, _open.bind(0), Tone.GOLD, [], "gem_coin")
+			plate("vault", _open.bind(0), Color.TRANSPARENT, [], str(s.bank))
 		"tavern":
-			tag("talk").spot(.5, .54, "Запитати Нелю", _open.bind(0))
-			tag("errand", false).spot(.15, .84, "Забрати платню" if s.jobDay == day and s.done and s.job else "Доручення", _open.bind(1))
+			plate("talk", _open.bind(0))
+			plate("errand", _open.bind(1), Color.TRANSPARENT, [], "Забрати платню" if s.jobDay == day and s.done and s.job else "")
 		"coliseum":
-			tag("cup", false).spot(.49, .45, "Кубок столиці, %d із 3" % Realm.arena_wins(w, day), _open.bind(0))
-			tag("training").spot(.16, .8, "Тренування", _open.bind(1))
+			plate("cup", _open.bind(0), Color.TRANSPARENT, [], str(Realm.arena_wins(w, day)))
+			plate("training", _open.bind(1))
 		_:
-			tag("closed_" + _key).spot(.5, .7, "Зачинено", _open.bind(0), Tone.DIM)
+			plate("closed", _open.bind(0))
 	if _at < 0:
 		return
 	var kids: Array = [_stable, _garden, _temple, _bank, _tavern, _coliseum][["stable", "garden", "temple", "bank", "tavern", "coliseum"].find(_key)].call() if _key not in ["dark", "palace"] else \

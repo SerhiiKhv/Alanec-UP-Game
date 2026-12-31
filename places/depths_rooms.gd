@@ -9,7 +9,7 @@ var _hint := false
 
 func _init() -> void:
 	var d: Dictionary = Game.world.w.fight.depthsV1
-	super(War.row("descents", d.path).title, DepthsGate.SCENES[d.path])
+	super(War.row("descents", d.path).title, "depths_" + String(d.path).to_lower())
 
 
 ## «Назад» тут означає відступ, а не вихід.

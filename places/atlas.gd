@@ -2,11 +2,9 @@ class_name Atlas
 extends Scenery
 ## Карта світу: п'ять локацій із подіями та шлях у Далекі землі.
 
-const SPOTS := {"WOOD": Vector2(.18, .44), "CAVE": Vector2(.852, .45), "MIRE": Vector2(.17, .88), "RUINS": Vector2(.847, .875), "KEEP": Vector2(.51, .335)}
-
 
 func _init() -> void:
-	super("Локації", "wide_atlas0", true)
+	super("Локації", "atlas", true)
 	again = []
 
 
@@ -35,9 +33,8 @@ func place() -> void:
 			marks.append(["face_berserk", Tone.PEACH])
 		if here.any(func(e: Dictionary) -> bool: return e.danger >= 0):
 			marks.append(["guild_crest", Tone.GOLD])
-		var at: Vector2 = SPOTS[r.key]
-		tag(r.key).spot(at.x, at.y, r.short, func() -> void: open(RegionPlace.new(r.key)), Tone.GOLD if here else Tone.LILAC, marks)
+		plate(r.key, func() -> void: open(RegionPlace.new(r.key)), Tone.GOLD if here else Tone.LILAC, marks)
 	if Game.air.omen != Climate.Omen.NONE:
 		var o: Dictionary = War.row("omens", Climate.Omen.keys()[Game.air.omen])
-		tag("omen", false).spot(.5, .7, o.title, func() -> void: GameWindow.tell(get_parent(), o.title, o.story + "\n\n" + o.effect), Tone.FROST, [], "gem_eye")
-	tag("far").spot(.5, .95, "Далекі землі", func() -> void: open(FarLands.new()), Tone.GOLD, [], "gem_compass")
+		plate("omen", func() -> void: GameWindow.tell(get_parent(), o.title, o.story + "\n\n" + o.effect), Tone.FROST, [], o.title)
+	plate("far", func() -> void: open(FarLands.new()))

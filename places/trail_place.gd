@@ -9,7 +9,7 @@ var _key := ""
 
 func _init(key: String) -> void:
 	var t := War.row("trails", key)
-	super(t.title, t.art)
+	super(t.title, "trail_" + key.to_lower())
 	_key = key
 	again = [key]
 

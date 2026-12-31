@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://places/effects/effect.gd" id="1_kcs24"]
+[ext_resource type="Texture2D" path="res://places/effects/tex/smoke.png" id="2_j56bi"]
+
+[sub_resource type="Curve" id="Curve_qg0vk"]
+_data = [Vector2(0, 0.24), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_me3nv"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.46, 1, 1, 1, 0)
+
+[node name="Smoke" type="Node2D" unique_id=589508098]
+modulate = Color(0.84705883, 0.8235294, 0.7921569, 1)
+script = ExtResource("1_kcs24")
+
+[node name="Puffs" type="CPUParticles2D" parent="." unique_id=834966797]
+amount = 12
+texture = ExtResource("2_j56bi")
+lifetime = 7.7
+preprocess = 7.7
+local_coords = true
+emission_shape = 3
+emission_rect_extents = Vector2(3, 1)
+direction = Vector2(0, -1)
+spread = 7.0
+gravity = Vector2(-1.4, 0)
+initial_velocity_min = 9.0
+initial_velocity_max = 12.0
+angular_velocity_min = -14.0
+angular_velocity_max = 14.0
+angle_max = 360.0
+scale_amount_min = 0.45
+scale_amount_max = 0.6
+scale_amount_curve = SubResource("Curve_qg0vk")
+color_ramp = SubResource("Gradient_me3nv")

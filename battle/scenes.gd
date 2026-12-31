@@ -1,12 +1,9 @@
 class_name BattleScenes
-## Яка картина за спиною бійців і яке світло вона дає.
-
-const LIGHT := {"wood": Color("e1a8ff"), "cave": Color("89dcff"), "mire": Color("8fffc4"), "ruins": Color("ffd592"), "keep": Color("ffb0a0"), "tower": Color("c9a8ff"), "ice": Color("abecff"),
-	"ash": Color("ff9a68"), "forge": Color("ffab51"), "tide": Color("78eafe"), "veil": Color("cd90ff"), "vault": Color("ffc346"), "bridge": Color("ffa679"), "coliseum": Color("ffd0a0")}
+## Яка арена за спиною бійців. Самі арени — сцени в battle/arenas.
 
 
-## [назва картини, колір світла]
-static func of(f: Dictionary) -> Array:
+## Назва сцени арени.
+static func of(f: Dictionary) -> String:
 	var r: Dictionary = f.rift
 	var n: String = War.region(r).key.to_lower()
 	if War.on_bridge(r):
@@ -19,7 +16,7 @@ static func of(f: Dictionary) -> Array:
 		n = {"TOWER": "tower", "ICE": "ice", "FIRE": "ash"}[r.trail]
 	elif f.depthsV1:
 		n = f.depthsV1.path.to_lower()
-	return [n, LIGHT[n]]
+	return n
 
 
 static func title(f: Dictionary) -> String:

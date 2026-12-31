@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://battle/arenas/arena.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/cinema/cinema_bridge.webp" id="2"]
+[ext_resource type="PackedScene" path="res://places/effects/fire.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://places/effects/water.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://places/effects/birds.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://places/effects/fog.tscn" id="6"]
+
+[node name="Bridge" instance=ExtResource("1")]
+light = Color(1, 0.651, 0.4745, 1)
+
+[node name="Picture" parent="." index="0"]
+texture = ExtResource("2")
+
+[node name="Fire1" parent="Effects" index="0" instance=ExtResource("3")]
+position = Vector2(135.43, 231.75)
+scale = Vector2(0.6, 0.6)
+
+[node name="Fire2" parent="Effects" index="1" instance=ExtResource("3")]
+position = Vector2(482.79, 231.75)
+scale = Vector2(0.6, 0.6)
+
+[node name="Fire3" parent="Effects" index="2" instance=ExtResource("3")]
+position = Vector2(852.72, 231.75)
+scale = Vector2(0.6, 0.6)
+
+[node name="Fire4" parent="Effects" index="3" instance=ExtResource("3")]
+position = Vector2(1178.76, 231.75)
+scale = Vector2(0.6, 0.6)
+
+[node name="Water" parent="Effects" index="4" instance=ExtResource("4")]
+modulate = Color(1, 0.6902, 0.5412, 1)
+position = Vector2(689.7, 234.84)
+scale = Vector2(0.79, 0.79)
+
+[node name="Birds" parent="Effects" index="5" instance=ExtResource("5")]
+position = Vector2(627, 80.34)
+scale = Vector2(0.79, 0.79)
+
+[node name="Fog" parent="Effects" index="6" instance=ExtResource("6")]
+modulate = Color(0.7529, 0.5412, 0.5961, 0.7)
+position = Vector2(627, 203.94)
+scale = Vector2(0.89, 0.89)

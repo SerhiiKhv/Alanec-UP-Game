@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://battle/arenas/arena.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/cinema/cinema_keep.webp" id="2"]
+[ext_resource type="PackedScene" path="res://places/effects/fire.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://places/effects/rays.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://places/effects/motes.tscn" id="5"]
+
+[node name="Keep" instance=ExtResource("1")]
+light = Color(1, 0.6902, 0.6275, 1)
+
+[node name="Picture" parent="." index="0"]
+texture = ExtResource("2")
+
+[node name="Fire1" parent="Effects" index="0" instance=ExtResource("3")]
+position = Vector2(56.43, 179.22)
+scale = Vector2(0.6, 0.6)
+
+[node name="Fire2" parent="Effects" index="1" instance=ExtResource("3")]
+position = Vector2(294.69, 203.94)
+scale = Vector2(0.4, 0.4)
+
+[node name="Fire3" parent="Effects" index="2" instance=ExtResource("3")]
+position = Vector2(978.12, 203.94)
+scale = Vector2(0.4, 0.4)
+
+[node name="Fire4" parent="Effects" index="3" instance=ExtResource("3")]
+position = Vector2(1197.57, 179.22)
+scale = Vector2(0.6, 0.6)
+
+[node name="Rays" parent="Effects" index="4" instance=ExtResource("4")]
+modulate = Color(0.8471, 0.7843, 1, 0.6)
+position = Vector2(376.2, 12.36)
+scale = Vector2(1.19, 1.19)
+
+[node name="Motes" parent="Effects" index="5" instance=ExtResource("5")]
+modulate = Color(1, 0.8157, 0.6275, 0.6)
+position = Vector2(627, 247.2)
+scale = Vector2(1.98, 1.98)

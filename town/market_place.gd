@@ -4,9 +4,7 @@ extends Scenery
 
 
 func _init() -> void:
-	super("Ринкова площа", "wide_capital", true)
-	picture.modulate = picture.modulate.darkened(.45)
-	living.visible = false
+	super("Ринкова площа", "market", true)
 	again = []
 
 

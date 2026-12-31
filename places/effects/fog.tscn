@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://places/effects/effect.gd" id="1_8rbut"]
+[ext_resource type="Texture2D" path="res://places/effects/tex/smoke.png" id="2_4ednn"]
+
+[sub_resource type="Gradient" id="Gradient_xauos"]
+offsets = PackedFloat32Array(0, 0.4, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.34, 1, 1, 1, 0.34, 1, 1, 1, 0)
+
+[node name="Fog" type="Node2D" unique_id=1984277465]
+modulate = Color(0.7882353, 0.76862746, 0.9019608, 1)
+script = ExtResource("1_8rbut")
+
+[node name="Clouds" type="CPUParticles2D" parent="." unique_id=1195463373]
+scale = Vector2(1, 0.3)
+amount = 6
+texture = ExtResource("2_4ednn")
+lifetime = 90.0
+preprocess = 90.0
+local_coords = true
+emission_shape = 3
+emission_rect_extents = Vector2(300, 90)
+spread = 0.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 3.2
+scale_amount_min = 2.2
+scale_amount_max = 2.8
+color_ramp = SubResource("Gradient_xauos")

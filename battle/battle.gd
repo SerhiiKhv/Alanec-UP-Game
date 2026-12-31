@@ -11,8 +11,6 @@ signal idle
 const STEEL := Color(.62, .86, 1, 0)
 const EMBER := Color(1, .46, .16, 0)
 const SOUL := Color(.45, .92, 1, 0)
-## Вогняні чаші на картині Колізею: x, y, розмір на аркуші завширшки 1300.
-const BOWLS := [Vector3(59, 197, 34), Vector3(283, 234, 28), Vector3(470, 247, 22), Vector3(834, 247, 22), Vector3(1022, 234, 28), Vector3(1249, 198, 34)]
 const LIGHTS := 5
 ## Розстановка за кількістю ворогів: x, y, розмір.
 const SPOTS := [[], [Vector3(880, 534, 1.04)], [Vector3(800, 536, 1), Vector3(1085, 500, .95)], [Vector3(760, 542, .96), Vector3(948, 494, .86), Vector3(1140, 538, .95)],
@@ -21,7 +19,6 @@ const SPOTS := [[], [Vector3(880, 534, 1.04)], [Vector3(800, 536, 1), Vector3(10
 static var spells := {"spear": FireSpear, "shards": IceShards, "spark": SparkBolt, "meteor": Meteor, "orbs": Orbs, "nova": Nova, "blessing": Blessing, "ward": Blessing, "bolt": FoeBolt}
 
 @onready var stage: Node2D = %Stage
-@onready var backdrop: Sprite2D = %Backdrop
 @onready var hero: Hero = %Hero
 @onready var camera: Camera2D = %Camera
 @onready var _shadows: Node2D = %Shadows
@@ -63,15 +60,13 @@ var _clock := 0.0
 var _given := {}
 var _struck := false
 var _next := {}
-var _torches := true
-var _living := LivingArt.new()
+var arena: Arena
 var _air := Color.WHITE
 
 
 func _ready() -> void:
-	for n: String in ["Torches", "Ground", "Contact", "SpikesBack", "SpikesFront", "Front"]:
+	for n: String in ["Ground", "Contact", "SpikesBack", "SpikesFront", "Front"]:
 		_groups[n] = get_node("%" + n)
-	backdrop.add_sibling(_living)
 	var glow := GradientTexture2D.new()
 	glow.fill = GradientTexture2D.FILL_RADIAL
 	glow.fill_from = Vector2(.5, .5)
@@ -113,14 +108,12 @@ func enter(f: Dictionary) -> void:
 
 func _scene(f: Dictionary) -> void:
 	var s := BattleScenes.of(f)
-	var art := Places.art("cinema_" + String(s[0]))
-	backdrop.texture = Ui.tex(art)
-	_air = s[1]
-	_torches = s[0] == "coliseum"
-	var k := 1430.0 / backdrop.texture.get_width()
-	backdrop.scale = Vector2(k, k)
-	backdrop.position = Vector2(-65, -52 if _torches else -78)
-	_living.fit(art, backdrop.texture.get_size(), backdrop.position, k)
+	if arena:
+		arena.queue_free()
+	arena = load("res://battle/arenas/%s.tscn" % s).instantiate()
+	add_child(arena)
+	move_child(arena, 0)
+	_air = arena.light
 
 
 func _line_up(f: Dictionary) -> void:
@@ -486,7 +479,6 @@ func step(dt: float) -> void:
 		d = cut
 		_struck = true
 	time += d
-	_living.step(d)
 	_lamps.clear()
 	_want = Vector3(650, 300, 1)
 	if spell == null:
@@ -624,10 +616,8 @@ func show_frame() -> void:
 		m.look(&"ambient", shine)
 		m.apply_look()
 	var dark := clampf(1 - dim * 1.35, .2, 1)
-	_living.dimmed = dark
-	var back := backdrop.material as ShaderMaterial
-	back.set_shader_parameter(&"ambient", Color(dark * .80, dark * .74, dark * .84) if _torches else Color(dark, dark, dark) * .84)
-	back.set_shader_parameter(&"glow", .08 + .04 * sin(time * 7.3))
+	if arena:
+		arena.dim(dark, time)
 	_show_effects()
 	_show_camera()
 
@@ -672,12 +662,6 @@ func _show_effects() -> void:
 	FxGroup.tick(time)
 	for g: FxGroup in _groups.values():
 		g.begin()
-	var k := backdrop.scale.x * backdrop.texture.get_width() / 1300.0
-	for i in BOWLS.size() if _torches else 0:
-		var b: Vector3 = BOWLS[i]
-		var at := Vector2(b.x, b.y) * k + backdrop.position
-		_groups.Torches.flame("torch", 2, at - Vector2(0, b.z * .55 * k - 3), Vector2(b.z * .98, b.z * 1.02) * k, 0, 0, i * 1.7 + .3, .72)
-		_groups.Torches.light("dot").on_floor(at - Vector2(0, 6), b.z * 3.2 * k, 0, Color(.34, .15, .04, 0), 1)
 	magic.draw_ground(_groups.Ground)
 	if spell:
 		spell.under(act_time, _groups.Ground)
